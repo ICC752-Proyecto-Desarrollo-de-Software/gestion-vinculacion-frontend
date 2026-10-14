@@ -19,6 +19,7 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth } from "@/lib/firebase";
 import { verifySession } from "@/lib/api";
+import type { AuthSession } from "./types/session";
 
 /**
  * Estados posibles de la sesión.
@@ -32,6 +33,8 @@ type Status = "loading" | "authenticated" | "unauthenticated";
 type AuthState = { 
   /** Usuario de Firebase. Solo está presente cuando `status` es `"authenticated"`. */
   user: User | null; 
+  /** Datos de sesión devueltos por el backend (email, nombre, rol, estado). */
+  session: AuthSession | null;
   /** Estado actual de la sesión. */
   status: Status; 
   /** Mensaje de error si el backend rechazó la sesión; `null` en otro caso. */
@@ -40,6 +43,7 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState>({
   user: null,
+  session: null,
   status: "loading",
   error: null,
 });
@@ -47,11 +51,11 @@ const AuthContext = createContext<AuthState>({
 /**
  * Hook para leer el estado de autenticación desde cualquier componente cliente.
  *
- * @returns `{ user, status, error }` (ver `AuthState`).
+ * @returns `{ user, session, status, error }` (ver `AuthState`).
  *
  * @example
- * const { user, status } = useAuth();
- * if (status === "authenticated") console.log(user?.email);
+ * const { status, session } = useAuth();
+ * if (status === "authenticated") console.log(session?.role);
  */
 export const useAuth = () => useContext(AuthContext);
 
@@ -73,6 +77,7 @@ export const useAuth = () => useContext(AuthContext);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>({
     user: null,
+    session: null,
     status: "loading",
     error: null,
   });
@@ -83,20 +88,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return onAuthStateChanged(auth, async (user) => {
       // Sin sesión: conserva el error previo para poder mostrarlo en el login.
       if (!user) {
-        setState((s) => ({ user: null, status: "unauthenticated", error: s.error }));
+        setState((s) => ({ user: null, session: null, status: "unauthenticated", error: s.error }));
         return;
       }
 
       // Hay usuario en Firebase, pero aún no se confía en él.
-      setState({ user: null, status: "loading", error: null });
+      setState({ user: null, session: null, status: "loading", error: null });
 
       try {
-        const ok = await verifySession(user);
-        if (!ok) throw new Error("rechazado");
-        setState({ user, status: "authenticated", error: null });
+        const session = await verifySession(user);
+        if (!session) throw new Error("rechazado");
+        setState({ user, session, status: "authenticated", error: null });
       } catch {
         setState({
           user: null,
+          session: null,
           status: "unauthenticated",
           error: "El servidor no validó tu sesión.",
         });
