@@ -7,7 +7,10 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard>
+    // TODO: por ahora el dashboard actual es solo para laborantes; cuando
+    // existan los dos dashboards (laborante y coordinador), cambiar este guard
+    // por la ruta/rol correspondiente a cada uno.
+    <AuthGuard requiredRole="laborante">
       <div className="flex min-h-screen bg-gray-100">
         {/* Sidebar persistente */}
         <Sidebar />
