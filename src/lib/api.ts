@@ -16,6 +16,7 @@
 
 import type { User } from "firebase/auth";
 import type { AuthSession } from "@/modules/auth/types/session";
+import type { StudentProfile } from "@/modules/auth/types/student-profile";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_API === "true";
@@ -70,4 +71,62 @@ export async function verifySession(user: User): Promise<AuthSession | null> {
   }
 
   return data as AuthSession;
+}
+
+/**
+ * Envía el perfil del laborante al backend al terminar el onboarding.
+ *
+ * POST /auth/student/profile — adjunta el ID token de Firebase y el cuerpo
+ * con todos los campos acumulados en los pasos 1 y 2.
+ *
+ * No usa `apiFetch` (mismo motivo que `verifySession`: evitar la redirección
+ * a `/login` en medio del registro).
+ *
+ * @param user - Usuario autenticado en Firebase.
+ * @param profile - Datos completos del perfil (paso 1 + paso 2).
+ * @throws Error con mensaje apto para la UI si el backend rechaza o falla la red.
+ *
+ * @example
+ * await createStudentProfile(user, profile);
+ * router.replace("/");
+ */
+export async function createStudentProfile(
+  user: User,
+  profile: StudentProfile,
+): Promise<void> {
+  const token = await user.getIdToken();
+
+  if (USE_MOCK) {
+    console.log("[mock api] POST /auth/student/profile", profile);
+    await new Promise((r) => setTimeout(r, 500)); // simula latencia
+    return;
+  }
+
+  console.log("[api] POST /auth/student/profile ← envío", profile); // TEMP: depurar
+
+  const res = await fetch(`${BASE_URL}/auth/student/profile`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(profile),
+  });
+
+  // Lee la respuesta una sola vez para poder loguearla y reutilizar `detail`.
+  const body = await res.json().catch(() => null);
+  console.log("[api] POST /auth/student/profile →", res.status, body); // TEMP: depurar
+
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("Tu sesión expiró. Cierra sesión y vuelve a entrar.");
+  }
+  if (!res.ok) {
+    // FastAPI devuelve el detalle de validación en `detail` (422) o `detail` string.
+    const detail = body?.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join("; ")
+      : detail;
+    console.log("[api] POST /auth/student/profile ✗", message); // TEMP: depurar
+    throw new Error(message || `No se pudo guardar el perfil (${res.status}).`);
+  }
 }

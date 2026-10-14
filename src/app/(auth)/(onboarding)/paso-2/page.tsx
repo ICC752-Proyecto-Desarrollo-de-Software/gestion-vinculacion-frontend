@@ -3,9 +3,18 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import { useOnboarding } from "@/modules/auth/onboarding-provider";
 
+/**
+ * Paso 2 del onboarding: datos académicos.
+ * Guarda en el borrador compartido y avanza al paso 3 (documentación).
+ *
+ * El `value` de cada opción es el texto completo: el backend espera la
+ * facultad/carrera como string legible (ej. "Facultad de Ingeniería y Ciencias").
+ */
 export default function Paso2Page() {
   const router = useRouter();
+  const { draft, updateDraft } = useOnboarding();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +42,10 @@ export default function Paso2Page() {
           <input
             type="text"
             placeholder="98765432121"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800"
+            required
+            value={draft.enrollment_number ?? ""}
+            onChange={(e) => updateDraft({ enrollment_number: e.target.value })}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800"
           />
         </div>
 
@@ -42,16 +54,18 @@ export default function Paso2Page() {
             Facultad
           </label>
           <select
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-500 bg-white cursor-pointer"
-            defaultValue=""
+            required
+            value={draft.faculty ?? ""}
+            onChange={(e) => updateDraft({ faculty: e.target.value })}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-500 bg-white cursor-pointer"
           >
             <option value="" disabled>
               Selecciona tu facultad
             </option>
-            <option value="ingenieria">
+            <option value="Facultad de Ingeniería y Ciencias">
               Facultad de Ingeniería y Ciencias
             </option>
-            <option value="medicina">Facultad de Medicina</option>
+            <option value="Facultad de Medicina">Facultad de Medicina</option>
           </select>
         </div>
 
@@ -60,14 +74,18 @@ export default function Paso2Page() {
             Carrera
           </label>
           <select
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-500 bg-white cursor-pointer"
-            defaultValue=""
+            required
+            value={draft.career ?? ""}
+            onChange={(e) => updateDraft({ career: e.target.value })}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-500 bg-white cursor-pointer"
           >
             <option value="" disabled>
               Selecciona tu carrera
             </option>
-            <option value="civil">Ingeniería Civil Informática</option>
-            <option value="ejecucion">
+            <option value="Ingeniería Civil Informática">
+              Ingeniería Civil Informática
+            </option>
+            <option value="Ingeniería en Ejecución en Computación">
               Ingeniería en Ejecución en Computación
             </option>
           </select>

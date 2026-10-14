@@ -1,15 +1,34 @@
 // src/app/(auth)/(onboarding)/paso-1/page.tsx
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useOnboarding } from "@/modules/auth/onboarding-provider";
 
+/**
+ * Paso 1 del onboarding: datos personales.
+ * Guarda en el borrador compartido (paso 1 → 2 → 3) y avanza al paso 2.
+ */
 export default function Paso1Page() {
   const router = useRouter();
+  const { draft, updateDraft } = useOnboarding();
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Aquí puedes guardar los datos temporalmente y avanzar al paso 2
+
+    // La fecha viaja por partes en el borrador; se arma `YYYY-MM-DD` al final.
+    const { birth_day: d, birth_month: m, birth_year: y } = draft;
+    if (!d || !m || !y) {
+      setError("Completa la fecha de nacimiento.");
+      return;
+    }
+    if (y.length !== 4 || Number(m) < 1 || Number(m) > 12 || Number(d) < 1 || Number(d) > 31) {
+      setError("Fecha de nacimiento inválida.");
+      return;
+    }
+
+    setError(null);
     router.push("/paso-2");
   };
 
@@ -33,6 +52,9 @@ export default function Paso1Page() {
           <input
             type="text"
             placeholder="Juan Pablo"
+            required
+            value={draft.full_name ?? ""}
+            onChange={(e) => updateDraft({ full_name: e.target.value })}
             className="w-full px-4 py-2.5 rounded-xl border border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800 shadow-xs"
           />
         </div>
@@ -44,7 +66,10 @@ export default function Paso1Page() {
           <input
             type="text"
             placeholder="98765432-1"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800"
+            required
+            value={draft.rut ?? ""}
+            onChange={(e) => updateDraft({ rut: e.target.value })}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800"
           />
         </div>
 
@@ -55,18 +80,33 @@ export default function Paso1Page() {
           <div className="grid grid-cols-3 gap-3">
             <input
               type="text"
+              inputMode="numeric"
+              maxLength={2}
               placeholder="Día"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800 text-center"
+              required
+              value={draft.birth_day ?? ""}
+              onChange={(e) => updateDraft({ birth_day: e.target.value })}
+              className="px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800 text-center"
             />
             <input
               type="text"
+              inputMode="numeric"
+              maxLength={2}
               placeholder="Mes"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800 text-center"
+              required
+              value={draft.birth_month ?? ""}
+              onChange={(e) => updateDraft({ birth_month: e.target.value })}
+              className="px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800 text-center"
             />
             <input
               type="text"
+              inputMode="numeric"
+              maxLength={4}
               placeholder="Año"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800 text-center"
+              required
+              value={draft.birth_year ?? ""}
+              onChange={(e) => updateDraft({ birth_year: e.target.value })}
+              className="px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800 text-center"
             />
           </div>
         </div>
@@ -76,11 +116,16 @@ export default function Paso1Page() {
             Número de teléfono
           </label>
           <input
-            type="text"
+            type="tel"
             placeholder="+56 987654321"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800"
+            required
+            value={draft.phone ?? ""}
+            onChange={(e) => updateDraft({ phone: e.target.value })}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800"
           />
         </div>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"

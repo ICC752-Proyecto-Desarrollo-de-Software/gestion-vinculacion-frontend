@@ -2,15 +2,23 @@
 /**
  * Layout del flujo de onboarding (paso-1, paso-2, paso-3).
  *
- * Protege las rutas del onboarding: requiere sesión válida y rol "laborante".
- * Un coordinador autenticado es redirigido a `/` (dashboard).
+ * Protege las rutas: requiere sesión válida y rol "laborante"
+ * (un coordinador autenticado es redirigido a `/`).
+ *
+ * Además provee el borrador compartido entre pasos (`OnboardingProvider`),
+ * para acumular los datos del formulario y enviarlos todos al final.
  */
 import AuthGuard from "@/modules/auth/auth-guard";
+import { OnboardingProvider } from "@/modules/auth/onboarding-provider";
 
 export default function OnboardingLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <AuthGuard requiredRole="laborante">{children}</AuthGuard>;
+  return (
+    <AuthGuard requiredRole="laborante">
+      <OnboardingProvider>{children}</OnboardingProvider>
+    </AuthGuard>
+  );
 }
