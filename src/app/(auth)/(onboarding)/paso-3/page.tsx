@@ -7,32 +7,26 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/auth-provider";
 import { useOnboarding } from "@/modules/auth/onboarding-provider";
 import { createStudentProfile } from "@/lib/api";
-import type { StudentProfile, StudentProfileDraft } from "@/modules/auth/types/student-profile";
+import {
+  ALL_FIELDS,
+  FIELD_LABELS,
+  validateDraft,
+} from "@/modules/auth/validation";
+import type { StudentProfile } from "@/modules/auth/types/student-profile";
 
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
-function buildBirthDate(draft: StudentProfileDraft): string {
+function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
   const pad = (v: string) => v.padStart(2, "0");
   return `${draft.birth_year}-${pad(draft.birth_month ?? "")}-${pad(draft.birth_day ?? "")}`;
 }
 
-/** Campos mínimos del perfil sin los cuales no se puede enviar. */
-const REQUIRED_FIELDS: Array<keyof StudentProfileDraft> = [
-  "full_name",
-  "rut",
-  "birth_day",
-  "birth_month",
-  "birth_year",
-  "phone",
-  "enrollment_number",
-  "faculty",
-  "career",
-];
-
 /**
  * Paso 3 del onboarding: documentación y envío final.
  *
- * Al "Finalizar registro" arma el `StudentProfile` completo con el borrador
- * de los pasos 1 y 2 y lo envía en una sola llamada a `POST /auth/student/profile`.
+ * Al "Finalizar registro" revalida TODO el borrador (pasos 1 y 2), arma el
+ * `StudentProfile` completo y lo envía en una sola llamada a
+ * `POST /auth/student/profile`. Si algún campo es inválido, muestra la lista
+ * de errores y no llama al backend.
  */
 export default function OnboardingPaso3() {
   const router = useRouter();
@@ -40,7 +34,7 @@ export default function OnboardingPaso3() {
   const { draft, clearDraft } = useOnboarding();
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -51,14 +45,19 @@ export default function OnboardingPaso3() {
 
   const handleFinalizar = async () => {
     if (!user) {
-      setError("Tu sesión expiró. Vuelve a iniciar sesión.");
+      setErrors(["Tu sesión expiró. Vuelve a iniciar sesión."]);
       return;
     }
 
-    // Si se volvió atrás y algún campo quedó vacío, ni siquiera se llama al backend.
-    const missing = REQUIRED_FIELDS.filter((key) => !draft[key]?.trim());
-    if (missing.length > 0) {
-      setError("Faltan datos del perfil. Revisa los pasos anteriores.");
+    // Revalida todo el borrador: si algo quedó inválido o vacío (ej. al volver
+    // atrás), ni siquiera se llama al backend.
+    const fieldErrors = validateDraft(draft, ALL_FIELDS);
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(
+        ALL_FIELDS.filter((f) => fieldErrors[f]).map(
+          (f) => `${FIELD_LABELS[f]}: ${fieldErrors[f]}`,
+        ),
+      );
       return;
     }
 
@@ -74,13 +73,13 @@ export default function OnboardingPaso3() {
     console.log("[onboarding] borrador → perfil a enviar", { draft, profile }); // TEMP: depurar
 
     setSubmitting(true);
-    setError(null);
+    setErrors([]);
     try {
       await createStudentProfile(user, profile);
       clearDraft(); // Éxito: el borrador ya no se necesita
       router.replace("/"); // Redirige al dashboard
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo guardar tu perfil.");
+      setErrors([err instanceof Error ? err.message : "No se pudo guardar tu perfil."]);
       setSubmitting(false);
     }
   };
@@ -134,7 +133,13 @@ export default function OnboardingPaso3() {
       {/* Nota: el archivo aún no se envía — el backend no expone endpoint de
           subida en POST /auth/student/profile (solo los campos del perfil). */}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {errors.length > 0 && (
+        <div role="alert" className="text-sm text-red-600 space-y-1">
+          {errors.map((message) => (
+            <p key={message}>{message}</p>
+          ))}
+        </div>
+      )}
 
       <button
         type="button"
