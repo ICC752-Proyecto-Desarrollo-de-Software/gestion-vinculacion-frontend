@@ -13,32 +13,55 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "./auth-provider";
+import type { UserRole } from "./types/session";
 
 /**
- * Envuelve contenido que requiere sesión.
+ * Envuelve contenido que requiere sesión (y opcionalmente un rol).
  *
- * Comportamiento según `status`:
+ * Comportamiento según `status` y `requiredRole`:
  *  - `loading`: muestra "Cargando…" (no redirige aún).
  *  - `unauthenticated`: redirige a `/login` y muestra "Cargando…" mientras tanto.
- *  - `authenticated`: renderiza `children`.
+ *  - `authenticated` + rol distinto al requerido: redirige a `/` (dashboard).
+ *  - `authenticated` + rol correcto (o sin `requiredRole`): renderiza `children`.
  *
  * @param props.children - Contenido protegido.
+ * @param props.requiredRole - Rol mínimo/exacto requerido para ver el contenido.
  *
  * @example
  * // app/(dashboard)/layout.tsx
  * export default function Layout({ children }: { children: React.ReactNode }) {
  *   return <AuthGuard>{children}</AuthGuard>;
  * }
+ *
+ * @example
+ * // app/(auth)/(onboarding)/layout.tsx — solo laborantes
+ * <AuthGuard requiredRole="laborante">{children}</AuthGuard>
  */
-export default function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { status } = useAuth();
+export default function AuthGuard({
+  children,
+  requiredRole,
+}: {
+  children: React.ReactNode;
+  requiredRole?: UserRole;
+}) {
+  const { status, session } = useAuth();
   const router = useRouter();
+
+  // `false` mientras carga o si el rol no coincide (evita parpadeo del contenido).
+  const hasRequiredRole = !requiredRole || session?.role === requiredRole;
 
   useEffect(() => {
     // `replace` evita que "atrás" devuelva a una ruta protegida sin sesión.
-    if (status === "unauthenticated") router.replace("/login");
-  }, [status, router]);
+    if (status === "unauthenticated") {
+      router.replace("/login");
+      return;
+    }
+    // Sesión válida pero rol insuficiente → fuera del onboarding.
+    if (status === "authenticated" && !hasRequiredRole) {
+      router.replace("/");
+    }
+  }, [status, hasRequiredRole, router]);
 
-  if (status !== "authenticated") return <p>Cargando…</p>;
+  if (status !== "authenticated" || !hasRequiredRole) return <p>Cargando…</p>;
   return <>{children}</>;
 }
