@@ -50,7 +50,7 @@ export async function verifySession(user: User): Promise<AuthSession | null> {
     return {
       email: "ana.perez@ufromail.cl",
       name: "Ana Perez",
-      role: "laborante",
+      role: "coordinador",
       status: null,
     };
   }
@@ -124,7 +124,10 @@ export async function createStudentProfile(
     // FastAPI devuelve el detalle de validación en `detail` (422) o `detail` string.
     const detail = body?.detail;
     const message = Array.isArray(detail)
-      ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join("; ")
+      ? detail
+          .map((d: { msg?: string }) => d.msg)
+          .filter(Boolean)
+          .join("; ")
       : detail;
     console.log("[api] POST /auth/student/profile ✗", message); // TEMP: depurar
     throw new Error(message || `No se pudo guardar el perfil (${res.status}).`);

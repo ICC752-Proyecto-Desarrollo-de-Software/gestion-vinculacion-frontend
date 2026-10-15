@@ -42,13 +42,17 @@ export default function AuthGuard({
   requiredRole,
 }: {
   children: React.ReactNode;
-  requiredRole?: UserRole;
+  requiredRole?: UserRole | UserRole[];
 }) {
   const { status, session } = useAuth();
   const router = useRouter();
 
   // `false` mientras carga o si el rol no coincide (evita parpadeo del contenido).
-  const hasRequiredRole = !requiredRole || session?.role === requiredRole;
+  const hasRequiredRole =
+    !requiredRole ||
+    (Array.isArray(requiredRole)
+      ? !!session?.role && requiredRole.includes(session.role)
+      : session?.role === requiredRole);
 
   useEffect(() => {
     // `replace` evita que "atrás" devuelva a una ruta protegida sin sesión.
