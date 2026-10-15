@@ -62,11 +62,10 @@ const menuItemsLaborante: MenuItem[] = [
     icon: LayoutGrid,
     subItems: [
       { name: "Calendario", href: "/calendario", icon: Calendar },
-      { name: "Línea de tiempo", href: "/linea-tiempo", icon: Clock },
       { name: "Invitaciones", href: "/invitaciones", icon: Mail },
+      { name: "Historial", href: "/historial", icon: History },
     ],
   },
-  { name: "Historial", href: "/historial", icon: History },
   { name: "Constancias", href: "/constancias", icon: FileCheck },
 ];
 
