@@ -1,6 +1,6 @@
 /* Event normalization and layout algorithms. Pure functions, easy to test. */
 
-import type { CalendarEvent } from "../types";
+import type { CalendarEvent } from "@/modules/calendario/types";
 import { EVENT_COLORS } from "./colors";
 import { fromKey, parseLocal, toKey } from "./date";
 import type { Formats } from "./formats";
@@ -18,6 +18,9 @@ export interface NormalizedEvent {
   startKey: string;
   /** Last calendar day the event touches, "YYYY-MM-DD". */
   endKey: string;
+  location?: string;
+  attendees?: string[];
+  htmlLink?: string;
 }
 
 export interface LaneItem {
@@ -60,6 +63,9 @@ export function normalizeEvents(events: CalendarEvent[]): NormalizedEvent[] {
         end,
         startKey: toKey(start),
         endKey: toKey(lastInstant),
+        location: e.location,
+        attendees: e.attendees,
+        htmlLink: e.htmlLink,
       };
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime());

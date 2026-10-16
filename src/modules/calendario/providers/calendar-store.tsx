@@ -11,6 +11,12 @@ import {
 } from "react";
 import { useAuth } from "@/modules/auth/auth-provider";
 import type { CalendarEvent } from "@/modules/calendario/types";
+import { parseLocal } from "@/lib/calendario/date";
+import {
+  createCalendarEvent,
+  getCalendarEvents,
+  mapCalendarToBackendCreate,
+} from "@/lib/api";
 
 type Role = "laborante" | "coordinador";
 
@@ -21,42 +27,72 @@ type CalendarStoreValue = {
   date: Date;
   setEvents: React.Dispatch<React.SetStateAction<CalendarEvent[]>>;
   setDate: (date: Date) => void;
-};
-
-const DEFAULT_EVENTS: Record<Role, CalendarEvent[]> = {
-  laborante: [
-    { title: "Laboratorio Química", start: "2026-10-14", description: "Sesión 2" },
-    { title: "Práctica de laboratorio", start: "2026-10-19", end: "2026-10-23" },
-    { title: "Reunión académica", start: "2026-10-16T10:00", end: "2026-10-16T11:30" },
-    { title: "Consulta docente", start: "2026-10-21" },
-  ],
-  coordinador: [
-    { title: "Design review", start: "2026-10-14", description: "Walk through the new onboarding flow." },
-    { title: "Launch sprint", start: "2026-10-19", end: "2026-10-23" },
-    { title: "Sprint planning", start: "2026-10-16T10:00", end: "2026-10-16T11:30" },
-    { title: "Dentist", start: "2026-10-21" },
-    { title: "Team lunch", start: "2026-10-21" },
-    { title: "Invoice run", start: "2026-10-21" },
-  ],
+  loading: boolean;
+  error: string | null;
+  createActivity: (event: CalendarEvent) => Promise<void>;
+  refreshEvents: () => Promise<void>;
 };
 
 const CalendarStoreContext = createContext<CalendarStoreValue | null>(null);
 
 export function CalendarStateProvider({ children }: { children: ReactNode }) {
-  const { session } = useAuth();
+  const { user, session } = useAuth();
   const role = (session?.role === "coordinador" ? "coordinador" : "laborante") as Role;
   const canCreateActivity = role === "coordinador";
-  const [events, setEvents] = useState<CalendarEvent[]>(() => DEFAULT_EVENTS[role]);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [date, setDateState] = useState<Date>(() => new Date());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchEvents = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const timeMin = new Date(year, month - 1, 1).toISOString();
+      const timeMax = new Date(year, month + 2, 0, 23, 59, 59).toISOString();
+
+      const backendEvents = await getCalendarEvents(user, {
+        timeMin,
+        timeMax,
+        maxResults: 250,
+      });
+      setEvents(backendEvents);
+    } catch (err: unknown) {
+      console.error("Error al cargar eventos del calendario:", err);
+      const msg =
+        err instanceof Error ? err.message : "No se pudieron cargar los eventos del calendario.";
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, date.getFullYear(), date.getMonth()]);
 
   useEffect(() => {
-    setEvents(DEFAULT_EVENTS[role]);
-    setDateState(new Date());
-  }, [role]);
+    fetchEvents();
+  }, [fetchEvents]);
 
   const setDate = useCallback((nextDate: Date) => {
     setDateState(nextDate);
   }, []);
+
+  const createActivity = useCallback(
+    async (event: CalendarEvent) => {
+      if (!user) return;
+      setError(null);
+      const payload = mapCalendarToBackendCreate(event, user.email || undefined);
+      const createdEvent = await createCalendarEvent(user, payload);
+      setEvents((prev) => [...prev, createdEvent]);
+      setDateState(parseLocal(createdEvent.start));
+    },
+    [user]
+  );
+
+  const refreshEvents = useCallback(async () => {
+    await fetchEvents();
+  }, [fetchEvents]);
 
   const value = useMemo<CalendarStoreValue>(
     () => ({
@@ -66,8 +102,22 @@ export function CalendarStateProvider({ children }: { children: ReactNode }) {
       date,
       setEvents,
       setDate,
+      loading,
+      error,
+      createActivity,
+      refreshEvents,
     }),
-    [role, canCreateActivity, events, date, setDate]
+    [
+      role,
+      canCreateActivity,
+      events,
+      date,
+      setDate,
+      loading,
+      error,
+      createActivity,
+      refreshEvents,
+    ]
   );
 
   return <CalendarStoreContext.Provider value={value}>{children}</CalendarStoreContext.Provider>;

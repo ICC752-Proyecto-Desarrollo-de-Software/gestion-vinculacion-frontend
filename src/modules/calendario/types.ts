@@ -12,6 +12,9 @@ export interface CalendarEvent {
   description?: string;
   /** Any CSS color. Defaults to a rotating palette. */
   color?: string;
+  location?: string;
+  attendees?: string[];
+  htmlLink?: string;
 }
 
 /** What the user clicked when they pressed an empty part of the calendar. */

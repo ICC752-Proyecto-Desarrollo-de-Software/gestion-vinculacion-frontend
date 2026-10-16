@@ -217,7 +217,14 @@ export default function Calendar({
           accent={eventModal.ev.color}
           focusKey={`e${eventModal.ev.id}`}
           heading={eventModal.ev.title}
-          meta={[when.date, when.time].filter(Boolean)}
+          meta={[
+            when.date,
+            when.time,
+            eventModal.ev.location ? `📍 ${eventModal.ev.location}` : undefined,
+            eventModal.ev.attendees && eventModal.ev.attendees.length > 0
+              ? `👥 ${eventModal.ev.attendees.join(", ")}`
+              : undefined,
+          ].filter(Boolean) as string[]}
           description={eventModal.ev.description}
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
