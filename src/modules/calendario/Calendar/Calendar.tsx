@@ -6,8 +6,8 @@ import { eventsOnDay, normalizeEvents, whenText, type NormalizedEvent } from "@/
 import { useNow } from "@/lib/calendario/useNow";
 import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/lib/calendario/metrics";
 import DetailsModal from "../Modal/DetailsModal";
-import MonthView from "./MonthView";
-import TimeGrid from "./TimeGrid";
+import MonthView from "./MonthView/MonthView";
+import TimeGrid from "./TimeGrid/TimeGrid";
 import "./Calendar.css";
 
 export type { CalendarEvent, CalendarSlot, CalendarView } from "@/modules/calendario/types";

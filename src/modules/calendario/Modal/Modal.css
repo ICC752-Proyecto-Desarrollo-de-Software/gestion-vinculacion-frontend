@@ -1,9 +1,13 @@
-
-
 /* Shared dialog shell + detail content, used by Calendar and MiniCalendar. */
 
 .cal-dialog {
   --task-color: var(--cal-accent);
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
   box-sizing: border-box;
   width: min(440px, calc(100vw - 32px));
   max-height: 85vh;
@@ -11,8 +15,8 @@
   border: 0;
   border-top: 4px solid var(--task-color);
   border-radius: 14px;
-  background: var(--cal-bg);
-  color: var(--cal-text);
+  background: var(--color-bg);
+  color: var(--color-text);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 13px;
   line-height: 1.3;
@@ -47,7 +51,7 @@
 }
 
 .cal-dialog button:focus-visible {
-  outline: 2px solid var(--cal-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -62,22 +66,22 @@
   border-radius: 50%;
   font-size: 20px;
   line-height: 1;
-  color: var(--cal-muted);
+  color: var(--color-muted);
 }
 
 .cal-dialog__close:hover {
-  background: var(--cal-hover);
-  color: var(--cal-text);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .cal-dialog__back {
   margin: 0 0 10px;
   font-size: 12px;
-  color: var(--cal-muted);
+  color: var(--color-muted);
 }
 
 .cal-dialog__back:hover {
-  color: var(--cal-text);
+  color: var(--color-text);
 }
 
 .cal-dialog__title {
@@ -91,7 +95,7 @@
 .cal-dialog__meta {
   margin: 0 0 2px;
   font-size: 13px;
-  color: var(--cal-muted);
+  color: var(--color-muted);
 }
 
 .cal-dialog__body {
@@ -102,7 +106,7 @@
 }
 
 .cal-dialog__body--empty {
-  color: var(--cal-muted);
+  color: var(--color-muted);
 }
 
 .cal-dialog__list {
@@ -124,7 +128,7 @@
 }
 
 .cal-dialog__item:hover {
-  background: var(--cal-hover);
+  background: var(--color-hover);
 }
 
 .cal-dialog__dot {
@@ -147,20 +151,5 @@
 .cal-dialog__item-extra {
   flex: none;
   font-size: 12px;
-  color: var(--cal-muted);
-}
-
-@keyframes cal-fade {
-  from { opacity: 0; }
-}
-
-@keyframes cal-rise {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cal-dialog,
-  .cal-dialog::backdrop {
-    animation: none;
-  }
+  color: var(--color-muted);
 }

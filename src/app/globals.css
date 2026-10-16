@@ -22,6 +22,17 @@
     --color-accent: #6f8bff;
     --color-on-accent: #0f1320;
     --color-now: #ff7a6e;
+
+    /*The same for now, since the entire app does not use these themes*/
+    --color-bg: #ffffff;
+    --color-text: #1d2330;
+    --color-muted: #8b91a1;
+    --color-line: #e8eaef;
+    --color-hover: #f1f3f8;
+    --color-accent: #3b5bdb;
+    --color-on-accent: #ffffff;
+    --color-now: #e0564a;
+    --color-task-default: #3b5bdb;
   }
 }
 

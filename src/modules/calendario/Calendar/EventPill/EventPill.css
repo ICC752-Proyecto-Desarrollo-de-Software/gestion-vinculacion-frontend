@@ -1,0 +1,70 @@
+/* ---------- event pills (month cells + all-day strip) ---------- */
+.cal-pill {
+  --task-color: var(--color-task-default);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: calc(100% - 6px);
+  min-width: 0;
+  height: calc(var(--color-line) - 2px);
+  margin: 0 3px 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cal-pill--bar {
+  border-left: 3px solid var(--task-color);
+  background: color-mix(in srgb, var(--task-color) 20%, var(--color-bg));
+  color: color-mix(in srgb, var(--task-color) 70%, var(--color-text));
+  font-weight: 600;
+  transition: background-color 120ms;
+}
+
+.cal-pill--bar:hover {
+  background: color-mix(in srgb, var(--task-color) 32%, var(--color-bg));
+}
+
+/* a bar that continues from / into the neighbouring week reads as one piece */
+.cal-pill--bar.cal-pill--before {
+  margin-left: 0;
+  width: calc(100% - 3px);
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.cal-pill--bar.cal-pill--after {
+  margin-right: 0;
+  width: calc(100% - 3px);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cal-pill--chip:hover {
+  background: var(--color-hover);
+}
+
+.cal-pill__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--task-color);
+}
+
+.cal-pill__time {
+  flex: none;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-pill__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

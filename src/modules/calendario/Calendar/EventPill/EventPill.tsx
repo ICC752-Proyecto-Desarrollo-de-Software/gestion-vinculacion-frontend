@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Formats } from "@/lib/calendario/formats";
 import type { LaneItem } from "@/lib/calendario/events";
 import { colorVars } from "@/lib/calendario/colors";
+import "./EventPill.css";
 
 /** A month-cell / all-day-strip event: a bar spanning days, or a dot chip. */
 export default function EventPill({

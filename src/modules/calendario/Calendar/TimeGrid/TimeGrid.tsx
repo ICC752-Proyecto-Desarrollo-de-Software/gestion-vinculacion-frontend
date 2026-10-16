@@ -11,7 +11,8 @@ import {
 } from "@/lib/calendario/events";
 import { ALLDAY_CAP, GUTTER, HOUR_H } from "@/lib/calendario/metrics";
 import { colorVars } from "@/lib/calendario/colors";
-import EventPill from "./EventPill";
+import EventPill from "../EventPill/EventPill";
+import "./TimeGrid.css";
 
 export interface TimeGridProps {
   days: Date[];

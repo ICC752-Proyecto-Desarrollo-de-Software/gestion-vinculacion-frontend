@@ -4,7 +4,8 @@ import { toKey } from "@/lib/calendario/date";
 import { weekdayLabels, type Formats } from "@/lib/calendario/formats";
 import { layoutLanes, splitLanes, type NormalizedEvent } from "@/lib/calendario/events";
 import { LINE_H, NUM_H } from "@/lib/calendario/metrics";
-import EventPill from "./EventPill";
+import EventPill from "../EventPill/EventPill";
+import "./MonthView.css";
 
 export interface MonthViewProps {
   /** The visible month, a multiple of 7 days starting on a week boundary. */
@@ -108,18 +109,36 @@ export default function MonthView({
               );
             })}
             <div className="cal-week__lanes">
-              {row.visible.map((it) => (
-                <EventPill
-                  key={it.ev.id}
-                  item={it}
-                  fmt={fmt}
-                  onOpen={onOpenEvent}
-                  style={{
-                    gridColumn: `${it.startCol + 1} / span ${it.endCol - it.startCol + 1}`,
-                    gridRow: it.lane + 1,
-                  }}
-                />
-              ))}
+              {row.visible.flatMap((it) => {
+                const cells: Array<{ item: typeof it; key: string; col: number }> = [];
+                for (let col = it.startCol; col <= it.endCol; col++) {
+                  cells.push({
+                    item: {
+                      ...it,
+                      startCol: col,
+                      endCol: col,
+                      before: false,
+                      after: false,
+                      bar: true,
+                    },
+                    key: `${it.ev.id}-${col}`,
+                    col,
+                  });
+                }
+
+                return cells.map(({ item, key, col }) => (
+                  <EventPill
+                    key={key}
+                    item={item}
+                    fmt={fmt}
+                    onOpen={onOpenEvent}
+                    style={{
+                      gridColumn: col + 1,
+                      gridRow: item.lane + 1,
+                    }}
+                  />
+                ));
+              })}
               {row.more.map((n, c) =>
                 n > 0 ? (
                   <button

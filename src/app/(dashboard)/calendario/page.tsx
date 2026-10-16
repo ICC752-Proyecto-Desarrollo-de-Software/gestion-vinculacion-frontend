@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { parseLocal } from "@/lib/calendario/date";
-import Calendar from "@/modules/calendario/Calendar";
+import Calendar from "@/modules/calendario/Calendar/Calendar";
 import MiniCalendar from "@/modules/calendario/MiniCalendar";
 import TaskFormModal from "@/modules/calendario/TaskFormModal/TaskFormModal";
 import NewTaskButton from "@/modules/calendario/TaskFormModal/NewTaskButton/NewTaskButton";
