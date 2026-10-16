@@ -50,7 +50,7 @@ export async function verifySession(user: User): Promise<AuthSession | null> {
     return {
       email: "ana.perez@ufromail.cl",
       name: "Ana Perez",
-      role: "laborante",
+      role: "coordinador",
       status: null,
     };
   }

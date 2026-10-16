@@ -2,35 +2,29 @@
 
 import { useState } from "react";
 import { parseLocal } from "@/lib/calendario/date";
-import Calendar from "@/modules/calendario/Calendar/Calendar";
-import MiniCalendar from "@/modules/calendario/MiniCalendar";
+import Calendar from "@/modules/calendario/components/Calendar/Calendar";
+import MiniCalendar from "@/modules/calendario/components/MiniCalendar";
 import TaskFormModal from "@/modules/calendario/TaskFormModal/TaskFormModal";
 import NewTaskButton from "@/modules/calendario/TaskFormModal/NewTaskButton/NewTaskButton";
+import { useCalendarState } from "@/modules/calendario/providers/calendar-store";
 import { CalendarEvent, CalendarSlot } from "@/modules/calendario/types";
 
 import "./page.css";
 
-const MOCK_INITIAL_EVENTS: CalendarEvent[] = [
-  { title: "Design review", start: "2026-10-14", description: "Walk through the new onboarding flow."},
-  { title: "Launch sprint", start: "2026-10-19", end: "2026-10-23" }, // spans each day
-  { title: "Sprint planning", start: "2026-10-16T10:00", end: "2026-10-16T11:30" },
-  { title: "Dentist", start: "2026-10-21" },
-  { title: "Team lunch", start: "2026-10-21" },
-  { title: "Invoice run", start: "2026-10-21" }, // 3 tasks → first one + "+2"
-];
-
 export default function CalendarioPage() {
-  const [events, setEvents] = useState<CalendarEvent[]>(MOCK_INITIAL_EVENTS);
-  const [date, setDate] = useState(() => new Date());
+  const { events, date, setEvents, setDate, canCreateTask } = useCalendarState();
   const [form, setForm] = useState<{ open: boolean; slot?: CalendarSlot }>({ open: false });
 
-  // From the button there is no slot; from a calendar press there is
-  const openForm = (slot?: CalendarSlot) => setForm({ open: true, slot });
+  const openForm = (slot?: CalendarSlot) => {
+    if (!canCreateTask) return;
+    setForm({ open: true, slot });
+  };
+
   const closeForm = () => setForm({ open: false });
 
   const createTask = (event: CalendarEvent) => {
     setEvents((prev) => [...prev, event]);
-    setDate(parseLocal(event.start)); // jump to the new task so it is visible right away
+    setDate(parseLocal(event.start));
     closeForm();
   };
 
@@ -42,33 +36,30 @@ export default function CalendarioPage() {
       <p className="mt-1 text-zinc-600 dark:text-zinc-400">
         Vista de calendario y programación académica.
       </p>
-      <NewTaskButton onClick={() => openForm()} />
-
+      {canCreateTask && <NewTaskButton onClick={() => openForm()} />}
 
       <div className="calendar-page__content">
         <div className="calendar-page__side">
-          <MiniCalendar 
-            events={events} 
-            date={date} 
-            onDateChange={setDate} 
-          />
+          <MiniCalendar events={events} date={date} onDateChange={setDate} />
         </div>
         <div className="calendar-page__main">
-          <Calendar 
-            events={events} 
-            date={date} 
-            onDateChange={setDate} 
-            onSlotClick={openForm} 
+          <Calendar
+            events={events}
+            date={date}
+            onDateChange={setDate}
+            onSlotClick={canCreateTask ? openForm : undefined}
           />
         </div>
       </div>
 
-      <TaskFormModal 
-        open={form.open} 
-        slot={form.slot} 
-        onClose={closeForm} 
-        onSubmit={createTask} 
-      />
+      {canCreateTask && (
+        <TaskFormModal
+          open={form.open}
+          slot={form.slot}
+          onClose={closeForm}
+          onSubmit={createTask}
+        />
+      )}
     </div>
   );
 }

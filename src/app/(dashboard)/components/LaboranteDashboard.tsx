@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import ActivityCard from "@/components/ui/Activity";
 import HorarioAcademico from "@/components/ui/AcademicSchedule";
 import AnotacionesSection from "@/components/ui/AnotationsSection";
+import MiniCalendar from "@/modules/calendario/components/MiniCalendar";
+import { useCalendarState } from "@/modules/calendario/providers/calendar-store";
 
 const actividadesLaborante = [
   {
@@ -28,6 +30,7 @@ const anotacionesIniciales = [
 
 export default function LaboranteDashboard() {
   const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
+  const { events, date, setDate } = useCalendarState();
 
   const eliminarAnotacion = (id: number) => {
     setAnotaciones(anotaciones.filter((nota) => nota.id !== id));
@@ -77,14 +80,16 @@ export default function LaboranteDashboard() {
 
         {/* Columna Derecha (Ocupa 1 columna) */}
         <div className="space-y-8">
-          {/* Calendario (Placeholder) */}
+          {/* Calendario */}
           <div>
             <h3 className="text-sm font-semibold text-slate-700 mb-3">
               Calendario
             </h3>
-            <div className="w-full h-72 bg-slate-100 border border-slate-300 rounded-xl shadow-inner flex items-center justify-center text-slate-400 text-xs font-medium">
-              {/* Espacio reservado para el calendario futuro */}
-            </div>
+            <MiniCalendar
+              events={events}
+              date={date}
+              onDateChange={setDate}
+            />
           </div>
 
           {/* Sección Anotaciones */}
