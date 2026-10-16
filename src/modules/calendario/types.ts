@@ -1,4 +1,4 @@
-/* Public types shared by Calendar, MiniCalendar and the task form. */
+/* Public types shared by Calendar, MiniCalendar and the activity form. */
 
 export type CalendarView = "day" | "week" | "month";
 

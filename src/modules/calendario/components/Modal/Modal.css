@@ -1,7 +1,7 @@
 /* Shared dialog shell + detail content, used by Calendar and MiniCalendar. */
 
 .cal-dialog {
-  --task-color: var(--cal-accent);
+  --activity-color: var(--color-accent);
   position: fixed;
   inset: 50% auto auto 50%;
   margin: 0;
@@ -13,7 +13,7 @@
   max-height: 85vh;
   padding: 0;
   border: 0;
-  border-top: 4px solid var(--task-color);
+  border-top: 4px solid var(--activity-color);
   border-radius: 14px;
   background: var(--color-bg);
   color: var(--color-text);
@@ -136,7 +136,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--task-color);
+  background: var(--activity-color);
 }
 
 .cal-dialog__item-title {

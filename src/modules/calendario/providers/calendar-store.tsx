@@ -16,7 +16,7 @@ type Role = "laborante" | "coordinador";
 
 type CalendarStoreValue = {
   role: Role;
-  canCreateTask: boolean;
+  canCreateActivity: boolean;
   events: CalendarEvent[];
   date: Date;
   setEvents: React.Dispatch<React.SetStateAction<CalendarEvent[]>>;
@@ -45,7 +45,7 @@ const CalendarStoreContext = createContext<CalendarStoreValue | null>(null);
 export function CalendarStateProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const role = (session?.role === "coordinador" ? "coordinador" : "laborante") as Role;
-  const canCreateTask = role === "coordinador";
+  const canCreateActivity = role === "coordinador";
   const [events, setEvents] = useState<CalendarEvent[]>(() => DEFAULT_EVENTS[role]);
   const [date, setDateState] = useState<Date>(() => new Date());
 
@@ -61,13 +61,13 @@ export function CalendarStateProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CalendarStoreValue>(
     () => ({
       role,
-      canCreateTask,
+      canCreateActivity,
       events,
       date,
       setEvents,
       setDate,
     }),
-    [role, canCreateTask, events, date, setDate]
+    [role, canCreateActivity, events, date, setDate]
   );
 
   return <CalendarStoreContext.Provider value={value}>{children}</CalendarStoreContext.Provider>;

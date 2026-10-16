@@ -1,19 +1,15 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useRef,
-} from "react";
+import { useEffect, useId, useRef } from "react";
 import type { CalendarEvent, CalendarSlot } from "@/modules/calendario/types";
-import "./TaskFormModal.css";
-import { TaskForm } from "./TaskForm/TaskForm";
+import "./ActivityFormModal.css";
+import { ActivityForm } from "./ActivityForm/ActivityForm";
 
 /* ------------------------------------------------------------------ *
  *  Modal (native <dialog>: focus trap, Escape and inert background    *
  *  come from the browser)                                             *
  * ------------------------------------------------------------------ */
-export interface TaskFormModalProps {
+export interface ActivityFormModalProps {
   open: boolean;
   onClose: () => void;
   /** Receives a ready-to-use CalendarEvent (with a generated id). */
@@ -22,7 +18,7 @@ export interface TaskFormModalProps {
   slot?: CalendarSlot;
 }
 
-export default function TaskFormModal({ open, onClose, onSubmit, slot }: TaskFormModalProps) {
+export default function ActivityFormModal({ open, onClose, onSubmit, slot }: ActivityFormModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -40,7 +36,7 @@ export default function TaskFormModal({ open, onClose, onSubmit, slot }: TaskFor
   return (
     <dialog
       ref={dialogRef}
-      className="task-dialog"
+      className="activity-dialog"
       aria-labelledby={titleId}
       // fires for Escape too; ignored when we closed it ourselves
       onClose={() => {
@@ -52,7 +48,7 @@ export default function TaskFormModal({ open, onClose, onSubmit, slot }: TaskFor
       }}
     >
       {/* mounted only while open, so every opening starts with a fresh form */}
-      {open && <TaskForm slot={slot} titleId={titleId} onCancel={onClose} onSubmit={onSubmit} />}
+      {open && <ActivityForm slot={slot} titleId={titleId} onCancel={onClose} onSubmit={onSubmit} />}
     </dialog>
   );
 }

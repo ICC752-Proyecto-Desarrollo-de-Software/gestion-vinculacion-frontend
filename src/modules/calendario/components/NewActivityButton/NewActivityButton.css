@@ -1,5 +1,5 @@
 /* ---------- button ---------- */
-.task-new {
+.activity-new {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -14,16 +14,16 @@
   transition: filter 120ms;
 }
 
-.task-new:hover {
+.activity-new:hover {
   filter: brightness(1.08);
 }
 
-.task-new:focus-visible {
+.activity-new:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-.task-new span {
+.activity-new span {
   font-size: 18px;
   line-height: 1;
 }

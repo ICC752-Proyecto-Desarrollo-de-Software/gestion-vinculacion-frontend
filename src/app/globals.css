@@ -9,7 +9,7 @@
   --color-accent: #3b5bdb;
   --color-on-accent: #ffffff;
   --color-now: #e0564a;
-  --color-task-default: #3b5bdb;
+  --color-activity-default: #3b5bdb;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,7 +32,7 @@
     --color-accent: #3b5bdb;
     --color-on-accent: #ffffff;
     --color-now: #e0564a;
-    --color-task-default: #3b5bdb;
+    --color-activity-default: #3b5bdb;
   }
 }
 

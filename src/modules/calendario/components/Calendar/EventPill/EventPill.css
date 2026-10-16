@@ -1,6 +1,6 @@
 /* ---------- event pills (month cells + all-day strip) ---------- */
 .cal-pill {
-  --task-color: var(--color-task-default);
+  --activity-color: var(--color-activity-default);
   display: flex;
   align-items: center;
   gap: 5px;
@@ -18,15 +18,15 @@
 }
 
 .cal-pill--bar {
-  border-left: 3px solid var(--task-color);
-  background: color-mix(in srgb, var(--task-color) 20%, var(--color-bg));
-  color: color-mix(in srgb, var(--task-color) 70%, var(--color-text));
+  border-left: 3px solid var(--activity-color);
+  background: color-mix(in srgb, var(--activity-color) 20%, var(--color-bg));
+  color: color-mix(in srgb, var(--activity-color) 70%, var(--color-text));
   font-weight: 600;
   transition: background-color 120ms;
 }
 
 .cal-pill--bar:hover {
-  background: color-mix(in srgb, var(--task-color) 32%, var(--color-bg));
+  background: color-mix(in srgb, var(--activity-color) 32%, var(--color-bg));
 }
 
 /* a bar that continues from / into the neighbouring week reads as one piece */
@@ -54,7 +54,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--task-color);
+  background: var(--activity-color);
 }
 
 .cal-pill__time {

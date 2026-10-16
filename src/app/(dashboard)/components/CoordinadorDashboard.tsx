@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   Building2,
   MapPin,
@@ -35,7 +34,7 @@ const activitiesData = [
 ];
 
 export default function CoordinadorDashboard() {
-  const { events, date, setDate, canCreateTask } = useCalendarState();
+  const { events, date, setDate, canCreateActivity } = useCalendarState();
 
   return (
     <div className="w-full space-y-6">
@@ -70,7 +69,7 @@ export default function CoordinadorDashboard() {
               Accesos Rápidos
             </h3>
             <div className="space-y-2.5">
-              {canCreateTask && (
+              {canCreateActivity && (
                 <button
                   type="button"
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#003b7e] hover:bg-blue-900 text-white text-xs font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"

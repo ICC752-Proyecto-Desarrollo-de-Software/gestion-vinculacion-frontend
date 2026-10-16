@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-/** Default event colors, also used by the new-task form. */
+/** Default event colors, also used by the new-activity form. */
 export const EVENT_COLORS = [
   "#3b5bdb",
   "#e0564a",
@@ -10,7 +10,7 @@ export const EVENT_COLORS = [
   "#d4509a",
 ];
 
-/** Exposes a color to CSS as --task-color. React's CSSProperties doesn't
+/** Exposes a color to CSS as --activity-color. React's CSSProperties doesn't
  *  know about custom properties, so we cast. */
 export const colorVars = (color: string) =>
-  ({ "--task-color": color }) as CSSProperties;
+  ({ "--activity-color": color }) as CSSProperties;

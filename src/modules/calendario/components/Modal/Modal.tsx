@@ -14,7 +14,7 @@ export interface ModalProps {
   labelledBy?: string;
   /** Re-focus the dialog whenever this changes (e.g. the content swapped). */
   focusKey?: string;
-  /** Sets --task-color, which accents the top border. */
+  /** Sets --activity-color, which accents the top border. */
   accent?: string;
   children: ReactNode;
 }

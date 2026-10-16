@@ -14,7 +14,7 @@ export type { CalendarEvent, CalendarSlot, CalendarView } from "@/modules/calend
 
 export interface CalendarProps {
   events?: CalendarEvent[];
-  /** Called when an empty part of a day is pressed, e.g. to open a "new task" form. */
+  /** Called when an empty part of a day is pressed, e.g. to open a "new activity" form. */
   onSlotClick?: (slot: CalendarSlot) => void;
   /** Uncontrolled initial view. */
   defaultView?: CalendarView;

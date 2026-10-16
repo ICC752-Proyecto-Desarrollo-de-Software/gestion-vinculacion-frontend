@@ -1,8 +1,8 @@
-import { CalendarEvent, CalendarSlot } from "../../types";
+import { CalendarEvent, CalendarSlot } from "../../../types";
 import { EVENT_COLORS } from "@/lib/calendario/colors";
 import { pad, toDateInput, toTimeInput } from "@/lib/calendario/date";
 import { CSSProperties, FormEvent, useState } from "react";
-import "./TaskForm.css";
+import "./ActivityForm.css";
 
 interface FormValues {
   title: string;
@@ -58,7 +58,7 @@ function initialValues(slot?: CalendarSlot): FormValues {
   };
 }
 
-export function TaskForm({
+export function ActivityForm({
   slot,
   titleId,
   onCancel,
@@ -91,7 +91,7 @@ export function TaskForm({
     e.preventDefault();
     const v = values;
     const title = v.title.trim();
-    if (!title) return setError("Add a title for the task.");
+    if (!title) return setError("Add a title for the activity.");
 
     if (v.allDay) {
       if (v.endDate < v.startDate) return setError("The end date can't be before the start date.");
@@ -100,7 +100,7 @@ export function TaskForm({
     }
 
     const common = {
-      id: `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      id: `activity-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       title,
       description: v.description.trim() || undefined,
       color: v.color,
@@ -113,21 +113,21 @@ export function TaskForm({
   };
 
   return (
-    <form className="task-form" onSubmit={handleSubmit}>
-      <header className="task-form__head">
-        <h2 id={titleId} className="task-form__title">
-          New task
+    <form className="activity-form" onSubmit={handleSubmit}>
+      <header className="activity-form__head">
+        <h2 id={titleId} className="activity-form__title">
+          New activity
         </h2>
-        <button type="button" className="task-form__close" onClick={onCancel} aria-label="Close">
+        <button type="button" className="activity-form__close" onClick={onCancel} aria-label="Close">
           ×
         </button>
       </header>
 
-      <label className="task-field">
-        <span className="task-field__label">Title</span>
+      <label className="activity-field">
+        <span className="activity-field__label">Title</span>
         <input
           data-autofocus
-          className="task-input"
+          className="activity-input"
           required
           maxLength={120}
           placeholder="What needs to get done?"
@@ -136,7 +136,7 @@ export function TaskForm({
         />
       </label>
 
-      <label className="task-check">
+      <label className="activity-check">
         <input
           type="checkbox"
           checked={values.allDay}
@@ -145,12 +145,12 @@ export function TaskForm({
         All day
       </label>
 
-      <fieldset className="task-field">
-        <legend className="task-field__label">Starts</legend>
-        <div className={`task-row${values.allDay ? " task-row--date-only" : ""}`}>
+      <fieldset className="activity-field">
+        <legend className="activity-field__label">Starts</legend>
+        <div className={`activity-row${values.allDay ? " activity-row--date-only" : ""}`}>
           <input
             type="date"
-            className="task-input"
+            className="activity-input"
             required
             aria-label="Start date"
             value={values.startDate}
@@ -159,7 +159,7 @@ export function TaskForm({
           {!values.allDay && (
             <input
               type="time"
-              className="task-input"
+              className="activity-input"
               required
               aria-label="Start time"
               value={values.startTime}
@@ -169,12 +169,12 @@ export function TaskForm({
         </div>
       </fieldset>
 
-      <fieldset className="task-field">
-        <legend className="task-field__label">Ends</legend>
-        <div className={`task-row${values.allDay ? " task-row--date-only" : ""}`}>
+      <fieldset className="activity-field">
+        <legend className="activity-field__label">Ends</legend>
+        <div className={`activity-row${values.allDay ? " activity-row--date-only" : ""}`}>
           <input
             type="date"
-            className="task-input"
+            className="activity-input"
             required
             aria-label="End date"
             min={values.startDate}
@@ -184,7 +184,7 @@ export function TaskForm({
           {!values.allDay && (
             <input
               type="time"
-              className="task-input"
+              className="activity-input"
               required
               aria-label="End time"
               value={values.endTime}
@@ -194,10 +194,10 @@ export function TaskForm({
         </div>
       </fieldset>
 
-      <label className="task-field">
-        <span className="task-field__label">Description</span>
+      <label className="activity-field">
+        <span className="activity-field__label">Description</span>
         <textarea
-          className="task-input task-input--area"
+          className="activity-input activity-input--area"
           rows={3}
           placeholder="Optional"
           value={values.description}
@@ -205,14 +205,14 @@ export function TaskForm({
         />
       </label>
 
-      <fieldset className="task-field">
-        <legend className="task-field__label">Color</legend>
-        <div className="task-colors">
+      <fieldset className="activity-field">
+        <legend className="activity-field__label">Color</legend>
+        <div className="activity-colors">
           {EVENT_COLORS.map((c, i) => (
-            <label key={c} className="task-color">
+            <label key={c} className="activity-color">
               <input
                 type="radio"
-                name="task-color"
+                name="activity-color"
                 value={c}
                 aria-label={`Color ${i + 1}`}
                 checked={values.color === c}
@@ -225,17 +225,17 @@ export function TaskForm({
       </fieldset>
 
       {error && (
-        <p role="alert" className="task-form__error">
+        <p role="alert" className="activity-form__error">
           {error}
         </p>
       )}
 
-      <footer className="task-form__actions">
-        <button type="button" className="task-btn" onClick={onCancel}>
+      <footer className="activity-form__actions">
+        <button type="button" className="activity-btn" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className="task-btn task-btn--primary">
-          Create task
+        <button type="submit" className="activity-btn activity-btn--primary">
+          Create activity
         </button>
       </footer>
     </form>

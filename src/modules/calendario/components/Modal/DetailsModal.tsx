@@ -3,7 +3,7 @@ import { colorVars } from "@/lib/calendario/colors";
 import Modal from "./Modal";
 
 /** One row of the day-list mode. `payload` is whatever the caller needs to
- *  reopen the item (the full event/task). */
+ *  reopen the item (the full event/activity). */
 export interface DetailItem<T> {
   id: string | number;
   title: string;
@@ -16,12 +16,12 @@ export interface DetailItem<T> {
 export interface DetailsModalProps<T = unknown> {
   open: boolean;
   onClose: () => void;
-  /** "event" or "task": used for the count line and the back button. */
+  /** "event" or "activity": used for the count line and the back button. */
   noun: string;
   /** Changes re-focus the dialog (and re-announce its title) when the
    *  content swaps, e.g. event details -> that day's list. */
   focusKey?: string;
-  /** Sets --task-color. */
+  /** Sets --activity-color. */
   accent?: string;
 
   /** Detail mode: title + meta lines + description. */

@@ -30,9 +30,9 @@ const NO_EVENTS: CalendarEvent[] = [];
 const WEEKS = 6; // always render 6 rows so the height never jumps between months
 
 /**
- * Compact month overview without task chips: days that carry tasks are
+ * Compact month overview without activity chips: days that carry activities are
  * marked with a tinted circle behind the day number. Pressing a day opens
- * the list of that day's tasks (and calls onDayClick if provided).
+ * the list of that day's activities (and calls onDayClick if provided).
  */
 export default function MiniCalendar({
   events = NO_EVENTS,
@@ -61,7 +61,7 @@ export default function MiniCalendar({
   );
   const weekdays = useMemo(() => weekdayLabels(fmt, weekStartsOn), [fmt, weekStartsOn]);
 
-  // Tasks that cover each visible day (a multi-day task appears in every day it spans)
+  // Activities that cover each visible day (a multi-day activity appears in every day it spans)
   const byDay = useMemo(() => {
     const map: Record<string, NormalizedEvent[]> = {};
     for (const d of days) map[toKey(d)] = eventsOnDay(evs, toKey(d));
@@ -98,7 +98,7 @@ export default function MiniCalendar({
         role="gridcell"
         className={classes}
         aria-current={isToday ? "date" : undefined}
-        // the first task's color tints the marker circle
+        // the first activity's color tints the marker circle
         style={count ? colorVars(dayItems[0]!.color) : undefined}
       >
         <button
@@ -106,7 +106,7 @@ export default function MiniCalendar({
           className={`m-cal__num${count ? " m-cal__num--marked" : ""}`}
           aria-label={
             count
-              ? `${fmt.dayLong.format(date)}, ${count} ${count === 1 ? "task" : "tasks"}`
+              ? `${fmt.dayLong.format(date)}, ${count} ${count === 1 ? "activity" : "activities"}`
               : fmt.dayLong.format(date)
           }
           onClick={() => {
@@ -170,7 +170,7 @@ export default function MiniCalendar({
         <DetailsModal
           open
           onClose={closeModal}
-          noun="task"
+          noun="activity"
           accent={itemModal.item.color}
           focusKey={`t${itemModal.item.id}`}
           heading={itemModal.item.title}
@@ -182,7 +182,7 @@ export default function MiniCalendar({
         <DetailsModal
           open
           onClose={closeModal}
-          noun="task"
+          noun="activity"
           focusKey={`d${dayKey}`}
           heading={fmt.dayLong.format(fromKey(dayKey))}
           items={(byDay[dayKey] ?? []).map((t) => ({

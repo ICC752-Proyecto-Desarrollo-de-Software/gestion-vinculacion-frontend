@@ -1,25 +1,25 @@
 /* ---------- form ---------- */
-.task-form {
+.activity-form {
   display: grid;
   gap: 16px;
   padding: 22px;
 }
 
-.task-form__head {
+.activity-form__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
-.task-form__title {
+.activity-form__title {
   margin: 0;
   font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 
-.task-form__close {
+.activity-form__close {
   display: grid;
   place-items: center;
   width: 30px;
@@ -36,12 +36,12 @@
   cursor: pointer;
 }
 
-.task-form__close:hover {
+.activity-form__close:hover {
   background: var(--color-hover);
   color: var(--color-text);
 }
 
-.task-field {
+.activity-field {
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -50,14 +50,14 @@
   border: 0;
 }
 
-.task-field__label {
+.activity-field__label {
   padding: 0;
   font-size: 12px;
   font-weight: 600;
   color: var(--color-muted);
 }
 
-.task-input {
+.activity-input {
   width: 100%;
   min-height: 36px;
   padding: 7px 10px;
@@ -68,33 +68,33 @@
   font: inherit;
 }
 
-.task-input::placeholder {
+.activity-input::placeholder {
   color: var(--color-muted);
 }
 
-.task-input:focus-visible {
+.activity-input:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -1px;
   border-color: transparent;
 }
 
-.task-input--area {
+.activity-input--area {
   resize: vertical;
   min-height: 76px;
   line-height: 1.45;
 }
 
-.task-row {
+.activity-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 128px;
   gap: 8px;
 }
 
-.task-row--date-only {
+.activity-row--date-only {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.task-check {
+.activity-check {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -103,7 +103,7 @@
   cursor: pointer;
 }
 
-.task-check input {
+.activity-check input {
   width: 16px;
   height: 16px;
   margin: 0;
@@ -111,19 +111,19 @@
 }
 
 /* color swatches: real radio inputs, visually replaced by a dot */
-.task-colors {
+.activity-colors {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.task-color {
+.activity-color {
   position: relative;
   display: inline-grid;
   cursor: pointer;
 }
 
-.task-color input {
+.activity-color input {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -131,36 +131,36 @@
   cursor: pointer;
 }
 
-.task-color span {
+.activity-color span {
   width: 24px;
   height: 24px;
   border-radius: 50%;
   transition: box-shadow 120ms;
 }
 
-.task-color input:checked + span {
+.activity-color input:checked + span {
   box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--swatch);
 }
 
-.task-color input:focus-visible + span {
+.activity-color input:focus-visible + span {
   outline: 2px solid var(--color-accent);
   outline-offset: 5px;
 }
 
-.task-form__error {
+.activity-form__error {
   margin: 0;
   font-size: 13px;
   color: var(--color-now);
 }
 
-.task-form__actions {
+.activity-form__actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   padding-top: 4px;
 }
 
-.task-btn {
+.activity-btn {
   padding: 8px 16px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
@@ -172,17 +172,17 @@
   transition: background-color 120ms, filter 120ms;
 }
 
-.task-btn:hover {
+.activity-btn:hover {
   background: var(--color-hover);
 }
 
-.task-btn--primary {
+.activity-btn--primary {
   border-color: transparent;
   background: var(--color-accent);
   color: var(--cal-on-accent);
 }
 
-.task-btn--primary:hover {
+.activity-btn--primary:hover {
   background: var(--color-accent);
   filter: brightness(1.08);
 }
