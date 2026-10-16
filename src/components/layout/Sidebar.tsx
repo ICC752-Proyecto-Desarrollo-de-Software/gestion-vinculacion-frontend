@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useAuth } from "@/modules/auth/auth-provider";
 import {
   Home,
   LayoutGrid,
@@ -12,7 +15,10 @@ import {
   User,
   Send,
   BarChart3,
+  History,
+  FileCheck,
   Settings,
+  LogOut,
   ChevronDown,
   Menu,
   X,
@@ -31,7 +37,8 @@ interface MenuItem {
   subItems?: SubMenuItem[];
 }
 
-const menuItems: MenuItem[] = [
+// Menú para Coordinador
+const menuItemsCoordinador: MenuItem[] = [
   { name: "Inicio", href: "/", icon: Home },
   {
     name: "Actividades",
@@ -47,8 +54,29 @@ const menuItems: MenuItem[] = [
   { name: "Informes", href: "/informes", icon: BarChart3 },
 ];
 
+// Menú para Laborante
+const menuItemsLaborante: MenuItem[] = [
+  { name: "Inicio", href: "/", icon: Home },
+  {
+    name: "Actividades",
+    icon: LayoutGrid,
+    subItems: [
+      { name: "Calendario", href: "/calendario", icon: Calendar },
+      { name: "Invitaciones", href: "/invitaciones", icon: Mail },
+      { name: "Historial", href: "/historial", icon: History },
+    ],
+  },
+  { name: "Constancias", href: "/constancias", icon: FileCheck },
+];
+
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { session } = useAuth();
+
+  // Seleccionar los ítems según el rol del usuario autenticado
+  const isLaborante = session?.role === "laborante";
+  const menuItems = isLaborante ? menuItemsLaborante : menuItemsCoordinador;
 
   // Estado para abrir/cerrar el sidebar en móviles
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -72,7 +100,16 @@ export default function Sidebar() {
     }
     // Cierra el sidebar en móvil cuando se navega a otra pantalla
     setIsMobileOpen(false);
-  }, [pathname]);
+  }, [pathname, menuItems]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.replace("/login");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
+  };
 
   return (
     <>
@@ -224,8 +261,22 @@ export default function Sidebar() {
           </nav>
         </div>
 
-        {/* Sección inferior (Configuración) */}
-        <div className="pt-4 border-t border-gray-100">
+        {/* Sección inferior: Perfil de usuario, Configuración y Cerrar Sesión */}
+        <div className="pt-4 border-t border-gray-100 space-y-1">
+          {session && (
+            <div className="px-3.5 py-2 mb-2 bg-slate-50 rounded-xl border border-slate-100">
+              <p className="text-xs font-semibold text-slate-800 truncate">
+                {session.name || session.email}
+              </p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span className="text-[11px] font-medium text-slate-500 capitalize">
+                  {session.role}
+                </span>
+              </div>
+            </div>
+          )}
+
           <Link
             href="/configuracion"
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -237,6 +288,15 @@ export default function Sidebar() {
             <Settings className="w-4 h-4 text-gray-400" />
             <span>Configuración</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left"
+          >
+            <LogOut className="w-4 h-4 text-red-500" />
+            <span>Cerrar sesión</span>
+          </button>
         </div>
       </aside>
     </>

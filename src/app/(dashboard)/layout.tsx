@@ -7,7 +7,8 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard>
+    // Dashboard protegido accesible para laborantes y coordinadores
+    <AuthGuard requiredRole={["laborante", "coordinador"]}>
       <div className="flex min-h-screen bg-gray-100">
         {/* Sidebar persistente */}
         <Sidebar />
