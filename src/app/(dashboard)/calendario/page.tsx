@@ -1,20 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { parseLocal } from "@/lib/calendario/date";
 import Calendar from "@/modules/calendario/Calendar";
 import MiniCalendar from "@/modules/calendario/MiniCalendar";
-import TaskFormModal, { NewTaskButton } from "@/modules/calendario/TaskFormModal";
+import TaskFormModal from "@/modules/calendario/TaskFormModal/TaskFormModal";
+import NewTaskButton from "@/modules/calendario/TaskFormModal/NewTaskButton/NewTaskButton";
 import { CalendarEvent, CalendarSlot } from "@/modules/calendario/types";
 
-import { useState } from "react";
 import "./page.css";
 
-const INITIAL_EVENTS: CalendarEvent[] = [
-  {
-    title: "Design review",
-    start: "2026-10-14",
-    description: "Walk through the new onboarding flow.",
-  },
+const MOCK_INITIAL_EVENTS: CalendarEvent[] = [
+  { title: "Design review", start: "2026-10-14", description: "Walk through the new onboarding flow."},
   { title: "Launch sprint", start: "2026-10-19", end: "2026-10-23" }, // spans each day
   { title: "Sprint planning", start: "2026-10-16T10:00", end: "2026-10-16T11:30" },
   { title: "Dentist", start: "2026-10-21" },
@@ -22,9 +19,8 @@ const INITIAL_EVENTS: CalendarEvent[] = [
   { title: "Invoice run", start: "2026-10-21" }, // 3 tasks → first one + "+2"
 ];
 
-
 export default function CalendarioPage() {
-  const [events, setEvents] = useState<CalendarEvent[]>(INITIAL_EVENTS);
+  const [events, setEvents] = useState<CalendarEvent[]>(MOCK_INITIAL_EVENTS);
   const [date, setDate] = useState(() => new Date());
   const [form, setForm] = useState<{ open: boolean; slot?: CalendarSlot }>({ open: false });
 
@@ -51,14 +47,28 @@ export default function CalendarioPage() {
 
       <div className="calendar-page__content">
         <div className="calendar-page__side">
-          <MiniCalendar events={events} date={date} onDateChange={setDate} />
+          <MiniCalendar 
+            events={events} 
+            date={date} 
+            onDateChange={setDate} 
+          />
         </div>
         <div className="calendar-page__main">
-          <Calendar events={events} date={date} onDateChange={setDate} onSlotClick={openForm} />
+          <Calendar 
+            events={events} 
+            date={date} 
+            onDateChange={setDate} 
+            onSlotClick={openForm} 
+          />
         </div>
       </div>
 
-      <TaskFormModal open={form.open} slot={form.slot} onClose={closeForm} onSubmit={createTask} />
+      <TaskFormModal 
+        open={form.open} 
+        slot={form.slot} 
+        onClose={closeForm} 
+        onSubmit={createTask} 
+      />
     </div>
   );
 }
