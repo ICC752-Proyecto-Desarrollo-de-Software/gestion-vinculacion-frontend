@@ -1,0 +1,140 @@
+/* Design tokens (--cal-*) come from ../../styles/tokens.css, shared with Calendar. */
+
+/* ---------- widget ---------- */
+.mcal2 {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: 14px 10px 10px;
+  background: var(--cal-bg);
+  color: var(--cal-text);
+  border: 1px solid var(--cal-line);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.mcal2 * {
+  box-sizing: border-box;
+}
+
+/* zero-specificity reset so single-class component rules (e.g. .mcal2__num--marked)
+   can override background/color */
+:where(.mcal2) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mcal2 button:focus-visible {
+  outline: 2px solid var(--cal-accent);
+  outline-offset: 1px;
+}
+
+.mcal2__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 10px;
+}
+
+.mcal2__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.mcal2__year {
+  font-weight: 400;
+  color: var(--cal-muted);
+}
+
+.mcal2__nav {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--cal-muted);
+  transition: background-color 120ms, color 120ms;
+}
+
+.mcal2__nav:hover {
+  background: var(--cal-hover);
+  color: var(--cal-text);
+}
+
+/* ---------- grid ---------- */
+.mcal2__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.mcal2__weekday {
+  padding: 2px 0 6px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--cal-muted);
+}
+
+.mcal2__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 2px 3px;
+  border-top: 1px solid var(--cal-line);
+}
+
+.mcal2__day--outside .mcal2__num {
+  color: var(--cal-muted);
+  opacity: 0.6;
+}
+
+/* ---------- day number / task marker ---------- */
+.mcal2__num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms, color 120ms;
+}
+
+.mcal2__day:not(.mcal2__day--today) .mcal2__num:hover {
+  background: var(--cal-hover);
+}
+
+/* days with tasks: tinted circle in the first task's color (--task-color) */
+.mcal2__num--marked {
+  background: color-mix(in srgb, var(--task-color) 20%, var(--cal-bg));
+  color: color-mix(in srgb, var(--task-color) 75%, var(--cal-text));
+  font-weight: 600;
+}
+
+.mcal2__day:not(.mcal2__day--today) .mcal2__num--marked:hover {
+  background: color-mix(in srgb, var(--task-color) 28%, var(--cal-bg));
+}
+
+/* today without tasks: solid neutral circle — inverted ink/paper, so it is
+   dark in the light theme and white in the dark theme */
+.mcal2__day--today .mcal2__num {
+  background: var(--cal-text);
+  color: var(--cal-bg);
+  font-weight: 700;
+}
+
+/* today with tasks: solid circle in the first task's color (--task-color) */
+.mcal2__day--today .mcal2__num--marked {
+  background: var(--task-color);
+  color: #ffffff;
+}
