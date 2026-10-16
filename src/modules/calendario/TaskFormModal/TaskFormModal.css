@@ -11,8 +11,8 @@
   padding: 0;
   border: 0;
   border-radius: 14px;
-  background: var(--cal-bg);
-  color: var(--cal-text);
+  background: var(--color-bg);
+  color: var(--color-text);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
   overflow-y: auto;
 }
@@ -31,6 +31,6 @@
 }
 
 .task-dialog button:focus-visible {
-  outline: 2px solid var(--cal-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

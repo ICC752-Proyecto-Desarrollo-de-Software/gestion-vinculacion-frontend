@@ -85,9 +85,9 @@ export default function MiniCalendar({
     const count = dayItems.length;
     const isToday = key === todayKey;
     const classes = [
-      "mcal2__day",
-      date.getMonth() !== month && "mcal2__day--outside",
-      isToday && "mcal2__day--today",
+      "m-cal__day",
+      date.getMonth() !== month && "m-cal__day--outside",
+      isToday && "m-cal__day--today",
     ]
       .filter(Boolean)
       .join(" ");
@@ -103,7 +103,7 @@ export default function MiniCalendar({
       >
         <button
           type="button"
-          className={`mcal2__num${count ? " mcal2__num--marked" : ""}`}
+          className={`m-cal__num${count ? " m-cal__num--marked" : ""}`}
           aria-label={
             count
               ? `${fmt.dayLong.format(date)}, ${count} ${count === 1 ? "task" : "tasks"}`
@@ -127,23 +127,23 @@ export default function MiniCalendar({
   const dayKey = dayModal?.key;
 
   return (
-    <div className="mcal2">
-      <header className="mcal2__header">
+    <div className="m-cal">
+      <header className="m-cal__header">
         <button
           type="button"
-          className="mcal2__nav"
+          className="m-cal__nav"
           onClick={() => shiftMonth(-1)}
           aria-label="Previous month"
         >
           ‹
         </button>
-        <h2 className="mcal2__title" aria-live="polite">
+        <h2 className="m-cal__title" aria-live="polite">
           {fmt.month.format(new Date(year, month, 1))}{" "}
-          <span className="mcal2__year">{year}</span>
+          <span className="m-cal__year">{year}</span>
         </h2>
         <button
           type="button"
-          className="mcal2__nav"
+          className="m-cal__nav"
           onClick={() => shiftMonth(1)}
           aria-label="Next month"
         >
@@ -152,15 +152,15 @@ export default function MiniCalendar({
       </header>
 
       <div role="grid" aria-label={`${fmt.month.format(new Date(year, month, 1))} ${year}`}>
-        <div role="row" className="mcal2__week mcal2__weekdays">
+        <div role="row" className="m-cal__week m-cal__weekdays">
           {weekdays.map((w) => (
-            <div key={w} role="columnheader" className="mcal2__weekday">
+            <div key={w} role="columnheader" className="m-cal__weekday">
               {w}
             </div>
           ))}
         </div>
         {Array.from({ length: WEEKS }, (_, w) => (
-          <div key={w} role="row" className="mcal2__week">
+          <div key={w} role="row" className="m-cal__week">
             {days.slice(w * 7, w * 7 + 7).map(renderDay)}
           </div>
         ))}

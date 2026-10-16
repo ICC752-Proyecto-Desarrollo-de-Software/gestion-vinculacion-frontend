@@ -1,32 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --cal-bg: #ffffff;
-  --cal-text: #1d2330;
-  --cal-muted: #8b91a1;
-  --cal-line: #e8eaef;
-  --cal-hover: #f1f3f8;
-  --cal-accent: #3b5bdb;
-  --cal-on-accent: #ffffff;
-  --cal-now: #e0564a;
-  --cal-task-default: #3b5bdb;
+  --color-bg: #ffffff;
+  --color-text: #1d2330;
+  --color-muted: #8b91a1;
+  --color-line: #e8eaef;
+  --color-hover: #f1f3f8;
+  --color-accent: #3b5bdb;
+  --color-on-accent: #ffffff;
+  --color-now: #e0564a;
+  --color-task-default: #3b5bdb;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --cal-bg: #161a24;
-    --cal-text: #e8eaf1;
-    --cal-muted: #7d8497;
-    --cal-line: #262b38;
-    --cal-hover: #202534;
-    --cal-accent: #6f8bff;
-    --cal-on-accent: #0f1320;
-    --cal-now: #ff7a6e;
+    --color-bg: #161a24;
+    --color-text: #e8eaf1;
+    --color-muted: #7d8497;
+    --color-line: #262b38;
+    --color-hover: #202534;
+    --color-accent: #6f8bff;
+    --color-on-accent: #0f1320;
+    --color-now: #ff7a6e;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html {
+  box-sizing: border-box; 
+  font-size: 16px;
+  font-family: sans-serif;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+
+  scrollbar-color: var(--color-focus) var(--color-bg);
 }
+
+*,
+*::after,
+*::before {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  font-family: sans-serif;
+}
+

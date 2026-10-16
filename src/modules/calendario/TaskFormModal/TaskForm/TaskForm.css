@@ -37,8 +37,8 @@
 }
 
 .task-form__close:hover {
-  background: var(--cal-hover);
-  color: var(--cal-text);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .task-field {
@@ -54,14 +54,14 @@
   padding: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--cal-muted);
+  color: var(--color-muted);
 }
 
 .task-input {
   width: 100%;
   min-height: 36px;
   padding: 7px 10px;
-  border: 1px solid var(--cal-line);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: transparent;
   color: inherit;
@@ -69,11 +69,11 @@
 }
 
 .task-input::placeholder {
-  color: var(--cal-muted);
+  color: var(--color-muted);
 }
 
 .task-input:focus-visible {
-  outline: 2px solid var(--cal-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: -1px;
   border-color: transparent;
 }
@@ -107,7 +107,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--cal-accent);
+  accent-color: var(--color-accent);
 }
 
 /* color swatches: real radio inputs, visually replaced by a dot */
@@ -139,18 +139,18 @@
 }
 
 .task-color input:checked + span {
-  box-shadow: 0 0 0 2px var(--cal-bg), 0 0 0 4px var(--swatch);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--swatch);
 }
 
 .task-color input:focus-visible + span {
-  outline: 2px solid var(--cal-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 5px;
 }
 
 .task-form__error {
   margin: 0;
   font-size: 13px;
-  color: var(--cal-now);
+  color: var(--color-now);
 }
 
 .task-form__actions {
@@ -162,7 +162,7 @@
 
 .task-btn {
   padding: 8px 16px;
-  border: 1px solid var(--cal-line);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: none;
   color: inherit;
@@ -173,17 +173,17 @@
 }
 
 .task-btn:hover {
-  background: var(--cal-hover);
+  background: var(--color-hover);
 }
 
 .task-btn--primary {
   border-color: transparent;
-  background: var(--cal-accent);
+  background: var(--color-accent);
   color: var(--cal-on-accent);
 }
 
 .task-btn--primary:hover {
-  background: var(--cal-accent);
+  background: var(--color-accent);
   filter: brightness(1.08);
 }
 
