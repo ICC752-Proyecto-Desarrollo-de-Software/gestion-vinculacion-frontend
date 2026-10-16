@@ -1,11 +1,10 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
-import { colorVars } from "@/lib/calendario/colors";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import "./Modal.css";
 
 /**
- * Modal shell built on the native <dialog>: focus trap, Escape and inert
- * background come from the browser. The dialog stays mounted and is shown
- * via showModal() while `open` is true.
+ * Generic dialog shell built on the native <dialog>. The browser handles focus
+ * trapping, Escape, and backdrop inertness; the caller decides what content to
+ * render inside.
  */
 export interface ModalProps {
   open: boolean;
@@ -14,8 +13,14 @@ export interface ModalProps {
   labelledBy?: string;
   /** Re-focus the dialog whenever this changes (e.g. the content swapped). */
   focusKey?: string;
-  /** Sets --activity-color, which accents the top border. */
+  /** Sets the dialog accent color via CSS custom property on the root element. */
   accent?: string;
+  /** Optional class for the dialog root. */
+  dialogClassName?: string;
+  /** Optional class for the inner wrapper. */
+  innerClassName?: string;
+  /** Optional class for the close button. */
+  closeButtonClassName?: string;
   children: ReactNode;
 }
 
@@ -25,6 +30,9 @@ export default function Modal({
   labelledBy,
   focusKey,
   accent,
+  dialogClassName,
+  innerClassName,
+  closeButtonClassName,
   children,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -41,8 +49,6 @@ export default function Modal({
     }
   }, [open]);
 
-  // Focus the dialog itself on open and whenever its content changes,
-  // so screen readers announce the current title.
   useEffect(() => {
     if (open) dialogRef.current?.focus();
   }, [open, focusKey]);
@@ -50,23 +56,25 @@ export default function Modal({
   return (
     <dialog
       ref={dialogRef}
-      className="cal-dialog"
+      className={dialogClassName ?? "ui-dialog"}
       aria-labelledby={titleId}
       tabIndex={-1}
-      style={accent ? colorVars(accent) : undefined}
-      // fires for Escape too; ignored when we closed it ourselves
+      style={accent ? ({ "--dialog-accent": accent } as CSSProperties) : undefined}
       onClose={() => {
         if (open) onClose();
       }}
-      // pressing the dimmed backdrop (the dialog element itself) closes it
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* mounted only while open, so every opening starts fresh */}
       {open && (
-        <div className="cal-dialog__inner">
-          <button type="button" className="cal-dialog__close" onClick={onClose} aria-label="Close">
+        <div className={innerClassName ?? "ui-dialog__inner"}>
+          <button
+            type="button"
+            className={closeButtonClassName ?? "ui-dialog__close"}
+            onClick={onClose}
+            aria-label="Close"
+          >
             ×
           </button>
           {children}

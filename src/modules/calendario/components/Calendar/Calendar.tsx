@@ -5,7 +5,7 @@ import { makeFormats } from "@/lib/calendario/formats";
 import { eventsOnDay, normalizeEvents, whenText, type NormalizedEvent } from "@/lib/calendario/events";
 import { useNow } from "@/lib/calendario/useNow";
 import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/lib/calendario/metrics";
-import DetailsModal from "../Modal/DetailsModal";
+import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
 import MonthView from "./MonthView/MonthView";
 import TimeGrid from "./TimeGrid/TimeGrid";
 import "./Calendar.css";
@@ -210,7 +210,7 @@ export default function Calendar({
       )}
 
       {eventModal && when ? (
-        <DetailsModal
+        <CalendarDetailsModal
           open
           onClose={closeModal}
           noun="event"
@@ -222,7 +222,7 @@ export default function Calendar({
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (
-        <DetailsModal
+        <CalendarDetailsModal
           open
           onClose={closeModal}
           noun="event"

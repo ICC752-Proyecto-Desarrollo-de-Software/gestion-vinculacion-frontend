@@ -7,7 +7,7 @@ import { makeFormats, weekdayLabels } from "@/lib/calendario/formats";
 import { eventsOnDay, normalizeEvents, type NormalizedEvent } from "@/lib/calendario/events";
 import { colorVars } from "@/lib/calendario/colors";
 import { useNow } from "@/lib/calendario/useNow";
-import DetailsModal from "../Modal/DetailsModal";
+import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
 import "./MiniCalendar.css";
 
 export interface MiniCalendarProps {
@@ -167,7 +167,7 @@ export default function MiniCalendar({
       </div>
 
       {itemModal ? (
-        <DetailsModal
+        <CalendarDetailsModal
           open
           onClose={closeModal}
           noun="activity"
@@ -179,7 +179,7 @@ export default function MiniCalendar({
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (
-        <DetailsModal
+        <CalendarDetailsModal
           open
           onClose={closeModal}
           noun="activity"

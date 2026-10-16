@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { colorVars } from "@/lib/calendario/colors";
-import Modal from "./Modal";
+import Modal from "@/components/ui/Modal";
+import "./CalendarDetailsModal.css";
 
 /** One row of the day-list mode. `payload` is whatever the caller needs to
  *  reopen the item (the full event/activity). */
@@ -13,7 +14,7 @@ export interface DetailItem<T> {
   payload: T;
 }
 
-export interface DetailsModalProps<T = unknown> {
+export interface CalendarDetailsModalProps<T = unknown> {
   open: boolean;
   onClose: () => void;
   /** "event" or "activity": used for the count line and the back button. */
@@ -39,7 +40,7 @@ export interface DetailsModalProps<T = unknown> {
  * "Everything on a day" list and single-item detail, shared by Calendar and
  * MiniCalendar. Renders list mode when `items` is given, detail mode otherwise.
  */
-export default function DetailsModal<T = unknown>({
+export default function CalendarDetailsModal<T = unknown>({
   open,
   onClose,
   noun,
@@ -51,11 +52,20 @@ export default function DetailsModal<T = unknown>({
   onBack,
   items,
   onOpenItem,
-}: DetailsModalProps<T>) {
+}: CalendarDetailsModalProps<T>) {
   const titleId = useId();
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy={titleId} focusKey={focusKey} accent={accent}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      labelledBy={titleId}
+      focusKey={focusKey}
+      accent={accent}
+      dialogClassName="cal-dialog"
+      innerClassName="cal-dialog__inner"
+      closeButtonClassName="cal-dialog__close"
+    >
       {items ? (
         <>
           <h3 id={titleId} className="cal-dialog__title">
