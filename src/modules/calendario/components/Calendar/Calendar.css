@@ -1,0 +1,156 @@
+.cal {
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.cal * {
+  box-sizing: border-box;
+}
+
+/* zero-specificity reset so single-class component rules (e.g. .cal-daynum--today,
+   .cal-event) can override background/color */
+:where(.cal) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cal button:disabled {
+  cursor: default;
+}
+
+.cal button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* ---------- toolbar ---------- */
+.cal__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.cal__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal__today {
+  margin-right: 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 120ms;
+}
+
+.cal__today:hover {
+  background: var(--color-hover);
+}
+
+.cal__arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-muted);
+  transition: background-color 120ms, color 120ms;
+}
+
+.cal__arrow:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.cal__title {
+  flex: 1 1 180px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cal__views {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--color-hover);
+  border-radius: 999px;
+}
+
+.cal__view {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.cal__view:hover {
+  color: var(--color-text);
+}
+
+.cal__view[aria-pressed="true"] {
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+
+/* when onSlotClick is set, empty days are pressable */
+.cal--clickable .cal-cell,
+.cal--clickable .cal-tg__col,
+.cal--clickable .cal-allday__cell {
+  cursor: pointer;
+}
+
+.cal--clickable .cal-cell:hover {
+  background: var(--color-hover);
+}
+
+.cal-tg__body {
+  position: relative;
+  height: calc(24 * var(--color-hour));
+}
+
+.cal-tg__hours {
+  position: relative;
+}
+
+.cal-tg__hour {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.cal-tg__col {
+  position: relative;
+  border-left: 1px solid var(--color-line);
+  background-image: linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 100% var(--color-hour);
+}
+
+.cal-tg__col--today {
+  background-color: color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
