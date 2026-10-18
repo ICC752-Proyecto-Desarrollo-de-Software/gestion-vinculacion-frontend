@@ -13,7 +13,7 @@
  *  - Matrícula: 6 a 12 dígitos con sufijo opcional `-N`.
  */
 
-import type { StudentProfileDraft } from "./types/student-profile";
+import type { StudentProfileDraft } from "../users/types/student-profile";
 
 /** Campos del onboarding que se pueden validar. */
 export type OnboardingField =

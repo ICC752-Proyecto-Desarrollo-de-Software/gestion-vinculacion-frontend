@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { parseLocal } from "@/lib/calendario/date";
-import Calendar from "@/modules/calendario/components/Calendar/Calendar";
-import MiniCalendar from "@/modules/calendario/components/MiniCalendar";
-import ActivityFormModal from "@/modules/calendario/components/ActivityFormModal/ActivityFormModal";
 
-import { useCalendarState } from "@/modules/calendario/providers/calendar-store";
-import { CalendarEvent, CalendarSlot } from "@/modules/calendario/types";
+import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
+import { CalendarEvent, CalendarSlot } from "@/modules/activities/calendar/types/types";
 
 import "./page.css";
-import NewActivityButton from "@/modules/calendario/components/NewActivityButton/NewActivityButton";
+import NewActivityButton from "@/modules/activities/calendar/components/NewActivityButton/NewActivityButton";
+import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
+import Calendar from "@/modules/activities/calendar/components/Calendar/Calendar";
+import ActivityFormModal from "@/modules/activities/calendar/components/ActivityFormModal/ActivityFormModal";
 
 export default function CalendarioPage() {
   const {

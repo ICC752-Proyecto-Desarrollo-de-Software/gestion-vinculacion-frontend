@@ -8,8 +8,8 @@
  * Además provee el borrador compartido entre pasos (`OnboardingProvider`),
  * para acumular los datos del formulario y enviarlos todos al final.
  */
-import AuthGuard from "@/modules/auth/auth-guard";
-import { OnboardingProvider } from "@/modules/auth/onboarding-provider";
+import AuthGuard from "@/modules/auth/components/auth-guard";
+import { OnboardingProvider } from "@/modules/auth/providers/onboarding-provider";
 
 export default function OnboardingLayout({
   children,

@@ -15,9 +15,9 @@
  */
 
 import type { User } from "firebase/auth";
-import type { AuthSession } from "@/modules/auth/types/session";
-import type { StudentProfile } from "@/modules/auth/types/student-profile";
-import type { CalendarEvent } from "@/modules/calendario/types";
+import type { AuthSession } from "@/modules/users/types/session";
+import type { StudentProfile } from "@/modules/users/types/student-profile";
+import type { CalendarEvent } from "@/modules/activities/calendar/types/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_API === "true";

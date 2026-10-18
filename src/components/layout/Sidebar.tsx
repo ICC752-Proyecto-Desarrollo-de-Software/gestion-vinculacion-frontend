@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useAuth } from "@/modules/auth/auth-provider";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
 import {
   Home,
   LayoutGrid,

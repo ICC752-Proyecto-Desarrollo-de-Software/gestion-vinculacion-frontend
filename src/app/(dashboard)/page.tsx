@@ -1,8 +1,8 @@
 "use client";
 
-import { useAuth } from "@/modules/auth/auth-provider";
-import LaboranteDashboard from "./components/LaboranteDashboard";
-import CoordinadorDashboard from "./components/CoordinadorDashboard";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import LaboranteDashboard from "./_components/LaboranteDashboard";
+import CoordinadorDashboard from "./_components/CoordinadorDashboard";
 
 export default function DashboardPage() {
   const { session, status } = useAuth();

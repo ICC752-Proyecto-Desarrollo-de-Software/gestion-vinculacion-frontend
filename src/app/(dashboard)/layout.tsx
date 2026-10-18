@@ -1,6 +1,6 @@
-import AuthGuard from "@/modules/auth/auth-guard";
+import AuthGuard from "@/modules/auth/components/auth-guard";
 import Sidebar from "@/components/layout/Sidebar";
-import { CalendarStateProvider } from "@/modules/calendario/providers/calendar-store";
+import { CalendarStateProvider } from "@/modules/activities/calendar/providers/calendar-store";
 
 export default function DashboardLayout({
   children,

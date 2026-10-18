@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/modules/auth/auth-provider";
+import { AuthProvider } from "@/modules/auth/providers/auth-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

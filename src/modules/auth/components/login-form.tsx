@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
-import { useAuth } from "@/modules/auth/auth-provider";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 export default function LoginForm() {
   const router = useRouter();

@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useOnboarding } from "@/modules/auth/onboarding-provider";
+import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
 import FieldError from "@/modules/auth/components/field-error";
 import {
   FIELD_IDS,
