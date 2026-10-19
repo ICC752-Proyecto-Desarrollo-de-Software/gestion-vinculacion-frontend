@@ -5,7 +5,7 @@ import { weekdayLabels, type Formats } from "@/modules/activities/calendar/lib/f
 import { layoutLanes, splitLanes, type NormalizedEvent } from "@/modules/activities/calendar/lib/events";
 import { LINE_H, NUM_H } from "@/modules/activities/calendar/lib/metrics";
 import EventPill from "../EventPill/EventPill";
-import "./MonthView.css";
+import styles from "./MonthView.module.css";
 
 export interface MonthViewProps {
   /** The visible month, a multiple of 7 days starting on a week boundary. */
@@ -65,28 +65,28 @@ export default function MonthView({
   );
 
   return (
-    <div className="cal-month">
-      <div className="cal-month__weekdays">
+    <div className={styles["cal-month"]}>
+      <div className={styles["cal-month__weekdays"]}>
         {weekdays.map((w) => (
-          <div key={w} className="cal-month__weekday">
+          <div key={w} className={styles["cal-month__weekday"]}>
             {w}
           </div>
         ))}
       </div>
       <div
         ref={weeksRef}
-        className="cal-month__weeks"
+        className={styles["cal-month__weeks"]}
         style={{ "--weeks": rows.length } as CSSProperties}
       >
         {rows.map((row) => (
-          <div key={toKey(row.days[0]!)} className="cal-week">
+          <div key={toKey(row.days[0]!)} className={styles["cal-week"]}>
             {row.days.map((d) => {
               const isToday = toKey(d) === todayKey;
               const outside = d.getMonth() !== cursor.getMonth();
               return (
                 <div
                   key={toKey(d)}
-                  className={`cal-cell${outside ? " cal-cell--outside" : ""}`}
+                  className={`${styles["cal-cell"]}${outside ? ` ${styles["cal-cell--outside"]}` : ""}`}
                   onClick={
                     onSlotClick
                       ? () => onSlotClick({ date: new Date(d), allDay: true })
@@ -95,7 +95,7 @@ export default function MonthView({
                 >
                   <button
                     type="button"
-                    className={`cal-daynum${isToday ? " cal-daynum--today" : ""}`}
+                    className={`${styles["cal-daynum"]}${isToday ? ` ${styles["cal-daynum--today"]}` : ""}`}
                     aria-label={fmt.dayLong.format(d)}
                     aria-current={isToday ? "date" : undefined}
                     onClick={(e) => {
@@ -108,7 +108,7 @@ export default function MonthView({
                 </div>
               );
             })}
-            <div className="cal-week__lanes">
+            <div className={styles["cal-week__lanes"]}>
               {row.visible.flatMap((it) => {
                 const cells: Array<{ item: typeof it; key: string; col: number }> = [];
                 for (let col = it.startCol; col <= it.endCol; col++) {
@@ -144,7 +144,7 @@ export default function MonthView({
                   <button
                     key={`more-${c}`}
                     type="button"
-                    className="cal-more"
+                    className={styles["cal-more"]}
                     style={{ gridColumn: c + 1, gridRow: row.rows }}
                     onClick={() => onOpenMore(row.days[c]!)}
                   >

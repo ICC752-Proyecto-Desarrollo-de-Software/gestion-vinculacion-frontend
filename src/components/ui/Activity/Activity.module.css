@@ -1,0 +1,120 @@
+/* Tarjeta principal de actividad */
+.activity-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background-color: #ffffff;
+
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+/* Contenido: fecha y título */
+.activity-card__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  min-width: 0;
+}
+
+/* Etiqueta de fecha con icono */
+.activity-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  padding: 0.25rem 0.625rem;
+
+  border-radius: 0.5rem;
+  background-color: #f1f5f9;
+
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* Evita que el icono se comprima */
+.activity-card__badge svg {
+  flex-shrink: 0;
+}
+
+/* Título de la actividad */
+.activity-card__title {
+  margin: 0;
+
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+
+  overflow-wrap: anywhere;
+}
+
+/* Botón para ver detalles */
+.activity-card__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  padding: 0.5rem 1rem;
+
+  border: none;
+  border-radius: 0.75rem;
+  background-color: #003b7e;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.activity-card__button:hover {
+  background-color: #1e3a8a;
+}
+
+.activity-card__button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.activity-card__button:active {
+  background-color: #1e40af;
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 480px) {
+  .activity-card {
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem;
+  }
+
+  .activity-card__button {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .activity-card__button {
+    transition: none;
+  }
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import type { CalendarEvent, CalendarSlot } from "@/modules/activities/calendar/types/types";
-import "./ActivityFormModal.css";
+import styles from "./ActivityFormModal.module.css";
 import { ActivityForm } from "./ActivityForm/ActivityForm";
 
 /* ------------------------------------------------------------------ *
@@ -36,7 +36,7 @@ export default function ActivityFormModal({ open, onClose, onSubmit, slot }: Act
   return (
     <dialog
       ref={dialogRef}
-      className="activity-dialog"
+      className={styles["activity-dialog"]}
       aria-labelledby={titleId}
       // fires for Escape too; ignored when we closed it ourselves
       onClose={() => {

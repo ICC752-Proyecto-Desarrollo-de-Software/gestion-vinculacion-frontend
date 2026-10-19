@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-
 import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
 import { CalendarEvent, CalendarSlot } from "@/modules/activities/calendar/types/types";
-
-import "./page.css";
 import NewActivityButton from "@/modules/activities/calendar/components/NewActivityButton/NewActivityButton";
 import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
 import Calendar from "@/modules/activities/calendar/components/Calendar/Calendar";
 import ActivityFormModal from "@/modules/activities/calendar/components/ActivityFormModal/ActivityFormModal";
+
+import styles from "./page.module.css";
 
 export default function CalendarioPage() {
   const {
@@ -47,15 +46,12 @@ export default function CalendarioPage() {
   };
 
   return (
-    <div className="p-4">
+    <div className={styles["page"]}>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className={styles["page__title"]}>
             Calendario
           </h1>
-          <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-            Vista de calendario y programación académica.
-          </p>
         </div>
         {loading && (
           <span className="text-xs text-zinc-500 animate-pulse">
@@ -76,11 +72,11 @@ export default function CalendarioPage() {
         </div>
       )}
 
-      <div className="calendar-page__content">
-        <div className="calendar-page__side">
+      <div className={styles["page__content"]}>
+        <div className={styles["page__side"]}>
           <MiniCalendar events={events} date={date} onDateChange={setDate} />
         </div>
-        <div className="calendar-page__main">
+        <div className={styles["page__main"]}>
           <Calendar
             events={events}
             date={date}

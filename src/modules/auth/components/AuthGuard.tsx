@@ -13,7 +13,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "../providers/auth-provider";
-import type { UserRole } from "../../users/types/session";
+import { UserRole } from "../types/session";
+
 
 /**
  * Envuelve contenido que requiere sesión (y opcionalmente un rol).

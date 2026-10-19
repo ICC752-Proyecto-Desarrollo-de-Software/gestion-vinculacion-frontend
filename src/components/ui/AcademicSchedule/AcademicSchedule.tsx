@@ -1,5 +1,4 @@
-// src/components/ui/HorarioAcademico.tsx
-import React from "react";
+import styles from "./AcademicSchedule.module.css";
 
 const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -138,31 +137,23 @@ const datosHorario = [
 
 export default function AcademicSchedule() {
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-      {/* Cabecera del bloque de horario con el botón Actualizar */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-700">
-          Horario académico
-        </h3>
-        <button
-          type="button"
-          className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
-        >
+    <div className={styles["academic-schedule"]}>
+      <div className={styles["academic-schedule__header"]}>
+        <h3 className={styles["academic-schedule__title"]}>Horario académico</h3>
+        <button type="button" className={styles["academic-schedule__button"]}>
           Actualizar
         </button>
       </div>
 
-      {/* Tabla con scroll horizontal responsivo */}
-      <div className="w-full overflow-x-auto rounded-xl border border-sky-200">
-        <table className="w-full border-collapse text-center text-xs">
+      <div className={styles["academic-schedule__table-wrap"]}>
+        <table className={styles["academic-schedule__table"]}>
           <thead>
-            <tr className="bg-[#bfe2ff] text-sky-950 font-bold">
-              <th className="p-2 border border-sky-300 w-20">Periodo</th>
+            <tr className={styles["academic-schedule__table-header-row"]}>
+              <th className={`${styles["academic-schedule__table-header"]} ${styles["academic-schedule__table-header--period"]}`}>
+                Periodo
+              </th>
               {dias.map((dia) => (
-                <th
-                  key={dia}
-                  className="p-2 border border-sky-300 min-w-[120px]"
-                >
+                <th key={dia} className={styles["academic-schedule__table-header"]}>
                   {dia}
                 </th>
               ))}
@@ -170,12 +161,10 @@ export default function AcademicSchedule() {
           </thead>
           <tbody>
             {datosHorario.map((bloque, index) => (
-              <tr key={index} className="hover:bg-slate-50 transition-colors">
-                <td className="p-2 border border-sky-200 bg-sky-50 font-semibold text-slate-700">
-                  <div className="text-sm font-bold">{bloque.periodo}</div>
-                  <div className="text-[10px] text-slate-500 whitespace-pre-line">
-                    {bloque.hora}
-                  </div>
+              <tr key={index} className={styles["academic-schedule__row"]}>
+                <td className={styles["academic-schedule__period-cell"]}>
+                  <div className={styles["academic-schedule__period-name"]}>{bloque.periodo}</div>
+                  <div className={styles["academic-schedule__period-time"]}>{bloque.hora}</div>
                 </td>
 
                 {dias.map((diaKey) => {
@@ -188,21 +177,12 @@ export default function AcademicSchedule() {
                     | undefined;
 
                   return (
-                    <td
-                      key={diaKey}
-                      className="p-1 border border-sky-200 h-16 align-middle"
-                    >
+                    <td key={diaKey} className={styles["academic-schedule__cell"]}>
                       {clase ? (
-                        <div className="bg-sky-100/80 hover:bg-sky-200 p-1.5 rounded-lg border border-sky-300 text-sky-950 flex flex-col justify-center h-full transition-colors cursor-pointer">
-                          <span className="font-extrabold text-[11px]">
-                            {clase.codigo}
-                          </span>
-                          <span className="font-bold text-[10px] leading-tight">
-                            {clase.nombre}
-                          </span>
-                          <span className="text-[9px] text-slate-600">
-                            {clase.sala}
-                          </span>
+                        <div className={styles["academic-schedule__slot"]}>
+                          <span className={styles["academic-schedule__slot-code"]}>{clase.codigo}</span>
+                          <span className={styles["academic-schedule__slot-name"]}>{clase.nombre}</span>
+                          <span className={styles["academic-schedule__slot-room"]}>{clase.sala}</span>
                         </div>
                       ) : null}
                     </td>

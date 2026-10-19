@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
-import "./Modal.css";
+import styles from "./Modal.module.css";
 
 /**
  * Generic dialog shell built on the native <dialog>. The browser handles focus
@@ -56,7 +56,7 @@ export default function Modal({
   return (
     <dialog
       ref={dialogRef}
-      className={dialogClassName ?? "ui-dialog"}
+      className={dialogClassName ?? styles["ui-dialog"]}
       aria-labelledby={titleId}
       tabIndex={-1}
       style={accent ? ({ "--dialog-accent": accent } as CSSProperties) : undefined}
@@ -68,10 +68,10 @@ export default function Modal({
       }}
     >
       {open && (
-        <div className={innerClassName ?? "ui-dialog__inner"}>
+        <div className={innerClassName ?? styles["ui-dialog__inner"]}>
           <button
             type="button"
-            className={closeButtonClassName ?? "ui-dialog__close"}
+            className={closeButtonClassName ?? styles["ui-dialog__close"]}
             onClick={onClose}
             aria-label="Close"
           >

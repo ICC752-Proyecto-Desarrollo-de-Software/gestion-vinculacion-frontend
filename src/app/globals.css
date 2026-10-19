@@ -42,6 +42,7 @@ html {
   font-family: sans-serif;
   line-height: 1.6;
   scroll-behavior: smooth;
+  min-height: 100%;
 
   scrollbar-color: var(--color-focus) var(--color-bg);
 }
@@ -53,7 +54,10 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   font-family: sans-serif;
+  min-height: 100%;
 }
 

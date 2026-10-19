@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { colorVars } from "@/modules/activities/calendar/lib/colors";
 import Modal from "@/components/ui/Modal/Modal";
-import "./CalendarDetailsModal.css";
+import styles from "./CalendarDetailsModal.module.css";
 
 /** One row of the day-list mode. `payload` is whatever the caller needs to
  *  reopen the item (the full event/activity). */
@@ -62,31 +62,31 @@ export default function CalendarDetailsModal<T = unknown>({
       labelledBy={titleId}
       focusKey={focusKey}
       accent={accent}
-      dialogClassName="cal-dialog"
-      innerClassName="cal-dialog__inner"
-      closeButtonClassName="cal-dialog__close"
+      dialogClassName={styles["cal-dialog"]}
+      innerClassName={styles["cal-dialog__inner"]}
+      closeButtonClassName={styles["cal-dialog__close"]}
     >
       {items ? (
         <>
-          <h3 id={titleId} className="cal-dialog__title">
+          <h3 id={titleId} className={styles["cal-dialog__title"]}>
             {heading}
           </h3>
-          <p className="cal-dialog__meta">
+          <p className={styles["cal-dialog__meta"]}>
             {items.length} {noun}
             {items.length === 1 ? "" : "s"}
           </p>
-          <ul className="cal-dialog__list">
+          <ul className={styles["cal-dialog__list"]}>
             {items.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
-                  className="cal-dialog__item"
+                  className={styles["cal-dialog__item"]}
                   style={colorVars(item.color)}
                   onClick={() => onOpenItem?.(item)}
                 >
-                  <span className="cal-dialog__dot" aria-hidden="true" />
-                  <span className="cal-dialog__item-title">{item.title}</span>
-                  {item.extra && <span className="cal-dialog__item-extra">{item.extra}</span>}
+                  <span className={styles["cal-dialog__dot"]} aria-hidden="true" />
+                  <span className={styles["cal-dialog__item-title"]}>{item.title}</span>
+                  {item.extra && <span className={styles["cal-dialog__item-extra"]}>{item.extra}</span>}
                 </button>
               </li>
             ))}
@@ -95,22 +95,24 @@ export default function CalendarDetailsModal<T = unknown>({
       ) : (
         <>
           {onBack && (
-            <button type="button" className="cal-dialog__back" onClick={onBack}>
+            <button type="button" className={styles["cal-dialog__back"]} onClick={onBack}>
               ‹ All {noun}s that day
             </button>
           )}
-          <h3 id={titleId} className="cal-dialog__title">
+          <h3 id={titleId} className={styles["cal-dialog__title"]}>
             {heading}
           </h3>
           {meta?.map((line, i) => (
-            <p key={i} className="cal-dialog__meta">
+            <p key={i} className={styles["cal-dialog__meta"]}>
               {line}
             </p>
           ))}
           {description ? (
-            <p className="cal-dialog__body">{description}</p>
+            <p className={styles["cal-dialog__body"]}>{description}</p>
           ) : (
-            <p className="cal-dialog__body cal-dialog__body--empty">No description.</p>
+            <p className={`${styles["cal-dialog__body"]} ${styles["cal-dialog__body--empty"]}`}>
+              No description.
+            </p>
           )}
         </>
       )}

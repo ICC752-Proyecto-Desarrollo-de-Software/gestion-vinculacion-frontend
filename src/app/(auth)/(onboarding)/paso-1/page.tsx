@@ -4,13 +4,15 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
-import FieldError from "@/modules/auth/components/field-error";
+import FieldError from "@/modules/auth/components/FieldError/FieldError";
 import {
   FIELD_IDS,
   STEP1_FIELDS,
   validateDraft,
   type FieldErrors,
 } from "@/modules/auth/validation";
+
+import styles from "./page.module.css";
 
 /**
  * Paso 1 del onboarding: datos personales.
@@ -49,22 +51,20 @@ export default function Paso1Page() {
     });
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-          Crea tu cuenta
-        </h2>
-        <p className="text-sm text-slate-500 leading-relaxed">
+    <div className={styles.page}>
+      <div className={styles.page__header}>
+        <h2 className={styles.page__title}>Crea tu cuenta</h2>
+        <p className={styles.page__description}>
           Completa el formulario con tus datos personales y académicos para
-          crear tu perfil de Laborante.[cite: 11]
+          crear tu perfil de Laborante.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div>
+      <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
+        <div className={styles.page__field}>
           <label
             htmlFor={FIELD_IDS.full_name}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
+            className={styles.page__label}
           >
             Nombre completo
           </label>
@@ -79,19 +79,20 @@ export default function Paso1Page() {
               clearError("full_name");
             }}
             aria-invalid={!!errors.full_name}
-            aria-describedby={errors.full_name ? `${FIELD_IDS.full_name}-error` : undefined}
-            className={`w-full px-4 py-2.5 rounded-xl border ${
-              errors.full_name ? "border-red-400" : "border-blue-400"
-            } focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm text-slate-800 shadow-xs`}
+            aria-describedby={
+              errors.full_name ? `${FIELD_IDS.full_name}-error` : undefined
+            }
+            className={`${styles.page__input} ${
+              errors.full_name
+                ? styles["page__input--error"]
+                : styles["page__input--highlight"]
+            }`}
           />
-          <FieldError fieldId={FIELD_IDS.full_name} message={errors.full_name} />
+          <FieldError fieldId={FIELD_IDS.full_name} message={errors.full_name}/>
         </div>
 
-        <div>
-          <label
-            htmlFor={FIELD_IDS.rut}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
-          >
+        <div className={styles.page__field}>
+          <label htmlFor={FIELD_IDS.rut} className={styles.page__label}>
             Rut
           </label>
           <input
@@ -105,22 +106,24 @@ export default function Paso1Page() {
               clearError("rut");
             }}
             aria-invalid={!!errors.rut}
-            aria-describedby={errors.rut ? `${FIELD_IDS.rut}-error` : undefined}
-            className={`w-full px-4 py-2.5 rounded-xl border ${
-              errors.rut ? "border-red-400" : "border-slate-200"
-            } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800`}
+            aria-describedby={
+              errors.rut ? `${FIELD_IDS.rut}-error` : undefined
+            }
+            className={`${styles.page__input} ${
+              errors.rut ? styles["page__input--error"] : ""
+            }`}
           />
-          <FieldError fieldId={FIELD_IDS.rut} message={errors.rut} />
+          <FieldError fieldId={FIELD_IDS.rut} message={errors.rut}/>
         </div>
 
-        <div>
+        <div className={styles.page__field}>
           <label
             htmlFor={FIELD_IDS.birth_date}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
+            className={styles.page__label}
           >
             Fecha de nacimiento
           </label>
-          <div className="grid grid-cols-3 gap-3">
+          <div className={styles["page__input-group"]}>
             <input
               id={FIELD_IDS.birth_date}
               type="text"
@@ -134,10 +137,12 @@ export default function Paso1Page() {
                 clearError("birth_date");
               }}
               aria-invalid={!!errors.birth_date}
-              aria-describedby={errors.birth_date ? `${FIELD_IDS.birth_date}-error` : undefined}
-              className={`px-3 py-2.5 rounded-xl border ${
-                errors.birth_date ? "border-red-400" : "border-slate-200"
-              } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800 text-center`}
+              aria-describedby={
+                errors.birth_date ? `${FIELD_IDS.birth_date}-error` : undefined
+              }
+              className={`${styles.page__input} ${styles["page__input--center"]} ${
+                errors.birth_date ? styles["page__input--error"] : ""
+              }`}
             />
             <input
               type="text"
@@ -151,9 +156,9 @@ export default function Paso1Page() {
                 clearError("birth_date");
               }}
               aria-invalid={!!errors.birth_date}
-              className={`px-3 py-2.5 rounded-xl border ${
-                errors.birth_date ? "border-red-400" : "border-slate-200"
-              } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800 text-center`}
+              className={`${styles.page__input} ${styles["page__input--center"]} ${
+                errors.birth_date ? styles["page__input--error"] : ""
+              }`}
             />
             <input
               type="text"
@@ -167,19 +172,16 @@ export default function Paso1Page() {
                 clearError("birth_date");
               }}
               aria-invalid={!!errors.birth_date}
-              className={`px-3 py-2.5 rounded-xl border ${
-                errors.birth_date ? "border-red-400" : "border-slate-200"
-              } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800 text-center`}
+              className={`${styles.page__input} ${styles["page__input--center"]} ${
+                errors.birth_date ? styles["page__input--error"] : ""
+              }`}
             />
           </div>
-          <FieldError fieldId={FIELD_IDS.birth_date} message={errors.birth_date} />
+          <FieldError fieldId={FIELD_IDS.birth_date} message={errors.birth_date}/>
         </div>
 
-        <div>
-          <label
-            htmlFor={FIELD_IDS.phone}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
-          >
+        <div className={styles.page__field}>
+          <label htmlFor={FIELD_IDS.phone} className={styles.page__label}>
             Número de teléfono
           </label>
           <input
@@ -193,18 +195,17 @@ export default function Paso1Page() {
               clearError("phone");
             }}
             aria-invalid={!!errors.phone}
-            aria-describedby={errors.phone ? `${FIELD_IDS.phone}-error` : undefined}
-            className={`w-full px-4 py-2.5 rounded-xl border ${
-              errors.phone ? "border-red-400" : "border-slate-200"
-            } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800`}
+            aria-describedby={
+              errors.phone ? `${FIELD_IDS.phone}-error` : undefined
+            }
+            className={`${styles.page__input} ${
+              errors.phone ? styles["page__input--error"] : ""
+            }`}
           />
-          <FieldError fieldId={FIELD_IDS.phone} message={errors.phone} />
+          <FieldError fieldId={FIELD_IDS.phone} message={errors.phone}/>
         </div>
 
-        <button
-          type="submit"
-          className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer mt-6"
-        >
+        <button type="submit" className={styles.page__button}>
           Confirmar
         </button>
       </form>

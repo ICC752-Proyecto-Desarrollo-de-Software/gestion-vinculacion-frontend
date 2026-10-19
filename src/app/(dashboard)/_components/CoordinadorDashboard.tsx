@@ -8,8 +8,8 @@ import {
   Plus,
   FileText,
 } from "lucide-react";
-import Kpi from "@/components/ui/Kpi";
-import Activity from "@/components/ui/Activity";
+import Kpi from "@/components/ui/Kpi/Kpi";
+import Activity from "@/components/ui/Activity/Activity";
 
 import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";

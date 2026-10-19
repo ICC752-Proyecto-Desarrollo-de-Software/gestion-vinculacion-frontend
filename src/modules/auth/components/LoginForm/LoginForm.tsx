@@ -1,4 +1,3 @@
-// src/modules/auth/components/login-form.tsx
 "use client";
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
@@ -7,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
+import styles from "./LoginForm.module.css";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -47,37 +47,32 @@ export default function LoginForm() {
   // Mientras se restaura la sesión, se valida con el backend o se redirige
   if (status === "loading" || status === "authenticated") {
     return (
-      <div className="flex flex-col items-center justify-center space-y-3 py-12">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-sm font-medium text-slate-600">
-          Verificando sesión…
-        </p>
+      <div className={styles["login-form__loading"]}>
+        <div className={styles["login-form__spinner"]}></div>
+        <p className={styles["login-form__loading-text"]}>Verificando sesión…</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 w-full">
-      {/* Títulos institucionales */}
-      <div className="space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+    <div className={styles["login-form"]}>
+      <div className={styles["login-form__header"]}>
+        <h2 className={styles["login-form__title"]}>
           Bienvenido a Vinculación Temprana
         </h2>
-        <p className="text-sm text-slate-500 leading-relaxed">
+        <p className={styles["login-form__subtitle"]}>
           Organiza y gestiona tus actividades de Vinculación Temprana como
           Coordinador o Laborante.
         </p>
       </div>
 
-      {/* Botón de Google estilizado */}
       <button
         type="button"
         onClick={handleGoogleLogin}
         disabled={popupLoading}
-        className="w-full flex items-center justify-center gap-3 py-3 px-4 border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+        className={styles["login-form__button"]}
       >
-        {/* Logo de Google SVG básico */}
-        <svg className="w-5 h-5" viewBox="0 0 24 24">
+        <svg className={styles["login-form__google-icon"]} viewBox="0 0 24 24">
           <path
             fill="#4285F4"
             d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -95,19 +90,12 @@ export default function LoginForm() {
             d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
           />
         </svg>
-        <span>
-          {popupLoading ? "Iniciando sesión…" : "Continuar con Google"}
-        </span>
+        <span>{popupLoading ? "Iniciando sesión…" : "Continuar con Google"}</span>
       </button>
 
-      {/* Manejo de errores */}
-      {(error ?? authError) && (
-        <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl">
-          {error ?? authError}
-        </div>
-      )}
+      {(error ?? authError) && <div className={styles["login-form__error"]}>{error ?? authError}</div>}
 
-      <p className="text-xs text-center text-slate-400">
+      <p className={styles["login-form__footnote"]}>
         Regístrate o inicia sesión con tu cuenta institucional UFRO.
       </p>
     </div>

@@ -5,6 +5,8 @@
  * `aria-invalid` en el campo para lectores de pantalla.
  */
 
+import styles from "./FieldError.module.css";
+
 export default function FieldError({
   fieldId,
   message,
@@ -15,7 +17,11 @@ export default function FieldError({
 }) {
   if (!message) return null;
   return (
-    <p id={`${fieldId}-error`} role="alert" className="text-xs text-red-600 mt-1">
+    <p 
+      id={`${fieldId}-error`} 
+      role="alert" 
+      className={styles["field-error"]}
+    >
       {message}
     </p>
   );

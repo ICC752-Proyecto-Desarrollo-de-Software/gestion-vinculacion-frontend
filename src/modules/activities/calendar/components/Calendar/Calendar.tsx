@@ -8,7 +8,7 @@ import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/modules/activities/calendar/lib
 import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
 import MonthView from "./MonthView/MonthView";
 import TimeGrid from "./TimeGrid/TimeGrid";
-import "./Calendar.css";
+import styles from "./Calendar.module.css";
 
 export type { CalendarEvent, CalendarSlot, CalendarView } from "@/modules/activities/calendar/types/types";
 
@@ -137,18 +137,18 @@ export default function Calendar({
 
   return (
     <section
-      className={`cal${onSlotClick ? " cal--clickable" : ""}`}
+      className={`${styles.cal}${onSlotClick ? ` ${styles["cal--clickable"]}` : ""}`}
       style={rootStyle}
       aria-label="Calendar"
     >
-      <header className="cal__toolbar">
-        <div className="cal__nav">
-          <button type="button" className="cal__today" onClick={() => setDate(new Date())}>
+      <header className={styles.cal__toolbar}>
+        <div className={styles.cal__nav}>
+          <button type="button" className={styles.cal__today} onClick={() => setDate(new Date())}>
             Today
           </button>
           <button
             type="button"
-            className="cal__arrow"
+            className={styles.cal__arrow}
             onClick={() => shift(-1)}
             aria-label={`Previous ${view}`}
           >
@@ -156,22 +156,22 @@ export default function Calendar({
           </button>
           <button
             type="button"
-            className="cal__arrow"
+            className={styles.cal__arrow}
             onClick={() => shift(1)}
             aria-label={`Next ${view}`}
           >
             ›
           </button>
         </div>
-        <h2 className="cal__title" aria-live="polite">
+        <h2 className={styles.cal__title} aria-live="polite">
           {title}
         </h2>
-        <div className="cal__views" role="group" aria-label="Calendar view">
+        <div className={styles.cal__views} role="group" aria-label="Calendar view">
           {VIEWS.map((v) => (
             <button
               key={v.id}
               type="button"
-              className="cal__view"
+              className={styles.cal__view}
               aria-pressed={view === v.id}
               onClick={() => setView(v.id)}
             >

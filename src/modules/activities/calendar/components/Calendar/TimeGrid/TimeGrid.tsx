@@ -12,7 +12,7 @@ import {
 import { ALLDAY_CAP, GUTTER, HOUR_H } from "@/modules/activities/calendar/lib/metrics";
 import { colorVars } from "@/modules/activities/calendar/lib/colors";
 import EventPill from "../EventPill/EventPill";
-import "./TimeGrid.css";
+import styles from "./TimeGrid.module.css";
 
 export interface TimeGridProps {
   days: Date[];
@@ -67,10 +67,10 @@ export default function TimeGrid({
   const gridTemplateColumns = `${GUTTER}px repeat(${days.length}, minmax(0, 1fr))`;
 
   return (
-    <div ref={scrollerRef} className="cal-tg">
-      <div className="cal-tg__inner" style={{ minWidth: days.length > 1 ? 640 : 0 }}>
-        <div className="cal-tg__sticky">
-          <div className="cal-tg__heads" style={{ gridTemplateColumns }}>
+    <div ref={scrollerRef} className={styles["cal-tg"]}>
+      <div className={styles["cal-tg__inner"]} style={{ minWidth: days.length > 1 ? 640 : 0 }}>
+        <div className={styles["cal-tg__sticky"]}>
+          <div className={styles["cal-tg__heads"]} style={{ gridTemplateColumns }}>
             <div />
             {days.map((d) => {
               const isToday = toKey(d) === todayKey;
@@ -78,14 +78,14 @@ export default function TimeGrid({
                 <button
                   key={toKey(d)}
                   type="button"
-                  className={`cal-head${isToday ? " cal-head--today" : ""}`}
+                  className={`${styles["cal-head"]}${isToday ? ` ${styles["cal-head--today"]}` : ""}`}
                   aria-label={fmt.dayLong.format(d)}
                   aria-current={isToday ? "date" : undefined}
                   onClick={() => onOpenDay(d)}
                   disabled={view === "day"}
                 >
-                  <span className="cal-head__dow">{fmt.weekdayShort.format(d)}</span>
-                  <span className="cal-head__num">{d.getDate()}</span>
+                  <span className={styles["cal-head__dow"]}>{fmt.weekdayShort.format(d)}</span>
+                  <span className={styles["cal-head__num"]}>{d.getDate()}</span>
                 </button>
               );
             })}
@@ -93,14 +93,14 @@ export default function TimeGrid({
 
           {allDay.rows > 0 && (
             <div
-              className="cal-allday"
+              className={styles["cal-allday"]}
               style={{ gridTemplateColumns, "--rows": allDay.rows } as CSSProperties}
             >
               <div />
               {days.map((d) => (
                 <div
                   key={toKey(d)}
-                  className="cal-allday__cell"
+                  className={styles["cal-allday__cell"]}
                   onClick={
                     onSlotClick
                       ? () => onSlotClick({ date: new Date(d), allDay: true })
@@ -109,7 +109,7 @@ export default function TimeGrid({
                 />
               ))}
               <div
-                className="cal-allday__lanes"
+                className={styles["cal-allday__lanes"]}
                 style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
               >
                 {allDay.visible.map((it) => (
@@ -129,7 +129,7 @@ export default function TimeGrid({
                     <button
                       key={`more-${c}`}
                       type="button"
-                      className="cal-more"
+                      className={styles["cal-more"]}
                       style={{ gridColumn: c + 1, gridRow: allDay.rows }}
                       onClick={() => onOpenMore(days[c]!)}
                     >
@@ -142,10 +142,10 @@ export default function TimeGrid({
           )}
         </div>
 
-        <div className="cal-tg__body" style={{ gridTemplateColumns }}>
-          <div className="cal-tg__hours">
+        <div className={styles["cal-tg__body"]} style={{ gridTemplateColumns }}>
+          <div className={styles["cal-tg__hours"]}>
             {Array.from({ length: 23 }, (_, i) => i + 1).map((h) => (
-              <span key={h} className="cal-tg__hour" style={{ top: h * HOUR_H }}>
+              <span key={h} className={styles["cal-tg__hour"]} style={{ top: h * HOUR_H }}>
                 {fmt.hour(h)}
               </span>
             ))}
@@ -155,11 +155,11 @@ export default function TimeGrid({
             return (
               <div
                 key={toKey(d)}
-                className={`cal-tg__col${isToday ? " cal-tg__col--today" : ""}`}
+                className={`${styles["cal-tg__col"]}${isToday ? ` ${styles["cal-tg__col--today"]}` : ""}`}
                 onClick={
                   onSlotClick
                     ? (e) => {
-                        if (e.target !== e.currentTarget) return; // ignore clicks on events
+                        if (e.target !== e.currentTarget) return;
                         const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
                         const minutes = Math.min(1410, Math.max(0, Math.floor((y / HOUR_H) * 2) * 30));
                         onSlotClick({
@@ -178,7 +178,7 @@ export default function TimeGrid({
                     <button
                       key={p.ev.id}
                       type="button"
-                      className={`cal-event${tall ? "" : " cal-event--short"}`}
+                      className={`${styles["cal-event"]}${tall ? "" : ` ${styles["cal-event--short"]}`}`}
                       style={{
                         ...colorVars(p.ev.color),
                         top: (p.startMin / 60) * HOUR_H + 1,
@@ -189,14 +189,14 @@ export default function TimeGrid({
                       title={`${p.ev.title}, ${range}`}
                       onClick={() => onOpenEvent(p.ev)}
                     >
-                      <span className="cal-event__title">{p.ev.title}</span>
-                      {tall && <span className="cal-event__time">{range}</span>}
+                      <span className={styles["cal-event__title"]}>{p.ev.title}</span>
+                      {tall && <span className={styles["cal-event__time"]}>{range}</span>}
                     </button>
                   );
                 })}
                 {isToday && (
                   <div
-                    className="cal-now"
+                    className={styles["cal-now"]}
                     style={{ top: ((now.getHours() * 60 + now.getMinutes()) / 60) * HOUR_H }}
                   />
                 )}

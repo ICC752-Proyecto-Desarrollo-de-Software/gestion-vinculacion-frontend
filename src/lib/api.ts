@@ -15,8 +15,8 @@
  */
 
 import type { User } from "firebase/auth";
-import type { AuthSession } from "@/modules/users/types/session";
-import type { StudentProfile } from "@/modules/users/types/student-profile";
+import type { AuthSession } from "@/modules/auth/types/session";
+import type { StudentProfile } from "@/modules/auth/types/student-profile";
 import type { CalendarEvent } from "@/modules/activities/calendar/types/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -51,7 +51,7 @@ export async function verifySession(user: User): Promise<AuthSession | null> {
     return {
       email: "ana.perez@ufromail.cl",
       name: "Ana Perez",
-      role: "coordinador",
+      role: "laborante",
       status: null,
     };
   }

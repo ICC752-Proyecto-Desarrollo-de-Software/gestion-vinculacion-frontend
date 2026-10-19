@@ -1,8 +1,8 @@
-import { CalendarEvent, CalendarSlot } from "../../../../../../modules/calendar/types/types";
+import { CalendarEvent, CalendarSlot } from "@/modules/activities/calendar/types/types";
 import { EVENT_COLORS } from "@/modules/activities/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/activities/calendar/lib/date";
 import { CSSProperties, FormEvent, useState } from "react";
-import "./ActivityForm.css";
+import styles from "./ActivityForm.module.css";
 
 interface FormValues {
   title: string;
@@ -113,21 +113,21 @@ export function ActivityForm({
   };
 
   return (
-    <form className="activity-form" onSubmit={handleSubmit}>
-      <header className="activity-form__head">
-        <h2 id={titleId} className="activity-form__title">
-          New activity
+    <form className={styles["activity-form"]} onSubmit={handleSubmit}>
+      <header className={styles["activity-form__head"]}>
+        <h2 id={titleId} className={styles["activity-form__title"]}>
+          Nueva Actividad
         </h2>
-        <button type="button" className="activity-form__close" onClick={onCancel} aria-label="Close">
+        <button type="button" className={styles["activity-form__close"]} onClick={onCancel} aria-label="Close">
           ×
         </button>
       </header>
 
-      <label className="activity-field">
-        <span className="activity-field__label">Title</span>
+      <label className={styles["activity-field"]}>
+        <span className={styles["activity-field__label"]}>Título</span>
         <input
           data-autofocus
-          className="activity-input"
+          className={styles["activity-input"]}
           required
           maxLength={120}
           placeholder="What needs to get done?"
@@ -136,21 +136,17 @@ export function ActivityForm({
         />
       </label>
 
-      <label className="activity-check">
-        <input
-          type="checkbox"
-          checked={values.allDay}
-          onChange={(e) => update({ allDay: e.target.checked })}
-        />
-        All day
+      <label className={styles["activity-check"]}>
+        <input type="checkbox" checked={values.allDay} onChange={(e) => update({ allDay: e.target.checked })} />
+        Todo el día
       </label>
 
-      <fieldset className="activity-field">
-        <legend className="activity-field__label">Starts</legend>
-        <div className={`activity-row${values.allDay ? " activity-row--date-only" : ""}`}>
+      <fieldset className={styles["activity-field"]}>
+        <legend className={styles["activity-field__label"]}>Comienza</legend>
+        <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
           <input
             type="date"
-            className="activity-input"
+            className={styles["activity-input"]}
             required
             aria-label="Start date"
             value={values.startDate}
@@ -159,7 +155,7 @@ export function ActivityForm({
           {!values.allDay && (
             <input
               type="time"
-              className="activity-input"
+              className={styles["activity-input"]}
               required
               aria-label="Start time"
               value={values.startTime}
@@ -169,12 +165,12 @@ export function ActivityForm({
         </div>
       </fieldset>
 
-      <fieldset className="activity-field">
-        <legend className="activity-field__label">Ends</legend>
-        <div className={`activity-row${values.allDay ? " activity-row--date-only" : ""}`}>
+      <fieldset className={styles["activity-field"]}>
+        <legend className={styles["activity-field__label"]}>Termina</legend>
+        <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
           <input
             type="date"
-            className="activity-input"
+            className={styles["activity-input"]}
             required
             aria-label="End date"
             min={values.startDate}
@@ -184,7 +180,7 @@ export function ActivityForm({
           {!values.allDay && (
             <input
               type="time"
-              className="activity-input"
+              className={styles["activity-input"]}
               required
               aria-label="End time"
               value={values.endTime}
@@ -194,22 +190,22 @@ export function ActivityForm({
         </div>
       </fieldset>
 
-      <label className="activity-field">
-        <span className="activity-field__label">Description</span>
+      <label className={styles["activity-field"]}>
+        <span className={styles["activity-field__label"]}>Descripción</span>
         <textarea
-          className="activity-input activity-input--area"
+          className={`${styles["activity-input"]} ${styles["activity-input--area"]}`}
           rows={3}
-          placeholder="Optional"
+          placeholder="(Opcional)"
           value={values.description}
           onChange={(e) => update({ description: e.target.value })}
         />
       </label>
 
-      <fieldset className="activity-field">
-        <legend className="activity-field__label">Color</legend>
-        <div className="activity-colors">
+      <fieldset className={styles["activity-field"]}>
+        <legend className={styles["activity-field__label"]}>Color</legend>
+        <div className={styles["activity-colors"]}>
           {EVENT_COLORS.map((c, i) => (
-            <label key={c} className="activity-color">
+            <label key={c} className={styles["activity-color"]}>
               <input
                 type="radio"
                 name="activity-color"
@@ -225,17 +221,17 @@ export function ActivityForm({
       </fieldset>
 
       {error && (
-        <p role="alert" className="activity-form__error">
+        <p role="alert" className={styles["activity-form__error"]}>
           {error}
         </p>
       )}
 
-      <footer className="activity-form__actions">
-        <button type="button" className="activity-btn" onClick={onCancel}>
-          Cancel
+      <footer className={styles["activity-form__actions"]}>
+        <button type="button" className={styles["activity-btn"]} onClick={onCancel}>
+          Cancelar
         </button>
-        <button type="submit" className="activity-btn activity-btn--primary">
-          Create activity
+        <button type="submit" className={`${styles["activity-btn"]} ${styles["activity-btn--primary"]}`}>
+          Crear
         </button>
       </footer>
     </form>

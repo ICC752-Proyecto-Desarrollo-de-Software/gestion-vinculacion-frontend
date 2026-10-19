@@ -1,16 +1,17 @@
-// src/app/(auth)/(onboarding)/paso-2/page.tsx
 "use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
-import FieldError from "@/modules/auth/components/field-error";
+import FieldError from "@/modules/auth/components/FieldError/FieldError";
 import {
   FIELD_IDS,
   STEP2_FIELDS,
   validateDraft,
   type FieldErrors,
 } from "@/modules/auth/validation";
+
+import styles from "./page.module.css";
 
 /**
  * Paso 2 del onboarding: datos académicos.
@@ -49,22 +50,20 @@ export default function Paso2Page() {
     });
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-          Crea tu cuenta
-        </h2>
-        <p className="text-sm text-slate-500 leading-relaxed">
+    <div className={styles.page}>
+      <div className={styles.page__header}>
+        <h2 className={styles.page__title}>Crea tu cuenta</h2>
+        <p className={styles.page__description}>
           Completa el formulario con tus datos personales y académicos para
           crear tu perfil de Laborante.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div>
+      <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
+        <div className={styles.page__field}>
           <label
             htmlFor={FIELD_IDS.enrollment_number}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
+            className={styles.page__label}
           >
             Número de matrícula
           </label>
@@ -80,11 +79,13 @@ export default function Paso2Page() {
             }}
             aria-invalid={!!errors.enrollment_number}
             aria-describedby={
-              errors.enrollment_number ? `${FIELD_IDS.enrollment_number}-error` : undefined
+              errors.enrollment_number
+                ? `${FIELD_IDS.enrollment_number}-error`
+                : undefined
             }
-            className={`w-full px-4 py-2.5 rounded-xl border ${
-              errors.enrollment_number ? "border-red-400" : "border-slate-200"
-            } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-800`}
+            className={`${styles.page__input} ${
+              errors.enrollment_number ? styles["page__input--error"] : ""
+            }`}
           />
           <FieldError
             fieldId={FIELD_IDS.enrollment_number}
@@ -92,11 +93,8 @@ export default function Paso2Page() {
           />
         </div>
 
-        <div>
-          <label
-            htmlFor={FIELD_IDS.faculty}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
-          >
+        <div className={styles.page__field}>
+          <label htmlFor={FIELD_IDS.faculty} className={styles.page__label}>
             Facultad
           </label>
           <select
@@ -108,10 +106,12 @@ export default function Paso2Page() {
               clearError("faculty");
             }}
             aria-invalid={!!errors.faculty}
-            aria-describedby={errors.faculty ? `${FIELD_IDS.faculty}-error` : undefined}
-            className={`w-full px-4 py-2.5 rounded-xl border ${
-              errors.faculty ? "border-red-400" : "border-slate-200"
-            } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-500 bg-white cursor-pointer`}
+            aria-describedby={
+              errors.faculty ? `${FIELD_IDS.faculty}-error` : undefined
+            }
+            className={`${styles.page__select} ${
+              errors.faculty ? styles["page__select--error"] : ""
+            }`}
           >
             <option value="" disabled>
               Selecciona tu facultad
@@ -124,11 +124,8 @@ export default function Paso2Page() {
           <FieldError fieldId={FIELD_IDS.faculty} message={errors.faculty} />
         </div>
 
-        <div>
-          <label
-            htmlFor={FIELD_IDS.career}
-            className="block text-xs font-semibold text-slate-700 mb-1.5"
-          >
+        <div className={styles.page__field}>
+          <label htmlFor={FIELD_IDS.career} className={styles.page__label}>
             Carrera
           </label>
           <select
@@ -140,10 +137,12 @@ export default function Paso2Page() {
               clearError("career");
             }}
             aria-invalid={!!errors.career}
-            aria-describedby={errors.career ? `${FIELD_IDS.career}-error` : undefined}
-            className={`w-full px-4 py-2.5 rounded-xl border ${
-              errors.career ? "border-red-400" : "border-slate-200"
-            } focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm text-slate-500 bg-white cursor-pointer`}
+            aria-describedby={
+              errors.career ? `${FIELD_IDS.career}-error` : undefined
+            }
+            className={`${styles.page__select} ${
+              errors.career ? styles["page__select--error"] : ""
+            }`}
           >
             <option value="" disabled>
               Selecciona tu carrera
@@ -158,10 +157,7 @@ export default function Paso2Page() {
           <FieldError fieldId={FIELD_IDS.career} message={errors.career} />
         </div>
 
-        <button
-          type="submit"
-          className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer mt-6"
-        >
+        <button type="submit" className={styles.page__button}>
           Confirmar
         </button>
       </form>

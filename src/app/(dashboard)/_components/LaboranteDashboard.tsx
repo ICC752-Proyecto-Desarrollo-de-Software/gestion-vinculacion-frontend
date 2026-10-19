@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import ActivityCard from "@/components/ui/Activity";
-import HorarioAcademico from "@/components/ui/AcademicSchedule";
-import AnotacionesSection from "@/components/ui/AnotationsSection";
+import { useState } from "react";
+import ActivityCard from "@/components/ui/Activity/Activity";
+import HorarioAcademico from "@/components/ui/AcademicSchedule/AcademicSchedule";
+import AnotacionesSection from "@/components/ui/AnotationsSection/AnotationsSection";
 
 import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";

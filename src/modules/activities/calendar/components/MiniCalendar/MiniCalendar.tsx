@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { CalendarEvent } from "@/modules/activities/calendar/types/types"
+import type { CalendarEvent } from "@/modules/activities/calendar/types/types";
 import { fromKey, monthGrid, toKey } from "@/modules/activities/calendar/lib/date";
 import { makeFormats, weekdayLabels } from "@/modules/activities/calendar/lib/formats";
 import { eventsOnDay, normalizeEvents, type NormalizedEvent } from "@/modules/activities/calendar/lib/events";
 import { colorVars } from "@/modules/activities/calendar/lib/colors";
 import { useNow } from "@/modules/activities/calendar/hooks/useNow";
 import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
-import "./MiniCalendar.css";
+import styles from "./MiniCalendar.module.css";
 
 export interface MiniCalendarProps {
   events?: CalendarEvent[];
@@ -85,9 +85,9 @@ export default function MiniCalendar({
     const count = dayItems.length;
     const isToday = key === todayKey;
     const classes = [
-      "m-cal__day",
-      date.getMonth() !== month && "m-cal__day--outside",
-      isToday && "m-cal__day--today",
+      styles["m-cal__day"],
+      date.getMonth() !== month && styles["m-cal__day--outside"],
+      isToday && styles["m-cal__day--today"],
     ]
       .filter(Boolean)
       .join(" ");
@@ -103,7 +103,7 @@ export default function MiniCalendar({
       >
         <button
           type="button"
-          className={`m-cal__num${count ? " m-cal__num--marked" : ""}`}
+          className={`${styles["m-cal__num"]}${count ? ` ${styles["m-cal__num--marked"]}` : ""}`}
           aria-label={
             count
               ? `${fmt.dayLong.format(date)}, ${count} ${count === 1 ? "activity" : "activities"}`
@@ -127,23 +127,23 @@ export default function MiniCalendar({
   const dayKey = dayModal?.key;
 
   return (
-    <div className="m-cal">
-      <header className="m-cal__header">
+    <div className={styles["m-cal"]}>
+      <header className={styles["m-cal__header"]}>
         <button
           type="button"
-          className="m-cal__nav"
+          className={styles["m-cal__nav"]}
           onClick={() => shiftMonth(-1)}
           aria-label="Previous month"
         >
           ‹
         </button>
-        <h2 className="m-cal__title" aria-live="polite">
+        <h2 className={styles["m-cal__title"]} aria-live="polite">
           {fmt.month.format(new Date(year, month, 1))}{" "}
-          <span className="m-cal__year">{year}</span>
+          <span className={styles["m-cal__year"]}>{year}</span>
         </h2>
         <button
           type="button"
-          className="m-cal__nav"
+          className={styles["m-cal__nav"]}
           onClick={() => shiftMonth(1)}
           aria-label="Next month"
         >
@@ -152,15 +152,15 @@ export default function MiniCalendar({
       </header>
 
       <div role="grid" aria-label={`${fmt.month.format(new Date(year, month, 1))} ${year}`}>
-        <div role="row" className="m-cal__week m-cal__weekdays">
+        <div role="row" className={`${styles["m-cal__week"]} ${styles["m-cal__weekdays"]}`}>
           {weekdays.map((w) => (
-            <div key={w} role="columnheader" className="m-cal__weekday">
+            <div key={w} role="columnheader" className={styles["m-cal__weekday"]}>
               {w}
             </div>
           ))}
         </div>
         {Array.from({ length: WEEKS }, (_, w) => (
-          <div key={w} role="row" className="m-cal__week">
+          <div key={w} role="row" className={styles["m-cal__week"]}>
             {days.slice(w * 7, w * 7 + 7).map(renderDay)}
           </div>
         ))}

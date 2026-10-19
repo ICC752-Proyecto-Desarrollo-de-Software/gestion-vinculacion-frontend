@@ -1,0 +1,81 @@
+/* Tarjeta principal de métricas */
+.kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 1.25rem;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background-color: #ffffff;
+
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+/* Encabezado: título e icono */
+.kpi__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Título de la métrica */
+.kpi__title {
+  display: block;
+
+  max-width: 140px;
+
+  color: #64748b;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  overflow-wrap: anywhere;
+}
+
+/* Contenedor del icono */
+.kpi__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  padding: 0.5rem;
+
+  border-radius: 0.75rem;
+  background-color: #f0f9ff;
+  color: #0284c7;
+}
+
+/* Contenedor del valor */
+.kpi__value-wrap {
+  margin-top: 1rem;
+  min-width: 0;
+}
+
+/* Valor numérico o textual destacado */
+.kpi__value {
+  color: #2563eb;
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 2.25rem;
+
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 480px) {
+  .kpi {
+    padding: 1rem;
+  }
+
+  .kpi__value {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
