@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import LaboranteDashboard from "./_components/LaboranteDashboard";
-import CoordinadorDashboard from "./_components/CoordinadorDashboard";
+import LaboranteDashboard from "@/modules/dashboard/components/LaboranteDashboard/LaboranteDashboard";
+import CoordinadorDashboard from "@/modules/dashboard/components/CoordinadorDashboard/CoordinadorDashboard";
 import styles from "./page.module.css";
 
 export default function DashboardPage() {
@@ -16,11 +16,8 @@ export default function DashboardPage() {
     );
   }
 
-  // Renderizado condicional según el rol del usuario autenticado
-  if (session?.role === "coordinador") {
-    return <CoordinadorDashboard />;
-  }
+  const DashboardContent =
+    session?.role === "coordinador" ? <CoordinadorDashboard /> : <LaboranteDashboard />;
 
-  // Por defecto para rol "laborante"
-  return <LaboranteDashboard />;
+  return <div className={styles.page}>{DashboardContent}</div>;
 }

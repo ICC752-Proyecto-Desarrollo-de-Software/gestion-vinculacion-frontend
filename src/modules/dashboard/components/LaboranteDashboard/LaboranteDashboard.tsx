@@ -4,10 +4,10 @@ import { useState } from "react";
 import ActivityCard from "@/components/ui/Activity/Activity";
 import HorarioAcademico from "@/components/ui/AcademicSchedule/AcademicSchedule";
 import AnotacionesSection from "@/components/ui/AnotationsSection/AnotationsSection";
-
 import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
 
+import styles from "./LaboranteDashboard.module.css";
 
 const actividadesLaborante = [
   {
@@ -47,22 +47,20 @@ export default function LaboranteDashboard() {
   };
 
   return (
-    <div className="w-full space-y-6">
+     <div className={styles.dashboard}>
       {/* Título de la Vista */}
-      <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-6">
-        Inicio
-      </h2>
+      <h2 className={styles.dashboard__title}>Inicio</h2>
 
       {/* Grilla principal de 2 columnas (Izquierda: Actividades y Horario | Derecha: Calendario y Anotaciones) */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 w-full">
+      <div className={styles.dashboard__grid}>
         {/* Columna Izquierda (Ocupa 2 columnas) */}
-        <div className="xl:col-span-2 space-y-8">
+        <div className={styles["dashboard__main-content"]}>
           {/* Próximas Actividades */}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-700 mb-3">
+          <div className={styles.dashboard__section}>
+            <h3 className={styles["dashboard__section-title"]}>
               Próximas actividades
             </h3>
-            <div className="space-y-3">
+            <div className={styles["dashboard__activities-list"]}>
               {actividadesLaborante.map((activity) => (
                 <ActivityCard
                   key={activity.id}
@@ -81,10 +79,10 @@ export default function LaboranteDashboard() {
         </div>
 
         {/* Columna Derecha (Ocupa 1 columna) */}
-        <div className="space-y-8">
+        <div className={styles.dashboard__sidebar}>
           {/* Calendario */}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-700 mb-3">
+          <div className={styles.dashboard__section}>
+            <h3 className={styles["dashboard__section-title"]}>
               Calendario
             </h3>
             <MiniCalendar

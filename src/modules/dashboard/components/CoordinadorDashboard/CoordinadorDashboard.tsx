@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import Kpi from "@/components/ui/Kpi/Kpi";
 import Activity from "@/components/ui/Activity/Activity";
-
 import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
+
+import styles from "./CoordinadorDashboard.module.css";
 
 const metricsData = [
   { title: "Cantidad de colegios visitados", value: 24, icon: Building2 },
@@ -38,20 +39,16 @@ export default function CoordinadorDashboard() {
   const { events, date, setDate, canCreateActivity } = useCalendarState();
 
   return (
-    <div className="w-full space-y-6">
+    <div className={styles.dashboard}>
       {/* Título de la Vista */}
-      <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-6">
-        Inicio
-      </h2>
+      <h2 className={styles.dashboard__title}>Inicio</h2>
 
       {/* SECCIÓN SUPERIOR: Métricas (izq) y Accesos Rápidos/Calendario (der) */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 w-full">
-        {/* Métricas (Ocupa 2 columnas arriba) */}
-        <div className="xl:col-span-2">
-          <h3 className="text-sm font-semibold text-slate-700 mb-3">
-            Métricas
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className={styles.dashboard__grid}>
+        {/* Métricas */}
+        <div className={styles["dashboard__metrics-section"]}>
+          <h3 className={styles["dashboard__section-title"]}>Métricas</h3>
+          <div className={styles["dashboard__metrics-grid"]}>
             {metricsData.map((metric, index) => (
               <Kpi
                 key={index}
@@ -64,16 +61,16 @@ export default function CoordinadorDashboard() {
         </div>
 
         {/* Columna Derecha Superior: Accesos Rápidos y Calendario */}
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-700 mb-3">
+        <div className={styles.dashboard__sidebar}>
+          <div className={styles["dashboard__sidebar-block"]}>
+            <h3 className={styles["dashboard__section-title"]}>
               Accesos Rápidos
             </h3>
-            <div className="space-y-2.5">
+            <div className={styles["dashboard__quick-actions"]}>
               {canCreateActivity && (
                 <button
                   type="button"
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#003b7e] hover:bg-blue-900 text-white text-xs font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
+                  className={`${styles.dashboard__button} ${styles["dashboard__button--primary"]}`}
                 >
                   <Plus size={16} />
                   Crear Actividad
@@ -81,16 +78,19 @@ export default function CoordinadorDashboard() {
               )}
               <button
                 type="button"
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                className={`${styles.dashboard__button} ${styles["dashboard__button--secondary"]}`}
               >
-                <FileText size={16} className="text-sky-700" />
+                <FileText
+                  size={16}
+                  className={styles["dashboard__button-icon"]}
+                />
                 Generar Informes
               </button>
             </div>
           </div>
 
-          <div>
-            <h3 className="text-sm font-semibold text-slate-700 mb-3">
+          <div className={styles["dashboard__sidebar-block"]}>
+            <h3 className={styles["dashboard__section-title"]}>
               Calendario
             </h3>
             <MiniCalendar
@@ -102,12 +102,12 @@ export default function CoordinadorDashboard() {
         </div>
       </div>
 
-      {/* SECCIÓN INFERIOR: Próximas Actividades (Ocupa todo el ancho abajo, ideal si crece la lista) */}
-      <div className="w-full pt-4">
-        <h3 className="text-sm font-semibold text-slate-700 mb-3">
+      {/* SECCIÓN INFERIOR: Próximas Actividades */}
+      <div className={styles["dashboard__activities-section"]}>
+        <h3 className={styles["dashboard__section-title"]}>
           Próximas actividades
         </h3>
-        <div className="space-y-3">
+        <div className={styles["dashboard__activities-list"]}>
           {activitiesData.map((activity) => (
             <Activity
               key={activity.id}
