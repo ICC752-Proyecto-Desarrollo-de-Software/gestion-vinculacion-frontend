@@ -84,8 +84,7 @@ export default function Paso1Page() {
             }
             className={`${styles.page__input} ${
               errors.full_name
-                ? styles["page__input--error"]
-                : styles["page__input--highlight"]
+                ? styles["page__input--error"] : ""
             }`}
           />
           <FieldError fieldId={FIELD_IDS.full_name} message={errors.full_name}/>

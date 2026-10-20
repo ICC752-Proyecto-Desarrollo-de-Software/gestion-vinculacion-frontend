@@ -12,19 +12,21 @@
 }
 
 .page__title {
-  font-size: 1.875rem;
+  margin: 0;
+
+  font-size: var(--font-size-2xl);
   line-height: 2.25rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #0f172a;
-  margin: 0;
+  color: var(--color-text-primary);
 }
 
 .page__description {
-  font-size: 0.875rem;
-  line-height: 1.625;
-  color: #64748b;
   margin: 0;
+
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.625;
 }
 
 .page__dropzone {
@@ -35,7 +37,7 @@
   justify-content: center;
   padding: 2rem;
   text-align: center;
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--color-border);
   border-radius: 1rem;
   background-color: #f8fafc;
   transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
@@ -43,7 +45,7 @@
 }
 
 .page__dropzone:hover {
-  border-color: #2563eb;
+  border-color: var(--color-primary);
 }
 
 .page__dropzone-input {
@@ -61,8 +63,8 @@
   justify-content: center;
   padding: 0.75rem;
   border-radius: 9999px;
-  background-color: #eff6ff;
-  color: #2563eb;
+  background-color: var(--color-surface-info);
+  color: var(--color-accent);
   margin-bottom: 0.75rem;
 }
 
@@ -76,24 +78,24 @@
 }
 
 .page__file-icon {
-  color: #2563eb;
+  color: var(--color-accent);
 }
 
 .page__dropzone-text {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
 .page__dropzone-link {
-  color: #2563eb;
+  color: var(--color-accent);
   text-decoration: underline;
 }
 
 .page__dropzone-hint {
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   margin-top: 0.25rem;
   margin-bottom: 0;
 }
@@ -103,7 +105,7 @@
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.875rem;
-  color: #dc2626;
+  color: var(--color-text-danger);
 }
 
 .page__error-message {
@@ -113,22 +115,25 @@
 .page__button {
   width: 100%;
   padding: 0.75rem 1rem;
-  background-color: #0f172a;
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  border-radius: 0.75rem;
+  margin-top: 1.5rem;
+  
+  background-color: var(--color-brand-primary);
+  border-radius: 2rem;
   border: none;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  
   cursor: pointer;
-  transition: background-color 0.15s ease-in-out, opacity 0.15s ease-in-out;
+  transition: background-color 0.15s ease-in-out;
 }
 
 .page__button:hover:not(:disabled) {
-  background-color: #1e293b;
+  opacity: 0.7;
 }
 
 .page__button:disabled {
-  opacity: 0.6;
+  opacity: 0.7;
   cursor: not-allowed;
 }

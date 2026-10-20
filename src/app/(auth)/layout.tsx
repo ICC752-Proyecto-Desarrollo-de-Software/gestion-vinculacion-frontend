@@ -9,17 +9,11 @@ export default function AuthLayout({
   return (
     <div className={styles.auth}>
       <aside className={styles["auth__sidebar"]}>
-        <div className={styles["auth__brand-card"]}>
-          <div className={styles.auth__brand}>
-            <h1 className={styles.auth__title}>UNIVERSIDAD</h1>
-            <h2 className={styles.auth__subtitle}>
-              DE LA FRONTERA
-            </h2>
-            <div className={styles.auth__divider} />
-            <p className={styles.auth__tagline}>
-              Vinculación Temprana
-            </p>
-          </div>
+        <div className={styles.auth__brand}>
+          <h1 className={styles.auth__title}>UNIVERSIDAD<br></br>DE LA FRONTERA</h1>
+          <p className={styles.auth__subtitle}>
+            Vinculación Temprana
+          </p>
         </div>
       </aside>
 

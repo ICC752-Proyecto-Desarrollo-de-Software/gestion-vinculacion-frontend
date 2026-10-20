@@ -2,8 +2,33 @@
 
 :root {
   --color-bg: #ffffff;
-  --color-text: #1d2330;
-  --color-muted: #8b91a1;
+  --color-surface: #f3f3f3;
+  --color-surface-focus: #f3f3f3;
+  --color-surface-danger: #fef2f2;
+  --color-surface-info: #eff6ff;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #5d5d5d;
+  --color-text-muted: #8b91a1;
+  --color-text-danger: #e0564a;
+  --color-text-success: #10b981;
+  --color-text-on-accent: #ffffff;
+
+  --color-border: #0002;
+  --color-border-focus: #0005;
+
+  --color-brand-primary: #00407B;
+  --color-brand-secondary: #0025BC;
+  --color-accent: #0285FF;
+
+  --font-size-sm: 0.75rem;
+  --font-size-base: 0.875rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+
+
+
   --color-line: #e8eaef;
   --color-hover: #f1f3f8;
   --color-accent: #3b5bdb;
