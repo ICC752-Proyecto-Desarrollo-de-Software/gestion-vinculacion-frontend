@@ -18,8 +18,8 @@
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth } from "@/lib/firebase";
-import { verifySession } from "@/lib/api";
 import type { AuthSession } from "../types/session";
+import { authApi } from "@/modules/auth/api";
 
 /**
  * Estados posibles de la sesión.
@@ -96,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setState({ user: null, session: null, status: "loading", error: null });
 
       try {
-        const session = await verifySession(user);
+        const session = await authApi.verifySession(user);
         if (!session) throw new Error("rechazado");
         setState({ user, session, status: "authenticated", error: null });
       } catch {

@@ -1,0 +1,148 @@
+/**
+ * Cliente HTTP hacia el backend.
+ *
+ * `request` es el ÚNICO lugar del proyecto que llama a `fetch` contra el backend.
+ * Se encarga de:
+ *  - Obtener el ID token de Firebase y enviarlo como `Authorization: Bearer`.
+ *  - Construir la URL con query params (omitiendo `null`/`undefined`).
+ *  - Serializar el body como JSON.
+ *  - Parsear la respuesta (tolera 204 y cuerpos vacíos o no-JSON).
+ *  - Convertir cualquier fallo en un `ApiError` con un mensaje apto para la UI.
+ *
+ * NUNCA redirige ni cierra sesión: eso es responsabilidad de la capa de UI.
+ * Por eso no hace falta distinguir entre "fetch autenticado" y "fetch sin redirección"
+ * (p. ej. `verifySession` simplemente captura el 401/403).
+ */
+
+import type { User } from "firebase/auth";
+
+import { API_BASE_URL, API_PREFIX } from "./config";
+import {
+  ApiError,
+  NETWORK_ERROR_MESSAGE,
+  NETWORK_ERROR_STATUS,
+  SESSION_EXPIRED_MESSAGE,
+  extractDetail,
+  isAbortError,
+} from "./errors";
+import { createLogger } from "./logger";
+
+const logger = createLogger("api");
+
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export type QueryValue = string | number | boolean | Date | null | undefined;
+export type Query = Record<string, QueryValue>;
+
+export interface RequestOptions {
+  /** Usuario de Firebase del que se obtiene el ID token. */
+  user: User;
+  method?: HttpMethod;
+  /** Query params. Los valores `null`/`undefined` se omiten y las `Date` se envían en ISO 8601. */
+  query?: Query;
+  /** Cuerpo de la petición; se serializa como JSON. */
+  body?: unknown;
+  signal?: AbortSignal;
+  /**
+   * Mensajes amigables por código HTTP. Tienen prioridad sobre el `detail` del backend.
+   * @example { 403: "Acceso denegado: solo los coordinadores pueden programar actividades." }
+   */
+  errorMessages?: Partial<Record<number, string>>;
+  /**
+   * Texto base cuando no hay mensaje específico ni `detail`; se le agrega el status.
+   * @example "No se pudo guardar el perfil" → "No se pudo guardar el perfil (500)."
+   */
+  fallbackMessage?: string;
+}
+
+const DEFAULT_ERROR_MESSAGES: Partial<Record<number, string>> = {
+  401: SESSION_EXPIRED_MESSAGE,
+};
+
+function buildUrl(path: string, query?: Query): string {
+  if (!path.startsWith("/")) {
+    throw new Error(`La ruta debe comenzar con "/": ${path}`);
+  }
+
+  const params = new URLSearchParams();
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value === null || value === undefined) continue;
+      params.set(key, value instanceof Date ? value.toISOString() : String(value));
+    }
+  }
+
+  const queryString = params.toString();
+  return `${API_BASE_URL}${API_PREFIX}${path}${queryString ? `?${queryString}` : ""}`;
+}
+
+/** Lee el cuerpo una sola vez. Devuelve `null` si está vacío o no es JSON válido. */
+async function parseBody(res: Response): Promise<unknown> {
+  if (res.status === 204) return null;
+
+  const text = await res.text().catch(() => "");
+  if (!text) return null;
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Realiza una petición autenticada al backend.
+ *
+ * @typeParam T - Forma esperada de la respuesta (por defecto `void`, p. ej. DELETE).
+ * @param path - Ruta relativa al backend, debe comenzar con "/" (ej. `/calendar/events`).
+ * @throws {ApiError} Si el backend responde con un status no exitoso o no hay conexión.
+ *
+ * @example
+ * const dto = await request<EventDTO>("/calendar/events", {
+ *   user,
+ *   method: "POST",
+ *   body: payload,
+ *   errorMessages: { 403: "Solo coordinadores." },
+ * });
+ */
+export async function request<T = void>(path: string, options: RequestOptions): Promise<T> {
+  const { user, method = "GET", query, body, signal, errorMessages, fallbackMessage } = options;
+
+  const url = buildUrl(path, query);
+  const token = await user.getIdToken();
+  const hasBody = body !== undefined;
+  const startedAt = performance.now();
+
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  if (hasBody) headers["Content-Type"] = "application/json";
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      body: hasBody ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (error) {
+    if (isAbortError(error)) throw error; // cancelación voluntaria: no es un fallo
+    logger.warn(`${method} ${path} → sin respuesta del servidor`);
+    throw new ApiError(NETWORK_ERROR_STATUS, NETWORK_ERROR_MESSAGE, undefined, { cause: error });
+  }
+
+  const data = await parseBody(res);
+  const elapsedMs = Math.round(performance.now() - startedAt);
+  logger.debug(`${method} ${path} → ${res.status} (${elapsedMs} ms)`);
+
+  if (!res.ok) {
+    const message =
+      errorMessages?.[res.status] ??
+      DEFAULT_ERROR_MESSAGES[res.status] ??
+      extractDetail(data) ??
+      `${fallbackMessage ?? "Error del servidor"} (${res.status}).`;
+
+    throw new ApiError(res.status, message, data);
+  }
+
+  return data as T;
+}

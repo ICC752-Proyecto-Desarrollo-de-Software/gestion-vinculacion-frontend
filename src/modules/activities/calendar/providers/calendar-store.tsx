@@ -12,11 +12,7 @@ import {
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import type { CalendarEvent } from "@/modules/activities/calendar/types/types";
 import { parseLocal } from "@/modules/activities/calendar/lib/date";
-import {
-  createCalendarEvent,
-  getCalendarEvents,
-  mapCalendarToBackendCreate,
-} from "@/lib/api";
+import { calendarApi } from "@/modules/activities/calendar/api";
 
 type Role = "laborante" | "coordinador";
 
@@ -54,11 +50,12 @@ export function CalendarStateProvider({ children }: { children: ReactNode }) {
       const timeMin = new Date(year, month - 1, 1).toISOString();
       const timeMax = new Date(year, month + 2, 0, 23, 59, 59).toISOString();
 
-      const backendEvents = await getCalendarEvents(user, {
+      const backendEvents = await calendarApi.list(user, {
         timeMin,
         timeMax,
         maxResults: 250,
       });
+
       setEvents(backendEvents);
     } catch (err: unknown) {
       console.error("Error al cargar eventos del calendario:", err);
@@ -82,8 +79,9 @@ export function CalendarStateProvider({ children }: { children: ReactNode }) {
     async (event: CalendarEvent) => {
       if (!user) return;
       setError(null);
-      const payload = mapCalendarToBackendCreate(event, user.email || undefined);
-      const createdEvent = await createCalendarEvent(user, payload);
+      const createdEvent = await calendarApi.create(user, event, {
+        currentUserEmail: user.email || undefined,
+      });
       setEvents((prev) => [...prev, createdEvent]);
       setDateState(parseLocal(createdEvent.start));
     },

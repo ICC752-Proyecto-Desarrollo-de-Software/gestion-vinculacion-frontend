@@ -6,15 +6,16 @@ import { UploadCloud, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
-import { createStudentProfile } from "@/lib/api";
 import {
   ALL_FIELDS,
   FIELD_LABELS,
   validateDraft,
 } from "@/modules/auth/validation";
 import { StudentProfile } from "@/modules/auth/types/student-profile";
+import { authApi } from "@/modules/auth/api";
 
 import styles from "./page.module.css";
+
 
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
 function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
@@ -77,7 +78,7 @@ export default function OnboardingPaso3() {
     setSubmitting(true);
     setErrors([]);
     try {
-      await createStudentProfile(user, profile);
+      await authApi.createStudentProfile(user, profile);
       clearDraft(); // Éxito: el borrador ya no se necesita
       router.replace("/"); // Redirige al dashboard
     } catch (err) {
