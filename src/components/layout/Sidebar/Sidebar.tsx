@@ -12,8 +12,10 @@ import {
   Calendar,
   Clock,
   Mail,
-  User,
+  BriefcaseBusiness,
+  Users,
   Send,
+  UserPlus,
   BarChart3,
   History,
   FileCheck,
@@ -50,7 +52,14 @@ const menuItemsCoordinador: MenuItem[] = [
       { name: "Invitaciones", href: "/invitaciones", icon: Mail },
     ],
   },
-  { name: "Equipo", href: "/equipo", icon: User },
+  {
+    name: "Equipo",
+    icon: BriefcaseBusiness,
+    subItems: [
+      { name: "Miembros", href: "/miembros", icon: Users },
+      { name: "Solicitudes", href: "/solicitudes", icon: UserPlus },
+    ],
+  },
   { name: "Trazabilidad", href: "/trazabilidad", icon: Send },
   { name: "Informes", href: "/informes", icon: BarChart3 },
 ];
@@ -95,12 +104,19 @@ export default function Sidebar() {
     return isSubItemActive(actividades?.subItems);
   });
 
+  const [isEquipoOpen, setIsEquipoOpen] = useState(() => {
+    const equipo = menuItems.find((item) => item.name === "Equipo");
+    return isSubItemActive(equipo?.subItems);
+  });
+
   // Efecto para abrir el submenú si la URL coincide y cerrar el sidebar móvil tras cambiar de página
   useEffect(() => {
     const actividades = menuItems.find((item) => item.name === "Actividades");
-    if (isSubItemActive(actividades?.subItems)) {
-      setIsActividadesOpen(true);
-    }
+    const equipo = menuItems.find((item) => item.name === "Equipo");
+
+    setIsActividadesOpen(isSubItemActive(actividades?.subItems));
+    setIsEquipoOpen(isSubItemActive(equipo?.subItems));
+
     // Cierra el sidebar en móvil cuando se navega a otra pantalla
     setIsMobileOpen(false);
   }, [pathname, menuItems]);
@@ -159,11 +175,19 @@ export default function Sidebar() {
               const isActive = item.href ? pathname === item.href : false;
 
               if (hasSubItems) {
+                const isOpen = item.name === "Actividades" ? isActividadesOpen : item.name === "Equipo" ? isEquipoOpen : false;
+                const handleToggle =
+                  item.name === "Actividades"
+                    ? () => setIsActividadesOpen((prev) => !prev)
+                    : item.name === "Equipo"
+                      ? () => setIsEquipoOpen((prev) => !prev)
+                      : () => undefined;
+
                 return (
                   <div key={item.name}>
                     <button
                       type="button"
-                      onClick={() => setIsActividadesOpen((prev) => !prev)}
+                      onClick={handleToggle}
                       className={`${styles["sidebar__item-button"]} ${
                         isParentActive ? styles["sidebar__item-button--active"] : styles["sidebar__item-button--default"]
                       }`}
@@ -175,11 +199,11 @@ export default function Sidebar() {
                         <span>{item.name}</span>
                       </div>
                       <ChevronDown
-                        className={`${styles["sidebar__chevron"]} ${isActividadesOpen ? styles["sidebar__chevron--open"] : ""}`}
+                        className={`${styles["sidebar__chevron"]} ${isOpen ? styles["sidebar__chevron--open"] : ""}`}
                       />
                     </button>
 
-                    {isActividadesOpen && (
+                    {isOpen && (
                       <div className={styles["sidebar__submenu"]}>
                         {item.subItems?.map((subItem) => {
                           const SubIcon = subItem.icon;
