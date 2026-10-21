@@ -79,6 +79,7 @@
 
   font-family: inherit;
   font-size: var(--font-size-base);
+  color: var(--color-text-primary);
   font-weight: 500;
   line-height: 1.25rem;
   text-decoration: none;
