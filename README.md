@@ -1,214 +1,242 @@
 # Gestión de Vinculación — Frontend
 
-Frontend para el Sistema de Gestión de Vinculación Temprana de la Universidad de La Frontera. Permite a **laborantes** crear su perfil mediante un onboarding de 3 pasos y a **coordinadores** gestionar las actividades del programa.
+Frontend del sistema de gestión de vinculación temprana de la Universidad de La Frontera.
+
+Incluye:
+- flujo de autenticación con Firebase
+- onboarding de 3 pasos para estudiantes/laborantes
+- dashboard por rol
+- calendario de actividades sincronizado con un backend FastAPI
+- estructura modular por dominio (`auth`, `activities/calendar`, `dashboard`)
 
 ## Stack
 
-- **Next.js 16** (App Router) + **React 19** + **TypeScript**
-- **Tailwind CSS v4**
-- **Firebase Authentication** (login con cuenta institucional, popup de Google)
-- **Backend FastAPI** (`http://127.0.0.1:8000`) que valida los ID tokens de Firebase
+- Next.js 16
+- React 19
+- TypeScript
+- CSS Modules
+- Firebase Authentication
+- Backend FastAPI
 
-## Puesta en marcha
+## Requisitos
+
+- Node.js 20+
+- npm
+- proyecto Firebase configurado
+- backend corriendo en la URL indicada por `NEXT_PUBLIC_API_URL`
+
+## Configuración inicial
+
+1. Crear un archivo `.env.local` en la raíz del proyecto.
+2. Completar las variables de entorno.
+3. Instalar dependencias.
+4. Ejecutar la app en modo desarrollo.
 
 ```bash
-cp .env.local.example .env.local   # completar valores
+cp .env.local.example .env.local
 npm install
-npm run dev                        # http://localhost:3000
+npm run dev
 ```
 
-### Variables de entorno (`.env.local`)
+Si no existe `.env.local.example`, usa este ejemplo mínimo:
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+NEXT_PUBLIC_USE_MOCK_API=false
+NEXT_PUBLIC_FIREBASE_API_KEY=tu_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=tu_auth_domain
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=tu_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=tu_storage_bucket
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=tu_messaging_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=tu_app_id
+```
+
+## Variables de entorno
 
 | Variable | Descripción |
 |---|---|
-| `NEXT_PUBLIC_FIREBASE_*` | Configuración del proyecto Firebase (consola → Project settings) |
-| `NEXT_PUBLIC_API_URL` | URL base del backend, ej. `http://127.0.0.1:8000` |
-| `NEXT_PUBLIC_USE_MOCK_API` | `"true"` simula las respuestas del backend (solo desarrollo; lanza error si `NODE_ENV=production`) |
-| `NEXT_PUBLIC_IS_CREATED` | `"true"` simula correo con cuenta ya creada (tras login → `/`); `"false"` simula cuenta nueva (tras login → `/paso-1`). **Placeholder** hasta que el backend exponga `has_profile` (ver TODOs) |
+| `NEXT_PUBLIC_API_URL` | URL base del backend, por ejemplo `http://127.0.0.1:8000` |
+| `NEXT_PUBLIC_USE_MOCK_API` | `"true"` para usar mocks en desarrollo; si se usa en producción, la app falla al arrancar |
+| `NEXT_PUBLIC_FIREBASE_*` | Configuración del proyecto Firebase |
 
+## Convención de llamadas al backend
+
+El cliente HTTP centraliza todas las peticiones en `src/lib/api/http.ts`.
+
+La URL final se construye así:
+
+```ts
+API_BASE_URL + API_PREFIX + path
+```
+
+con:
+
+- `API_BASE_URL`: valor de `NEXT_PUBLIC_API_URL`
+- `API_PREFIX = "/api"`
+
+Por eso, en el código frontend se usan rutas relativas al backend sin incluir `/api`:
+
+```ts
+request("/auth/verify", { user })
+request("/auth/student/profile", { user, method: "POST", body: profile })
+request("/calendar/events", { user })
+```
+
+Esto termina llamando a:
+
+- `GET /api/auth/verify`
+- `POST /api/auth/student/profile`
+- `GET /api/calendar/events`
+
+Importante: `GET /health` no forma parte del patrón de este proyecto, porque el cliente ya agrega el prefijo `/api` por defecto. Si el backend expone `/health`, se debe consumir fuera del helper `request()` o ajustando el cliente para ese caso específico.
+
+## Endpoints gestionados por el frontend
+
+### Autenticación
+
+| Método | Ruta del cliente | Ruta backend final | Uso |
+|---|---|---|---|
+| `GET` | `/auth/status` | `/api/auth/status` | comprobar estado autenticado del usuario |
+| `GET` | `/auth/verify` | `/api/auth/verify` | validar Firebase ID token y devolver sesión |
+| `GET` | `/auth/student/profile` | `/api/auth/student/profile` | obtener perfil del estudiante |
+| `POST` | `/auth/student/profile` | `/api/auth/student/profile` | crear/guardar perfil |
+| `PATCH` | `/auth/student/{email}/status` | `/api/auth/student/{email}/status` | cambiar estado del estudiante |
+
+### Calendario
+
+| Método | Ruta del cliente | Ruta backend final | Uso |
+|---|---|---|---|
+| `GET` | `/calendar/status` | `/api/calendar/status` | estado del calendario |
+| `GET` | `/calendar/events` | `/api/calendar/events` | listar eventos |
+| `POST` | `/calendar/events` | `/api/calendar/events` | crear evento |
+| `GET` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | obtener evento |
+| `PATCH` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | actualizar evento |
+| `DELETE` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | eliminar evento |
 
 ## Arquitectura de autenticación
 
-### Flujo de login (end-to-end)
+La autenticación se compone de:
 
-```
-LoginForm (Google popup)
-    → Firebase autentica al usuario (client SDK)
-    → onAuthStateChanged se dispara (login / logout / restauración de sesión)
-    → AuthProvider pone status = "loading"  →  UI bloqueada
-    → verifySession(user):  GET /auth/verify  con  Authorization: Bearer <idToken>
-        → 200: backend devuelve { email, name, role, status }
-             status = "authenticated"  +  session guardada en el contexto
-        → 401/403 o error:
-             status = "unauthenticated"  +  error  +  signOut(auth)
-    → LoginForm observa status y redirige:
-        - cuenta nueva  → /paso-1
-        - cuenta creada  → /
-```
+- Firebase Auth en el cliente
+- validación del ID token con el backend
+- sesión del usuario en contexto React
 
-Regla clave: `status === "authenticated"` significa que **Firebase autenticó al usuario Y el backend validó su ID token**. Mientras tanto el estado es `"loading"` y ninguna ruta protegida se muestra.
+### Flujo principal
 
-Se usa `onAuthStateChanged` (y no `onIdTokenChanged`) para validar solo en login, logout y restauración — no en cada renovación horaria del token.
+1. El usuario hace login con Google.
+2. Firebase devuelve un `User` de Firebase.
+3. El `AuthProvider` escucha cambios de sesión.
+4. `authApi.verifySession(user)` hace `GET /auth/verify` con el ID token en `Authorization: Bearer ...`.
+5. El backend valida el token y devuelve la sesión del usuario (`email`, `name`, etc.).
+6. Si el backend rechaza la sesión (`401` o `403`), la app marca la sesión como no autenticada.
 
-### Roles
+### Protección de rutas
 
-Roles calculados por el backend a partir del dominio del correo (placeholder mientras no haya persistencia):
+- `AuthGuard` restringe acceso por sesión.
+- El guard no redirige por errores del backend de forma silenciosa; el cliente maneja la respuesta y puede cerrar la sesión si corresponde.
 
-```ts
-type UserRole = "coordinador" | "laborante";
-```
+## Módulos principales
 
-La respuesta de `GET /auth/verify` incluye además `status` (estado de la cuenta, `null` por ahora — no confundir con el `status` de sesión de React).
-
-### Endpoints usados
-
-| Método | Ruta | Cuándo | En `src/lib/api.ts` |
-|---|---|---|---|
-| `GET` | `/auth/verify` | Tras cada login/restauración | `verifySession(user)` → `AuthSession \| null` |
-| `POST` | `/auth/student/profile` | Al finalizar el paso 3 | `createStudentProfile(user, profile)` |
-
-Ambas funciones reciben el `User` de Firebase, obtienen el ID token con `getIdToken()` y lo adjuntan como Bearer. **No usan `apiFetch`** (pendiente): este redirigiría a `/login` ante un 401 y provocaría bucles durante login/registro.
-
-Códigos: `401/403` → sesión rechazada/expirada (retornan `null` o lanzan error de sesión); otros errores → se extrae `detail` de FastAPI (incluye validaciones `422`) y se muestra el mensaje en la UI.
-
-### Modo mock
-
-Con `NEXT_PUBLIC_USE_MOCK_API=true` no hay peticiones reales: se simulan respuestas (el ID token de Firebase sí se obtiene de verdad). Útil para desarrollar sin backend arriba.
-
-## Providers y contexto
-
-### `AuthProvider` (`src/modules/auth/auth-provider.tsx`)
-
-Colocado en `app/layout.tsx` (cubre también `/login`). Mantiene **un único** listener de Firebase para toda la app y expone:
-
-```ts
-const { user, session, status, error } = useAuth();
-```
-
-| Campo | Descripción |
-|---|---|
-| `user` | Usuario de Firebase (solo cuando `status === "authenticated"`) |
-| `session` | `{ email, name, role, status }` devuelto por el backend |
-| `status` | `"loading" \| "authenticated" \| "unauthenticated"` |
-| `error` | Mensaje si el backend rechazó la sesión |
-
-### `OnboardingProvider` (`src/modules/auth/onboarding-provider.tsx`)
-
-Colocado en el layout de `(auth)/(onboarding)`. Comparte el **borrador** del formulario entre los pasos 1 → 2 → 3:
-
-```ts
-const { draft, updateDraft, clearDraft } = useOnboarding();
-```
-
-- `draft`: `StudentProfileDraft` (parcial del perfil + partes de la fecha de nacimiento).
-- Se persiste en `localStorage` (`onboarding:student-profile-draft`) → un F5 no pierde lo tipeado.
-- Se limpia automáticamente al enviar el perfil con éxito.
-
-## Guards de rutas
-
-### `AuthGuard` (`src/modules/auth/auth-guard.tsx`)
-
-Renderiza contenido solo con sesión válida; acepta `requiredRole` opcional:
-
-| Estado | Comportamiento |
-|---|---|
-| `loading` | Muestra "Cargando…" (no redirige aún) |
-| `unauthenticated` | `router.replace("/login")` |
-| `authenticated` + rol distinto a `requiredRole` | `router.replace("/")` |
-| `authenticated` + rol correcto | Renderiza `children` |
-
-> Importante: protege la **interfaz**, no los datos. La seguridad real la garantiza el backend validando el ID token en cada petición.
-
-### Aplicación
-
-- `app/(dashboard)/layout.tsx` → `<AuthGuard requiredRole="laborante">`: el dashboard actual es solo para laborantes; un coordinador autenticado es redirigido (comentario TODO en el layout: cambiar cuando existan los dos dashboards).
-- `app/(auth)/(onboarding)/layout.tsx` → `<AuthGuard requiredRole="laborante">` + `<OnboardingProvider>`: solo laborantes ven el onboarding.
-
-## Onboarding (crear perfil de laborante)
-
-Wizard de 3 pasos bajo `/paso-1`, `/paso-2`, `/paso-3`. Los datos se acumulan en el borrador y se envían **una sola vez** al final.
-
-| Paso | Contenido | Campos |
-|---|---|---|
-| 1 | Datos personales | `full_name`, `rut`, `birth_date` (día/mes/año), `phone` |
-| 2 | Datos académicos | `enrollment_number`, `faculty`, `career` |
-| 3 | Documentación + envío | Archivo (aún no se envía) + botón "Finalizar registro" |
-
-Al finalizar se arma `StudentProfile` (`birth_date` en `YYYY-MM-DD`) y se llama `createStudentProfile()` → `POST /auth/student/profile`. El archivo del paso 3 **no se envía** todavía: el endpoint solo recibe los campos del perfil.
-
-Los `<option>` de facultad/carrera usan el texto completo como `value`, porque el backend espera strings legibles (ej. `"Facultad de Ingeniería y Ciencias"`), no claves.
-
-### Validación (`src/modules/auth/validation.ts`)
-
-Módulo propio (sin dependencias) compartido por los 3 pasos. Todas las reglas:
-
-- **Todos los campos son obligatorios.**
-- RUT: formato chileno + dígito verificador (`12.345.678-5` ✓).
-- Fecha de nacimiento: calendario real (rechaza 31/02) y no futura.
-- Teléfono: 8–15 dígitos, admite `+`, espacios y guiones.
-- Matrícula: `6–12 dígitos` con sufijo opcional `-N` (ej. `202312345-1`).
-- Nombre: mínimo 3 caracteres.
-
-Comportamiento en la UI:
-
-- `validateDraft(draft, fields)` → mapa campo → mensaje.
-- Errores **inline** bajo cada campo (borde rojo, `aria-invalid`, `aria-describedby`, `role="alert"`).
-- El botón **no avanza de paso** mientras haya campos inválidos; el foco salta al primer inválido.
-- El error se borra al escribir en el campo.
-- El paso 3 revalida **todo** el borrador antes del POST (protege contra `localStorage` manipulado o pasos incompletos) y muestra la lista de errores sin llamar al backend.
-
-Los formularios usan `noValidate`: el feedback es 100% el propio (consistente entre navegadores), no la burbuja nativa del HTML.
-
-## Estructura
-
-```
+```text
 src/
 ├── app/
-│   ├── layout.tsx                 # Raíz: AuthProvider
 │   ├── (auth)/
-│   │   ├── layout.tsx             # Panel institucional (login + onboarding)
-│   │   ├── login/page.tsx         # Login con Google
+│   │   ├── login/
 │   │   └── (onboarding)/
-│   │       ├── layout.tsx         # AuthGuard(laborante) + OnboardingProvider
-│   │       ├── paso-1/page.tsx    # Datos personales
-│   │       ├── paso-2/page.tsx    # Datos académicos
-│   │       └── paso-3/page.tsx    # Documentación + envío final
 │   └── (dashboard)/
-│       └── layout.tsx             # AuthGuard + Sidebar
+├── components/
+│   ├── layout/
+│   └── ui/
 ├── lib/
-│   ├── api.ts                     # Cliente HTTP: verifySession, createStudentProfile
-│   ├── firebase.ts                # Init del SDK de Firebase
-│   └── auth-errors.ts             # Mensajes en español para errores de Firebase
-└── modules/
-    └── auth/
-        ├── auth-provider.tsx      # Contexto global de sesión
-        ├── auth-guard.tsx         # Guard de rutas (sesión + rol)
-        ├── onboarding-provider.tsx# Borrador compartido del onboarding
-        ├── validation.ts          # Reglas de validación (zero-dependency)
-        ├── components/
-        │   ├── login-form.tsx
-        │   └── field-error.tsx    # Mensaje de error inline accesible
-        └── types/
-            ├── session.ts         # AuthSession, UserRole
-            └── student-profile.ts # StudentProfile, StudentProfileDraft
+│   ├── api/
+│   ├── firebase.ts
+│   ├── auth-errors.ts
+│   └── utils.ts
+├── modules/
+│   ├── auth/
+│   ├── activities/
+│   └── dashboard/
+└── ...
 ```
 
-## Depuración
+### `src/modules/auth`
 
-- **Consola** (TEMP, marcas `// TEMP` en el código — borrar cuando se confirme el flujo):
-  - `[api] GET /auth/verify → 200 {…}`
-  - `[onboarding] borrador → perfil a enviar {…}`
-  - `[api] POST /auth/student/profile ← envío {…}` / `→ 200 {…}` / `✗ detalle`
-  - `[mock api] …` cuando el modo mock intercepta una llamada
-- **Network (DevTools)**: pestaña `auth` → ver payload, cabeceras (`Authorization: Bearer`) y status de cada llamada.
-- **Application → Local Storage**: clave `onboarding:student-profile-draft` con el borrador acumulado.
+Contiene:
+- `api/auth.api.ts`: llamadas HTTP reales
+- `providers/auth-provider.tsx`: sesión global del usuario
+- `providers/onboarding-provider.tsx`: estado del onboarding
+- `components/*`: formularios, guard, validaciones, errores inline
 
-## TODOs
+### `src/modules/activities/calendar`
 
-- [ ] **Reentrar al onboarding ya registrado**: hoy un laborante con perfil creado puede volver a `/paso-1..3`. Estándar: fuente de verdad en el backend + guard que redirija al dashboard. Opción recomendada: `has_profile: boolean` en `GET /auth/verify` (reemplazando el placeholder `NEXT_PUBLIC_IS_CREATED`); alternativa: `GET /auth/student/profile` con `404` = sin perfil.
-- [ ] **Orden de pasos**: impedir entrar directo a `/paso-2` o `/paso-3` sin completar los anteriores (validar subconjuntos del borrador y redirigir al primer paso incompleto).
-- [ ] **Subida de documentos**: el archivo del paso 3 no se envía; el backend aún no expone endpoint de subida.
-- [ ] **`apiFetch`**: cliente general con Bearer + manejo centralizado de 401 (referenciado en la doc de `api.ts`, aún no implementado).
-- [ ] **Edición de perfil**: ruta de configuración que consuma `GET /auth/student/profile` y actualice con `PUT` (no repetir el onboarding).
-- [ ] **Logs TEMP**: quitar los `console.log` de depuración de `api.ts` y `paso-3/page.tsx`.
-- [ ] **Tipos generados de Next**: `LayoutProps` en `app/layout.tsx` se resuelve al correr `next dev`/`next build`; el chequeo aislado de `tsc --noEmit` lo reporta como error preexistente.
+Contiene:
+- `api/calendar.api.ts`: llamadas a eventos del calendario
+- `providers/calendar-store.tsx`: estado del calendario en la app
+- `components/*`: calendario, modal, formulario, mini calendario
+- `types/*`: tipos de dominio y DTOs
+
+## Onboarding
+
+El onboarding tiene tres pasos:
+
+1. datos personales
+2. datos académicos
+3. revisión y envío del perfil
+
+Se guarda el borrador en estado local y se envía al backend con:
+
+```ts
+await authApi.createStudentProfile(user, profile)
+```
+
+que termina haciendo:
+
+```http
+POST /api/auth/student/profile
+```
+
+## Calendario
+
+El calendario usa un `CalendarStateProvider` que:
+
+- obtiene eventos desde el backend
+- permite crear y eliminar actividades
+- resuelve permisos por rol
+- sincroniza la vista de calendario con el estado global
+
+### Permisos
+
+- Coordinadores pueden crear, editar y eliminar eventos.
+- Laborantes pueden ver eventos, pero no deben poder mutarlos.
+
+## Modo mock
+
+La app soporta `NEXT_PUBLIC_USE_MOCK_API=true` para simular respuestas del backend en desarrollo.
+
+Esto es útil para:
+- trabajar sin backend activo
+- testear UI sin depender del servidor
+- evitar fallos en entornos no preparados
+
+Si se activa en producción, la app lanza un error al iniciar para evitar despliegues con mocks activos.
+
+## Ejecución local
+
+```bash
+npm install
+npm run dev
+```
+
+Luego abre:
+
+```text
+http://localhost:3000
+```
+
+## Notas de mantenimiento
+
+- El cliente HTTP debe ser la única capa que haga `fetch` al backend.
+- Todas las rutas del backend deben ir con prefijo `/api` dentro del helper, salvo excepciones explícitas como `/health`.
+- Los errores HTTP se manejan centralmente en `src/lib/api/errors.ts`.
+- El manejo de sesión no debe redirigir a `/login` desde la capa HTTP; eso queda en la UI.
+

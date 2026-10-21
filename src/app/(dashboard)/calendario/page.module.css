@@ -1,0 +1,35 @@
+/* Contenedor principal */
+.page {
+  padding: 2rem;
+}
+
+/* Título de la página */
+.page__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.page__content {
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.page__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 300px;
+  overflow-y: auto;
+}
+
+.page__main {
+  flex: 1;
+}

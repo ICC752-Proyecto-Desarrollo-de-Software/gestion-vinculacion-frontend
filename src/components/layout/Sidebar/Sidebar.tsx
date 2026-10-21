@@ -1,0 +1,260 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import {
+  Home,
+  LayoutGrid,
+  Calendar,
+  Clock,
+  Mail,
+  User,
+  Send,
+  BarChart3,
+  History,
+  FileCheck,
+  Settings,
+  LogOut,
+  ChevronDown,
+  Menu,
+  X,
+} from "lucide-react";
+import styles from "./Sidebar.module.css";
+
+interface SubMenuItem {
+  name: string;
+  href: string;
+  icon: React.ElementType;
+}
+
+interface MenuItem {
+  name: string;
+  href?: string;
+  icon: React.ElementType;
+  subItems?: SubMenuItem[];
+}
+
+// Menú para Coordinador
+const menuItemsCoordinador: MenuItem[] = [
+  { name: "Inicio", href: "/", icon: Home },
+  {
+    name: "Actividades",
+    icon: LayoutGrid,
+    subItems: [
+      { name: "Calendario", href: "/calendario", icon: Calendar },
+      { name: "Línea de tiempo", href: "/linea-tiempo", icon: Clock },
+      { name: "Invitaciones", href: "/invitaciones", icon: Mail },
+    ],
+  },
+  { name: "Equipo", href: "/equipo", icon: User },
+  { name: "Trazabilidad", href: "/trazabilidad", icon: Send },
+  { name: "Informes", href: "/informes", icon: BarChart3 },
+];
+
+// Menú para Laborante
+const menuItemsLaborante: MenuItem[] = [
+  { name: "Inicio", href: "/", icon: Home },
+  {
+    name: "Actividades",
+    icon: LayoutGrid,
+    subItems: [
+      { name: "Calendario", href: "/calendario", icon: Calendar },
+      { name: "Invitaciones", href: "/invitaciones", icon: Mail },
+      { name: "Historial", href: "/historial", icon: History },
+    ],
+  },
+  { name: "Constancias", href: "/constancias", icon: FileCheck },
+];
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { session } = useAuth();
+
+  // Seleccionar los ítems según el rol del usuario autenticado
+  const isLaborante = session?.role === "laborante";
+  const menuItems = isLaborante ? menuItemsLaborante : menuItemsCoordinador;
+
+  // Estado para abrir/cerrar el sidebar en móviles
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  // Función helper para saber si una sub-ruta está activa
+  const isSubItemActive = (subItems?: SubMenuItem[]) => {
+    return subItems?.some((sub) => pathname === sub.href);
+  };
+
+  const isConfigActive = pathname === "/configuracion";
+
+  // Estado para desplegar "Actividades"
+  const [isActividadesOpen, setIsActividadesOpen] = useState(() => {
+    const actividades = menuItems.find((item) => item.name === "Actividades");
+    return isSubItemActive(actividades?.subItems);
+  });
+
+  // Efecto para abrir el submenú si la URL coincide y cerrar el sidebar móvil tras cambiar de página
+  useEffect(() => {
+    const actividades = menuItems.find((item) => item.name === "Actividades");
+    if (isSubItemActive(actividades?.subItems)) {
+      setIsActividadesOpen(true);
+    }
+    // Cierra el sidebar en móvil cuando se navega a otra pantalla
+    setIsMobileOpen(false);
+  }, [pathname, menuItems]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.replace("/login");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
+  };
+
+  return (
+    <>
+      <div className={styles["sidebar__mobile-toggle"]}>
+        <button
+          type="button"
+          onClick={() => setIsMobileOpen((prev) => !prev)}
+          className={styles["sidebar__menu-button"]}
+          aria-label="Abrir menú"
+        >
+          {isMobileOpen ? (
+            <X className={styles.sidebar__icon} />
+          ) : (
+            <Menu className={styles.sidebar__icon} />
+          )}
+        </button>
+      </div>
+
+      {isMobileOpen && (
+        <div className={styles["sidebar__overlay"]} onClick={() => setIsMobileOpen(false)} />
+      )}
+
+      <aside className={`${styles.sidebar} ${isMobileOpen ? styles["sidebar--open"] : styles["sidebar--closed"]}`}>
+        <div>
+          <div className={styles["sidebar__header"]}>
+            <div>
+              <h1 className={styles["sidebar__brand-title"]}>UFRO</h1>
+              <p className={styles["sidebar__brand-subtitle"]}>Vinculación Temprana</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(false)}
+              className={styles["sidebar__close-button"]}
+            >
+              <X className={styles["sidebar__icon"]} />
+            </button>
+          </div>
+
+          <nav className={styles["sidebar__nav"]}>
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
+              const isParentActive = isSubItemActive(item.subItems);
+              const isActive = item.href ? pathname === item.href : false;
+
+              if (hasSubItems) {
+                return (
+                  <div key={item.name}>
+                    <button
+                      type="button"
+                      onClick={() => setIsActividadesOpen((prev) => !prev)}
+                      className={`${styles["sidebar__item-button"]} ${
+                        isParentActive ? styles["sidebar__item-button--active"] : styles["sidebar__item-button--default"]
+                      }`}
+                    >
+                      <div className={styles["sidebar__item-content"]}>
+                        <Icon
+                          className={`${styles["sidebar__item-icon"]} ${isParentActive ? styles["sidebar__item-icon--active"] : ""}`}
+                        />
+                        <span>{item.name}</span>
+                      </div>
+                      <ChevronDown
+                        className={`${styles["sidebar__chevron"]} ${isActividadesOpen ? styles["sidebar__chevron--open"] : ""}`}
+                      />
+                    </button>
+
+                    {isActividadesOpen && (
+                      <div className={styles["sidebar__submenu"]}>
+                        {item.subItems?.map((subItem) => {
+                          const SubIcon = subItem.icon;
+                          const isSubActive = pathname === subItem.href;
+
+                          return (
+                            <Link
+                              key={subItem.name}
+                              href={subItem.href}
+                              className={`${styles["sidebar__submenu-link"]} ${
+                                isSubActive ? styles["sidebar__submenu-link--active"] : styles["sidebar__submenu-link--default"]
+                              }`}
+                            >
+                              <SubIcon
+                                className={`${styles["sidebar__submenu-icon"]} ${isSubActive ? styles["sidebar__submenu-icon--active"] : ""}`}
+                              />
+                              <span>{subItem.name}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href!}
+                  className={`${styles["sidebar__link"]} ${isActive ? styles["sidebar__link--active"] : styles["sidebar__link--default"]}`}
+                >
+                  <div className={styles["sidebar__item-content"]}>
+                    <Icon className={`${styles["sidebar__item-icon"]} ${isActive ? styles["sidebar__item-icon--active"] : ""}`} />
+                    <span>{item.name}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className={styles["sidebar__footer"]}>
+          {session && (
+            <div className={styles["sidebar__profile"]}>
+              <p className={styles["sidebar__profile-name"]}>{session.name || session.email}</p>
+              <div className={styles["sidebar__profile-status"]}>
+                <span className={styles["sidebar__profile-dot"]}></span>
+                <span className={styles["sidebar__profile-role"]}>{session.role}</span>
+              </div>
+            </div>
+          )}
+
+          <Link
+            href="/configuracion"
+            className={`${styles["sidebar__link"]} ${
+              isConfigActive ? styles["sidebar__link--active"] : styles["sidebar__link--default"]
+            }`}
+          >
+            <div className={styles["sidebar__item-content"]}>
+              <Settings
+                className={`${styles["sidebar__item-icon"]} ${
+                  isConfigActive ? styles["sidebar__item-icon--active"] : ""
+                }`}
+              />
+              <span>Configuración</span>
+            </div>
+          </Link>
+
+          <button type="button" onClick={handleLogout} className={styles["sidebar__logout"]}>
+            <LogOut className={styles["sidebar__logout-icon"]} />
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}

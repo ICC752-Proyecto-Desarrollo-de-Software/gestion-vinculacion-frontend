@@ -1,0 +1,448 @@
+/* Contenedor principal del sidebar */
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+
+  width: 16rem;
+  height: 100vh;
+  padding: 1.5rem;
+
+  overflow-y: auto;
+  background-color: var(--color-bg);
+  border-right: 1px solid var(--color-border);
+
+  transform: translateX(0);
+  transition: transform 300ms ease-in-out;
+}
+
+/* Estados del sidebar en móviles */
+.sidebar--open {
+  transform: translateX(0);
+}
+
+.sidebar--closed {
+  transform: translateX(-100%);
+}
+
+/* Encabezado y marca institucional */
+.sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.sidebar__brand-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+.sidebar__brand-subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* Navegación principal */
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Botones y enlaces de nivel superior */
+.sidebar__link,
+.sidebar__item-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+
+  border: none;
+  border-radius: 0.75rem;
+  background-color: transparent;
+
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-decoration: none;
+  text-align: left;
+
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.sidebar__link--default,
+.sidebar__item-button--default {
+  color: var(--color-text-secondary);
+}
+
+.sidebar__link--default:hover,
+.sidebar__item-button--default:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+}
+
+.sidebar__link--active {
+  background-color: var(--color-surface);
+  font-weight: 600;
+}
+
+.sidebar__item-button--active {
+  font-weight: 600;
+}
+
+/* Contenido e iconos de navegación */
+.sidebar__item-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sidebar__item-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.sidebar__item-icon--active {
+  color: var(--color-accent);
+}
+
+/* Indicador desplegable */
+.sidebar__chevron {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
+  transition: transform 200ms ease;
+}
+
+.sidebar__chevron--open {
+  transform: rotate(180deg);
+}
+
+/* Submenú de Actividades */
+.sidebar__submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  margin-left: 1rem;
+  padding-left: 0.75rem;
+
+  border-left: 1px solid var(--color-border);
+}
+
+.sidebar__submenu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1rem;
+  text-decoration: none;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.sidebar__submenu-link--default {
+  color: var(--color-text-secondary);
+}
+
+.sidebar__submenu-link--default:hover {
+  color: var(--color-text-primary);;
+  background-color: var(--color-surface);
+}
+
+.sidebar__submenu-link--active {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  font-weight: 600;
+}
+
+.sidebar__submenu-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.sidebar__submenu-icon--active {
+  color: var(--color-accent);
+}
+
+/* Sección inferior */
+.sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Perfil del usuario autenticado */
+.sidebar__profile {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.875rem;
+
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+}
+
+.sidebar__profile-name {
+  margin: 0;
+
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__profile-status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+}
+
+.sidebar__profile-dot {
+  flex-shrink: 0;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--color-text-success);
+}
+
+.sidebar__profile-role {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+  text-transform: capitalize;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Configuración y cierre de sesión */
+.sidebar__logout {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+
+  border: none;
+  border-radius: 0.75rem;
+  background-color: transparent;
+
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sidebar__logout:hover {
+  background-color: var(--color-surface);
+  color: var(--color-text-danger);
+}
+
+.sidebar__logout-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Iconos generales */
+.sidebar__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Botón flotante para abrir el menú en móviles */
+.sidebar__mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 60;
+}
+
+.sidebar__menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.625rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px var(--color-shadow);
+
+  cursor: pointer;
+}
+
+.sidebar__menu-button:active {
+  background-color: var(--color-surface);
+}
+
+/* Botón para cerrar el menú */
+.sidebar__close-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.375rem;
+  border: none;
+  border-radius: 0.5rem;
+
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.sidebar__close-button:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+}
+
+/* Fondo oscuro para el menú móvil */
+.sidebar__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+
+  background-color: var(--color-overlay);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+
+  animation: sidebar-fade-in 200ms ease;
+}
+
+/* Estados de foco accesibles */
+.sidebar__link:focus-visible,
+.sidebar__item-button:focus-visible,
+.sidebar__submenu-link:focus-visible,
+.sidebar__logout:focus-visible,
+.sidebar__menu-button:focus-visible,
+.sidebar__close-button:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* Animaciones */
+@keyframes sidebar-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Escritorio: 768px en adelante */
+@media (min-width: 768px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    transform: translateX(0);
+  }
+
+  .sidebar__mobile-toggle,
+  .sidebar__overlay,
+  .sidebar__close-button {
+    display: none;
+  }
+}
+
+/* Móviles y tablets pequeñas */
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100dvh;
+    height: 100vh;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    box-shadow: 4px 0 24px var(--color-shadow);
+  }
+
+  .sidebar--open {
+    transform: translateX(0);
+  }
+
+  .sidebar--closed {
+    transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .sidebar__mobile-toggle {
+    display: block;
+  }
+
+  .sidebar__close-button {
+    display: flex;
+  }
+}
+
+/* Preferencias de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar__link,
+  .sidebar__item-button,
+  .sidebar__submenu-link,
+  .sidebar__logout,
+  .sidebar__chevron {
+    transition: none;
+  }
+
+  .sidebar__overlay {
+    animation: none;
+  }
+}

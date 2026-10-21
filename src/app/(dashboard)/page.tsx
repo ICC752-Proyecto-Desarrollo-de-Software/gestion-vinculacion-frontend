@@ -1,25 +1,23 @@
 "use client";
 
-import { useAuth } from "@/modules/auth/auth-provider";
-import LaboranteDashboard from "./components/LaboranteDashboard";
-import CoordinadorDashboard from "./components/CoordinadorDashboard";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import LaboranteDashboard from "@/modules/dashboard/components/LaboranteDashboard/LaboranteDashboard";
+import CoordinadorDashboard from "@/modules/dashboard/components/CoordinadorDashboard/CoordinadorDashboard";
+import styles from "./page.module.css";
 
 export default function DashboardPage() {
   const { session, status } = useAuth();
 
   if (status === "loading") {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <p className="text-sm text-slate-500">Cargando panel…</p>
+      <div className={styles["dashboard-page__loading"]}>
+        <p className={styles["dashboard-page__loading-text"]}>Cargando panel…</p>
       </div>
     );
   }
 
-  // Renderizado condicional según el rol del usuario autenticado
-  if (session?.role === "coordinador") {
-    return <CoordinadorDashboard />;
-  }
+  const DashboardContent =
+    session?.role === "coordinador" ? <CoordinadorDashboard /> : <LaboranteDashboard />;
 
-  // Por defecto para rol "laborante"
-  return <LaboranteDashboard />;
+  return <div className={styles.page}>{DashboardContent}</div>;
 }

@@ -1,0 +1,174 @@
+/* Calendar-specific detail dialog content. */
+
+.cal-dialog {
+  --activity-color: var(--color-accent);
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: 85vh;
+  padding: 0;
+  border: 0;
+  border-top: 4px solid var(--activity-color);
+  border-radius: 14px;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  box-shadow: 0 24px 60px var(--color-shadow);
+  overflow-y: auto;
+  animation: cal-rise 160ms ease-out;
+}
+
+.cal-dialog::backdrop {
+  background: var(--color-overlay);
+  animation: cal-fade 140ms ease-out;
+}
+
+.cal-dialog__inner {
+  position: relative;
+  padding: 24px 22px 22px;
+}
+
+.cal-dialog *,
+.cal-dialog__inner * {
+  box-sizing: border-box;
+}
+
+:where(.cal-dialog) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cal-dialog button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.cal-dialog__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+
+.cal-dialog__close:hover {
+  background: var(--color-hover);
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__back {
+  margin: 0 0 10px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.cal-dialog__back:hover {
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__title {
+  margin: 0 28px 6px 0;
+  font-size: var(--font-size-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.cal-dialog__meta {
+  margin: 0 0 2px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.cal-dialog__body {
+  margin: 14px 0 0;
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.cal-dialog__body--empty {
+  color: var(--color-text-muted);
+}
+
+.cal-dialog__list {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-dialog__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.cal-dialog__item:hover {
+  background: var(--color-hover);
+}
+
+.cal-dialog__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--activity-color);
+}
+
+.cal-dialog__item-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-base);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-dialog__item-extra {
+  flex: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+@keyframes cal-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes cal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

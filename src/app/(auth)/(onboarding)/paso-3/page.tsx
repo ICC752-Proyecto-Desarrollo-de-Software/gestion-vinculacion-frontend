@@ -4,15 +4,18 @@
 import React, { useState } from "react";
 import { UploadCloud, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/modules/auth/auth-provider";
-import { useOnboarding } from "@/modules/auth/onboarding-provider";
-import { createStudentProfile } from "@/lib/api";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
 import {
   ALL_FIELDS,
   FIELD_LABELS,
   validateDraft,
 } from "@/modules/auth/validation";
-import type { StudentProfile } from "@/modules/auth/types/student-profile";
+import { StudentProfile } from "@/modules/auth/types/student-profile";
+import { authApi } from "@/modules/auth/api";
+
+import styles from "./page.module.css";
+
 
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
 function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
@@ -75,7 +78,7 @@ export default function OnboardingPaso3() {
     setSubmitting(true);
     setErrors([]);
     try {
-      await createStudentProfile(user, profile);
+      await authApi.createStudentProfile(user, profile);
       clearDraft(); // Éxito: el borrador ya no se necesita
       router.replace("/"); // Redirige al dashboard
     } catch (err) {
@@ -85,12 +88,10 @@ export default function OnboardingPaso3() {
   };
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-          Documentación inicial
-        </h2>
-        <p className="text-sm text-slate-500 leading-relaxed">
+    <div className={styles.page}>
+      <div className={styles.page__header}>
+        <h2 className={styles.page__title}>Documentación inicial</h2>
+        <p className={styles.page__description}>
           Arrastra y suelta tu documento de habilitación o certificado para
           finalizar tu perfil.
         </p>
@@ -100,43 +101,42 @@ export default function OnboardingPaso3() {
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={handleDrop}
-        className="border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-2xl p-8 text-center flex flex-col items-center justify-center bg-slate-50 transition-colors cursor-pointer relative"
+        className={styles.page__dropzone}
       >
         <input
           type="file"
-          className="absolute inset-0 opacity-0 cursor-pointer"
+          className={styles["page__dropzone-input"]}
           onChange={(e) => e.target.files && setFile(e.target.files[0])}
         />
-        <div className="p-3 bg-blue-50 text-blue-600 rounded-full mb-3">
+        <div className={styles["page__dropzone-icon"]}>
           <UploadCloud size={24} />
         </div>
         {file ? (
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-            <FileText size={18} className="text-blue-600" />
+          <div className={styles["page__file-info"]}>
+            <FileText size={18} className={styles["page__file-icon"]} />
             <span>{file.name}</span>
           </div>
         ) : (
           <>
-            <p className="text-sm font-semibold text-slate-700">
+            <p className={styles["page__dropzone-text"]}>
               Arrastra tu archivo aquí o{" "}
-              <span className="text-blue-600 underline">
+              <span className={styles["page__dropzone-link"]}>
                 búscalo en tu equipo
               </span>
             </p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className={styles["page__dropzone-hint"]}>
               PDF, DOCX o imágenes de hasta 10MB
             </p>
           </>
         )}
       </div>
 
-      {/* Nota: el archivo aún no se envía — el backend no expone endpoint de
-          subida en POST /auth/student/profile (solo los campos del perfil). */}
-
       {errors.length > 0 && (
-        <div role="alert" className="text-sm text-red-600 space-y-1">
+        <div role="alert" className={styles.page__errors}>
           {errors.map((message) => (
-            <p key={message}>{message}</p>
+            <p key={message} className={styles["page__error-message"]}>
+              {message}
+            </p>
           ))}
         </div>
       )}
@@ -145,7 +145,7 @@ export default function OnboardingPaso3() {
         type="button"
         onClick={handleFinalizar}
         disabled={submitting}
-        className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
+        className={styles.page__button}
       >
         {submitting ? "Guardando…" : "Finalizar registro"}
       </button>

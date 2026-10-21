@@ -2,37 +2,79 @@
 
 :root {
   --color-bg: #ffffff;
-  --color-text: #1d2330;
-  --color-muted: #8b91a1;
+  --color-surface: #f3f3f3;
+  --color-surface-focus: #f3f3f3;
+  --color-surface-danger: #fef2f2;
+  --color-surface-info: #eff6ff;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #5d5d5d;
+  --color-text-muted: #8b91a1;
+  --color-text-danger: #e0564a;
+  --color-text-success: #10b981;
+  --color-text-on-accent: #ffffff;
+
+  --color-border: #0002;
+  --color-border-focus: #0005;
+
+  --color-brand-primary: #00407B;
+  --color-brand-secondary: #0025BC;
+  --color-accent: #0285FF;
+
   --color-line: #e8eaef;
   --color-hover: #f1f3f8;
-  --color-accent: #3b5bdb;
-  --color-on-accent: #ffffff;
   --color-now: #e0564a;
   --color-activity-default: #3b5bdb;
+
+  --color-warning-bg: #fef9c3;
+  --color-warning-border: #fde047;
+  --color-warning-text: #1e293b;
+  --color-overlay: rgb(12 15 25 / 50%);
+  --color-shadow: rgb(15 23 42 / 12%);
+
+  --cal-hour: 46px;
+  --cal-num: 26px;
+
+  --font-size-2xs: 0.5625rem;
+  --font-size-xs: 0.6875rem;
+  --font-size-sm: 0.75rem;
+  --font-size-base: 0.875rem;
+  --font-size-md: 0.8125rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #161a24;
-    --color-text: #e8eaf1;
-    --color-muted: #7d8497;
-    --color-line: #262b38;
-    --color-hover: #202534;
-    --color-accent: #6f8bff;
-    --color-on-accent: #0f1320;
-    --color-now: #ff7a6e;
+    :root {
+    --color-bg: #0f1218;
+    --color-surface: #1a1e27;
+    --color-surface-focus: #222733;
+    --color-surface-danger: #2e1819;
+    --color-surface-info: #14233b;
+  
+    --color-text-primary: #e6e9f0;
+    --color-text-secondary: #a9aebb;
+    --color-text-muted: #7d8394;
+    --color-text-danger: #f07a6e;
+    --color-text-success: #34d399;
+    --color-text-on-accent: #ffffff;
+  
+    --color-border: #ffffff24;
+    --color-border-focus: #ffffff59;
 
-    /*The same for now, since the entire app does not use these themes*/
-    --color-bg: #ffffff;
-    --color-text: #1d2330;
-    --color-muted: #8b91a1;
-    --color-line: #e8eaef;
-    --color-hover: #f1f3f8;
-    --color-accent: #3b5bdb;
-    --color-on-accent: #ffffff;
-    --color-now: #e0564a;
-    --color-activity-default: #3b5bdb;
+    --color-accent: #1f8fff;
+  
+    --color-line: #2a2f3c;
+    --color-hover: #212631;
+    --color-now: #f07a6e;
+    --color-activity-default: #7b93f5;
+  
+    --color-warning-bg: #3a3311;
+    --color-warning-border: #a38d1c;
+    --color-warning-text: #fdf3c4;
+    --color-overlay: rgb(0 0 0 / 65%);
+    --color-shadow: rgb(0 0 0 / 50%);
   }
 }
 
@@ -42,8 +84,9 @@ html {
   font-family: sans-serif;
   line-height: 1.6;
   scroll-behavior: smooth;
+  min-height: 100%;
 
-  scrollbar-color: var(--color-focus) var(--color-bg);
+  scrollbar-color: var(--color-accent) var(--color-bg);
 }
 
 *,
@@ -53,7 +96,10 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   font-family: sans-serif;
+  min-height: 100%;
 }
 
