@@ -3,13 +3,14 @@
 :root {
   --color-bg: #ffffff;
   --color-surface: #f3f3f3;
-  --color-surface-focus: #f3f3f3;
   --color-surface-danger: #fef2f2;
-  --color-surface-info: #eff6ff;
+  --color-surface-info: #e4ebf9;
+  --color-surface-muted: #e4e4e4;
 
   --color-text-primary: #0f172a;
   --color-text-secondary: #5d5d5d;
   --color-text-muted: #8b91a1;
+  --color-text-info: #1e53d3;
   --color-text-danger: #e0564a;
   --color-text-success: #10b981;
   --color-text-on-accent: #ffffff;
