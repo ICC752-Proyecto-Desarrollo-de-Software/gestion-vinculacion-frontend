@@ -11,7 +11,7 @@
   margin: 0 3px 2px;
   padding: 0 6px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -20,7 +20,7 @@
 .cal-pill--bar {
   border-left: 3px solid var(--activity-color);
   background: color-mix(in srgb, var(--activity-color) 20%, var(--color-bg));
-  color: color-mix(in srgb, var(--activity-color) 70%, var(--color-text));
+  color: color-mix(in srgb, var(--activity-color) 70%, var(--color-text-primary));
   font-weight: 600;
   transition: background-color 120ms;
 }
@@ -59,7 +59,7 @@
 
 .cal-pill__time {
   flex: none;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 

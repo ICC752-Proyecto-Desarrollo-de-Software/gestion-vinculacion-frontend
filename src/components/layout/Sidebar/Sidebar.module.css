@@ -271,7 +271,7 @@
 
   color: var(--color-text-secondary);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1.25rem;
   text-align: left;
@@ -312,18 +312,18 @@
   justify-content: center;
 
   padding: 0.625rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-line);
   border-radius: 0.75rem;
 
-  background-color: #ffffff;
-  color: #374151;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px var(--color-shadow);
 
   cursor: pointer;
 }
 
 .sidebar__menu-button:active {
-  background-color: #f3f4f6;
+  background-color: var(--color-surface);
 }
 
 /* Botón para cerrar el menú */
@@ -337,13 +337,13 @@
   border-radius: 0.5rem;
 
   background-color: transparent;
-  color: #9ca3af;
+  color: var(--color-text-muted);
   cursor: pointer;
 }
 
 .sidebar__close-button:hover {
-  color: var(--color-border);
-  background-color: #f3f4f6;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
 }
 
 /* Fondo oscuro para el menú móvil */
@@ -352,7 +352,7 @@
   inset: 0;
   z-index: 40;
 
-  background-color: rgb(0 0 0 / 40%);
+  background-color: var(--color-overlay);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 
@@ -366,7 +366,7 @@
 .sidebar__logout:focus-visible,
 .sidebar__menu-button:focus-visible,
 .sidebar__close-button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
@@ -408,7 +408,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
 
-    box-shadow: 4px 0 24px rgb(0 0 0 / 8%);
+    box-shadow: 4px 0 24px var(--color-shadow);
   }
 
   .sidebar--open {

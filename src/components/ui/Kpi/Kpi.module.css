@@ -6,11 +6,11 @@
 
   padding: 1.25rem;
 
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 1rem;
-  background-color: #ffffff;
+  background-color: var(--color-bg);
 
-  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  box-shadow: 0 1px 2px var(--color-shadow);
 }
 
 /* Encabezado: título e icono */
@@ -27,8 +27,8 @@
 
   max-width: 140px;
 
-  color: #64748b;
-  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
   font-weight: 700;
   line-height: 1rem;
   letter-spacing: 0.05em;
@@ -47,8 +47,8 @@
   padding: 0.5rem;
 
   border-radius: 0.75rem;
-  background-color: #f0f9ff;
-  color: #0284c7;
+  background-color: var(--color-surface-info);
+  color: var(--color-accent);
 }
 
 /* Contenedor del valor */
@@ -59,8 +59,8 @@
 
 /* Valor numérico o textual destacado */
 .kpi__value {
-  color: #2563eb;
-  font-size: 1.875rem;
+  color: var(--color-accent);
+  font-size: var(--font-size-2xl);
   font-weight: 800;
   line-height: 2.25rem;
 
@@ -75,7 +75,7 @@
   }
 
   .kpi__value {
-    font-size: 1.5rem;
+    font-size: var(--font-size-xl);
     line-height: 2rem;
   }
 }

@@ -6,7 +6,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-text-on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -23,10 +23,10 @@
 }
 
 .activity-new span {
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   line-height: 1;
 }
 
 .activity-new p {
-  font-size: .875rem;
+  font-size: var(--font-size-base);
 }

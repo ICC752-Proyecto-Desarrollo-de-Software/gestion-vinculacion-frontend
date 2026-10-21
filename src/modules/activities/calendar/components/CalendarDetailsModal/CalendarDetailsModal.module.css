@@ -16,17 +16,17 @@
   border-top: 4px solid var(--activity-color);
   border-radius: 14px;
   background: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-text-primary);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   line-height: 1.3;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 24px 60px var(--color-shadow);
   overflow-y: auto;
   animation: cal-rise 160ms ease-out;
 }
 
 .cal-dialog::backdrop {
-  background: rgba(12, 15, 25, 0.5);
+  background: var(--color-overlay);
   animation: cal-fade 140ms ease-out;
 }
 
@@ -63,29 +63,29 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  font-size: 20px;
+  font-size: var(--font-size-lg);
   line-height: 1;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .cal-dialog__close:hover {
   background: var(--color-hover);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .cal-dialog__back {
   margin: 0 0 10px;
-  font-size: 12px;
-  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .cal-dialog__back:hover {
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .cal-dialog__title {
   margin: 0 28px 6px 0;
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   font-weight: 650;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -93,19 +93,19 @@
 
 .cal-dialog__meta {
   margin: 0 0 2px;
-  font-size: 13px;
-  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 .cal-dialog__body {
   margin: 14px 0 0;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   line-height: 1.55;
   white-space: pre-wrap;
 }
 
 .cal-dialog__body--empty {
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .cal-dialog__list {
@@ -141,7 +141,7 @@
 .cal-dialog__item-title {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -149,8 +149,8 @@
 
 .cal-dialog__item-extra {
   flex: none;
-  font-size: 12px;
-  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 @keyframes cal-rise {

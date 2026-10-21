@@ -5,7 +5,7 @@
   min-height: 100dvh;
   width: 100%;
 
-  background-color: #f3f4f6;
+  background-color: var(--color-surface);
 }
 
 /* Área de contenido situada junto al sidebar */
@@ -37,11 +37,11 @@
 
   padding: 1rem 1.5rem;
 
-  border-top: 1px solid #e5e7eb;
-  background-color: #ffffff;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg);
 
-  color: #6b7280;
-  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   line-height: 1rem;
 }
 
@@ -60,12 +60,12 @@
 }
 
 .dashboard-layout__footer-link:hover {
-  color: #1f2937;
+  color: var(--color-text-primary);
   text-decoration: underline;
 }
 
 .dashboard-layout__footer-link:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -98,7 +98,7 @@
 
   .dashboard-layout__footer {
     padding: 1rem;
-    font-size: 0.6875rem;
+    font-size: var(--font-size-xs);
   }
 
   .dashboard-layout__footer-links {

@@ -21,43 +21,41 @@
   --color-brand-secondary: #0025BC;
   --color-accent: #0285FF;
 
+  --color-line: #e8eaef;
+  --color-hover: #f1f3f8;
+  --color-now: #e0564a;
+  --color-activity-default: #3b5bdb;
+
+  --color-warning-bg: #fef9c3;
+  --color-warning-border: #fde047;
+  --color-warning-text: #1e293b;
+  --color-overlay: rgb(12 15 25 / 50%);
+  --color-shadow: rgb(15 23 42 / 12%);
+
+  --cal-hour: 46px;
+  --cal-num: 26px;
+
+  --font-size-2xs: 0.5625rem;
+  --font-size-xs: 0.6875rem;
   --font-size-sm: 0.75rem;
   --font-size-base: 0.875rem;
+  --font-size-md: 0.8125rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
-
-
-
-  --color-line: #e8eaef;
-  --color-hover: #f1f3f8;
-  --color-accent: #3b5bdb;
-  --color-on-accent: #ffffff;
-  --color-now: #e0564a;
-  --color-activity-default: #3b5bdb;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #161a24;
-    --color-text: #e8eaf1;
-    --color-muted: #7d8497;
+    --color-text-primary: #e8eaf1;
+    --color-text-secondary: #c7d2fe;
+    --color-text-muted: #7d8497;
     --color-line: #262b38;
     --color-hover: #202534;
     --color-accent: #6f8bff;
-    --color-on-accent: #0f1320;
+    --color-text-on-accent: #0f1320;
     --color-now: #ff7a6e;
-
-    /*The same for now, since the entire app does not use these themes*/
-    --color-bg: #ffffff;
-    --color-text: #1d2330;
-    --color-muted: #8b91a1;
-    --color-line: #e8eaef;
-    --color-hover: #f1f3f8;
-    --color-accent: #3b5bdb;
-    --color-on-accent: #ffffff;
-    --color-now: #e0564a;
-    --color-activity-default: #3b5bdb;
   }
 }
 
@@ -69,7 +67,7 @@ html {
   scroll-behavior: smooth;
   min-height: 100%;
 
-  scrollbar-color: var(--color-focus) var(--color-bg);
+  scrollbar-color: var(--color-accent) var(--color-bg);
 }
 
 *,

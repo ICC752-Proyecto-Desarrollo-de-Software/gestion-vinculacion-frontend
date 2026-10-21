@@ -15,9 +15,9 @@
 
 .cal-month__weekday {
   text-align: center;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .cal-month__weeks {
@@ -36,14 +36,14 @@
   margin: 0 3px;
   padding: 0 6px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
 .cal-more:hover {
   background: var(--color-hover);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .cal-week {
@@ -80,7 +80,7 @@
   height: 26px;
   padding: 0 6px;
   border-radius: 13px;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -91,7 +91,7 @@
 
 .cal-daynum--today {
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-text-on-accent);
   font-weight: 700;
 }
 
@@ -111,5 +111,5 @@
 
 
 .cal-cell--outside .cal-daynum {
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
