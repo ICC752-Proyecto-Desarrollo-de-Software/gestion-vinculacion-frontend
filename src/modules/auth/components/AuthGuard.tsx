@@ -65,7 +65,42 @@ export default function AuthGuard({
     if (status === "authenticated" && !hasRequiredRole) {
       router.replace("/");
     }
-  }, [status, hasRequiredRole, router]);
+
+    if (
+      status === "authenticated" &&
+      session?.role === "laborante" &&
+      session?.status === "pendiente"
+    ) {
+      router.replace("/status");
+      return;
+    }
+
+    if (
+      status === "authenticated" &&
+      session?.role === "laborante" &&
+      session?.status === "rechazado"
+    ) {
+      router.replace("/status");
+      return;
+    }
+
+    if (
+      status === "authenticated" &&
+      session?.role === "laborante" &&
+      session?.status === "sin_perfil"
+    ) {
+      router.replace("/paso-1");
+      return;
+    }
+
+    if (
+      status === "authenticated" &&
+      session?.role === "laborante" &&
+      session?.status === "aprobado"
+    ) {
+      router.replace("/");
+    }
+  }, [status, hasRequiredRole, session, router]);
 
   if (status !== "authenticated" || !hasRequiredRole) return <p>Cargando…</p>;
   return <>{children}</>;

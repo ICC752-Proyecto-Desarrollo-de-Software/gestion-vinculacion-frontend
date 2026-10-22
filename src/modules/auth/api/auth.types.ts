@@ -1,6 +1,6 @@
 import type { User } from "firebase/auth";
 
-import type { AuthSession } from "@/modules/auth/types/session";
+import type { AuthSession, StudentProfileStatus } from "@/modules/auth/types/session";
 import type { StudentProfile } from "@/modules/auth/types/student-profile";
 
 /**
@@ -22,13 +22,13 @@ export interface AuthApi {
   verifySession(user: User): Promise<AuthSession | null>;
 
   /**
-   * Envía el perfil del laborante al terminar el onboarding (pasos 1 y 2).
+   * Envía el perfil del laborante al terminar el onboarding.
    *
+   * @returns El estado del perfil resultante (`sin_perfil`, `pendiente`, `aprobado`, `rechazado`).
    * @throws {ApiError} Con un mensaje apto para la UI si el backend rechaza o falla la red.
    *
    * @example
-   * await authApi.createStudentProfile(user, profile);
-   * router.replace("/");
+   * const nextStatus = await authApi.createStudentProfile(user, profile);
    */
-  createStudentProfile(user: User, profile: StudentProfile): Promise<void>;
+  createStudentProfile(user: User, profile: StudentProfile): Promise<StudentProfileStatus>;
 }

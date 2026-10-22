@@ -1,4 +1,3 @@
-// src/app/(auth)/(onboarding)/paso-3/page.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -78,9 +77,15 @@ export default function OnboardingPaso3() {
     setSubmitting(true);
     setErrors([]);
     try {
-      await authApi.createStudentProfile(user, profile);
-      clearDraft(); // Éxito: el borrador ya no se necesita
-      router.replace("/"); // Redirige al dashboard
+      const nextStatus = await authApi.createStudentProfile(user, profile);
+      clearDraft();
+
+      if (nextStatus === "pendiente" || nextStatus === "rechazado") {
+        router.replace("/status");
+        return;
+      }
+
+      router.replace("/");
     } catch (err) {
       setErrors([err instanceof Error ? err.message : "No se pudo guardar tu perfil."]);
       setSubmitting(false);
