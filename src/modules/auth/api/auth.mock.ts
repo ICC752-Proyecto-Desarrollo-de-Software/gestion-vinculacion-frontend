@@ -21,12 +21,12 @@ export function createAuthMockApi(): AuthApi {
       logger.debug("GET /auth/verify");
       await simulateLatency(500);
 
-      // Payload igual al del backend real. Cambia el email para probar el rechazo.
+      // Payload igual al del backend real (UserResponse no envía `status`).
+      // Cambia el email para probar el rechazo.
       return {
         email: "ana.perez@ufromail.cl",
         name: "Ana Perez",
         role: "coordinador",
-        status: null,
       };
     },
 

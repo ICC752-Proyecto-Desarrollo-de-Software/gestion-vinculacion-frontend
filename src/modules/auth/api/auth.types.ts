@@ -11,8 +11,9 @@ export interface AuthApi {
   /**
    * Pide al backend que valide el ID token y devuelve la sesión del usuario.
    *
-   * @returns La `AuthSession` si el backend aceptó el token; `null` si lo rechazó (401/403).
-   * @throws {ApiError} Si falla la red o el servidor responde con otro error.
+   * @returns La `AuthSession` si el backend acepta el token; `null` si lo rechaza (401).
+   * @throws {ApiError} 403 (dominio no autorizado, coordinador sin pre-registro,
+   *   rol faltante) y errores de servidor: se propaga con el `detail` del backend.
    * @throws {Error} Si la respuesta no tiene la forma esperada.
    *
    * @example
