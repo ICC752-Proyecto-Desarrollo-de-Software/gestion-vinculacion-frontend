@@ -94,11 +94,11 @@ async function parseBody(res: Response): Promise<unknown> {
  * Realiza una petición autenticada al backend.
  *
  * @typeParam T - Forma esperada de la respuesta (por defecto `void`, p. ej. DELETE).
- * @param path - Ruta relativa al backend, debe comenzar con "/" (ej. `/calendar/events`).
+ * @param path - Ruta relativa al backend, debe comenzar con "/" (ej. `/activities/`).
  * @throws {ApiError} Si el backend responde con un status no exitoso o no hay conexión.
  *
  * @example
- * const dto = await request<EventDTO>("/calendar/events", {
+ * const dto = await request<EventDTO>("/activities/", {
  *   user,
  *   method: "POST",
  *   body: payload,

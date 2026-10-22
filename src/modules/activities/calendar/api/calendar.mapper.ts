@@ -12,7 +12,6 @@ import type { CalendarEvent } from "@/modules/activities/calendar/types/types";
 
 import type { CalendarEventCreateDTO, CalendarEventDTO } from "./calendar.dto";
 import type { NewCalendarEvent } from "./calendar.types";
-import { DEFAULT_TIME_ZONE } from "@/lib/api/config";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
@@ -33,21 +32,22 @@ const isMidnight = (date: Date): boolean => date.getHours() === 0 && date.getMin
  * backend exponga un campo `is_all_day`.
  */
 export function toCalendarEvent(dto: CalendarEventDTO): CalendarEvent {
-  const startDate = new Date(dto.start_time);
-  const endDate = new Date(dto.end_time);
+  const startDate = new Date(dto.start_datetime);
+  const endDate = new Date(dto.end_datetime);
 
   const isAllDay =
     isMidnight(startDate) && isMidnight(endDate) && endDate.getTime() > startDate.getTime();
 
   return {
-    id: dto.id,
-    title: dto.summary || "(Sin título)",
+    id: dto.id_activity,
+    title: dto.title || "(Sin título)",
     start: toLocalCalendarString(startDate, isAllDay),
     end: toLocalCalendarString(endDate, isAllDay),
     description: dto.description ?? undefined,
     location: dto.location ?? undefined,
     attendees: dto.attendees ?? [],
     htmlLink: dto.html_link ?? undefined,
+    activityType: dto.activity_type,
   };
 }
 
@@ -75,8 +75,9 @@ function toIsoRange(event: NewCalendarEvent): { start: string; end: string } {
 }
 
 /**
- * UI → Backend (cuerpo de `POST /calendar/events`).
+ * UI → Backend (cuerpo de `POST /activities/`).
  * Si se indica `currentUserEmail`, garantiza que el creador esté en `attendees`.
+ * `activityType` es obligatorio en el backend; si la UI no lo envía se usa "otros".
  */
 export function toCreateDto(
   event: NewCalendarEvent,
@@ -90,12 +91,12 @@ export function toCreateDto(
   }
 
   return {
-    summary: event.title,
+    title: event.title,
     description: event.description || null,
     location: event.location || null,
-    start_time: start,
-    end_time: end,
+    start_datetime: start,
+    end_datetime: end,
+    activity_type: event.activityType ?? "otros",
     attendees,
-    time_zone: DEFAULT_TIME_ZONE,
   };
 }

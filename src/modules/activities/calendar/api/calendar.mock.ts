@@ -1,5 +1,5 @@
 /**
- * Implementación simulada de la API de calendario.
+ * Implementación simulada de la API de actividades.
  *
  * Es una fábrica: el store y las fechas semilla se construyen al llamar a
  * `createCalendarMockApi()`, no al importar el archivo (sin efectos secundarios).
@@ -14,7 +14,6 @@ import { simulateLatency } from "@/lib/api/mock";
 import type { CalendarEventDTO } from "./calendar.dto";
 import { toCalendarEvent, toCreateDto } from "./calendar.mapper";
 import type { CalendarApi } from "./calendar.types";
-import { DEFAULT_TIME_ZONE } from "@/lib/api/config";
 import { createLogger } from "@/lib/api/logger";
 
 const logger = createLogger("mock api");
@@ -34,47 +33,58 @@ function buildSeedEvents(now: Date = new Date()): CalendarEventDTO[] {
 
   const fromNow = (offsetMs: number): string => new Date(now.getTime() + offsetMs).toISOString();
 
-  const base = { time_zone: DEFAULT_TIME_ZONE, html_link: CALENDAR_URL, status: "confirmed" };
+  const base = {
+    activity_status: "programada" as const,
+    activity_payment: null,
+    id_coordinator: 1,
+    coordinator_name: "Coordinación VCT",
+    coordinator_email: "coordinador@ufrontera.cl",
+    html_link: CALENDAR_URL,
+  };
 
   return [
     {
       ...base,
-      id: "mock-1",
-      summary: "Reunión de Coordinación VCT",
+      id_activity: "mock-1",
+      title: "Reunión de Coordinación VCT",
       description: "Revisión de actividades del semestre y asignación de laborantes.",
       location: "Sala de reuniones VCT, Temuco",
-      start_time: todayAt(10, 0),
-      end_time: todayAt(11, 30),
+      start_datetime: todayAt(10, 0),
+      end_datetime: todayAt(11, 30),
+      activity_type: "charla",
       attendees: ["ana.perez@ufromail.cl", "coordinador@ufrontera.cl"],
     },
     {
       ...base,
-      id: "mock-2",
-      summary: "Taller Vocacional Liceo Pablo Neruda",
+      id_activity: "mock-2",
+      title: "Taller Vocacional Liceo Pablo Neruda",
       description: "Taller presencial para difusión de carreras a estudiantes de 4to medio.",
       location: "Liceo Pablo Neruda, Temuco",
-      start_time: fromNow(DAY_MS),
-      end_time: fromNow(DAY_MS + 2 * HOUR_MS),
+      start_datetime: fromNow(DAY_MS),
+      end_datetime: fromNow(DAY_MS + 2 * HOUR_MS),
+      activity_type: "taller_vocacional",
       attendees: ["ana.perez@ufromail.cl", "laborante1@ufromail.cl"],
     },
     {
       ...base,
-      id: "mock-3",
-      summary: "Inducción Nuevos Laborantes",
+      id_activity: "mock-3",
+      title: "Inducción Nuevos Laborantes",
       description: "Capacitación en uso de plataforma y protocolos institucionales.",
       location: "Laboratorio Central 2",
-      start_time: fromNow(2 * DAY_MS),
-      end_time: fromNow(2 * DAY_MS + 90 * MINUTE_MS),
+      start_datetime: fromNow(2 * DAY_MS),
+      end_datetime: fromNow(2 * DAY_MS + 90 * MINUTE_MS),
+      activity_type: "conversatorio",
       attendees: ["ana.perez@ufromail.cl", "laborante2@ufromail.cl"],
     },
     {
       ...base,
-      id: "mock-4",
-      summary: "Jornada Puertas Abiertas UFRO",
+      id_activity: "mock-4",
+      title: "Jornada Puertas Abiertas UFRO",
       description: "Visita guiada de colegios por el campus universitario.",
       location: "Campus Andrés Bello, Temuco",
-      start_time: fromNow(4 * DAY_MS),
-      end_time: fromNow(4 * DAY_MS + 4 * HOUR_MS),
+      start_datetime: fromNow(4 * DAY_MS),
+      end_datetime: fromNow(4 * DAY_MS + 4 * HOUR_MS),
+      activity_type: "feria",
       attendees: [
         "ana.perez@ufromail.cl",
         "laborante1@ufromail.cl",
@@ -89,47 +99,50 @@ export function createCalendarMockApi(): CalendarApi {
   let sequence = store.length;
 
   return {
-    async list(_user, { timeMin, timeMax, maxResults } = {}) {
-      logger.debug("GET /calendar/events");
+    async list(_user, { timeMin, timeMax } = {}) {
+      logger.debug("GET /activities/");
       await simulateLatency(300);
 
       let items = [...store];
 
       if (timeMin) {
         const min = toMillis(timeMin);
-        items = items.filter((e) => toMillis(e.end_time) >= min);
+        items = items.filter((e) => toMillis(e.end_datetime) >= min);
       }
       if (timeMax) {
         const max = toMillis(timeMax);
-        items = items.filter((e) => toMillis(e.start_time) <= max);
+        items = items.filter((e) => toMillis(e.start_datetime) <= max);
       }
 
-      items.sort((a, b) => toMillis(a.start_time) - toMillis(b.start_time));
-      if (maxResults) items = items.slice(0, maxResults);
+      items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
 
-      return items.map(toCalendarEvent);
+      // La baja es lógica: el backend sigue devolviendo las canceladas.
+      return items
+        .filter((e) => e.activity_status !== "cancelada")
+        .map(toCalendarEvent);
     },
 
     async create(_user, event, { currentUserEmail } = {}) {
-      logger.debug("POST /calendar/events");
+      logger.debug("POST /activities/");
       await simulateLatency(400);
 
       const payload = toCreateDto(event, currentUserEmail);
-      const timestamp = new Date().toISOString();
 
       const created: CalendarEventDTO = {
-        id: `mock-${++sequence}`,
-        summary: payload.summary,
+        id_activity: `mock-${++sequence}`,
+        title: payload.title,
         description: payload.description,
         location: payload.location,
-        start_time: payload.start_time,
-        end_time: payload.end_time,
-        attendees: payload.attendees ?? [],
-        time_zone: payload.time_zone ?? DEFAULT_TIME_ZONE,
+        start_datetime: payload.start_datetime,
+        end_datetime: payload.end_datetime,
+        activity_type: payload.activity_type,
+        activity_status: "programada",
+        activity_payment: null,
+        id_coordinator: 1,
+        coordinator_name: "Coordinación VCT",
+        coordinator_email: "coordinador@ufrontera.cl",
         html_link: CALENDAR_URL,
-        status: "confirmed",
-        created_at: timestamp,
-        updated_at: timestamp,
+        attendees: payload.attendees ?? [],
       };
 
       store.push(created);
@@ -137,10 +150,13 @@ export function createCalendarMockApi(): CalendarApi {
     },
 
     async remove(_user, eventId) {
-      logger.debug("DELETE /calendar/events", eventId);
+      logger.debug("DELETE /activities/", eventId);
       await simulateLatency(300);
 
-      store = store.filter((e) => e.id !== eventId);
+      // Como en el backend: la cancelación es lógica (el evento queda "cancelada").
+      store = store.map((e) =>
+        e.id_activity === eventId ? { ...e, activity_status: "cancelada" as const } : e
+      );
     },
   };
 }

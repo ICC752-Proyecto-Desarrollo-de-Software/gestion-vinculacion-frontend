@@ -53,7 +53,6 @@ export function CalendarStateProvider({ children }: { children: ReactNode }) {
       const backendEvents = await calendarApi.list(user, {
         timeMin,
         timeMax,
-        maxResults: 250,
       });
 
       setEvents(backendEvents);

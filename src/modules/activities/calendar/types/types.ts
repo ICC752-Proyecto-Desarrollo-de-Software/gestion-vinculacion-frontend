@@ -2,6 +2,28 @@
 
 export type CalendarView = "day" | "week" | "month";
 
+/** Tipo de actividad. Valores del enum `ActivityType` del backend. */
+export type ActivityType =
+  | "charla"
+  | "feria"
+  | "taller_vocacional"
+  | "conversatorio"
+  | "pasantia"
+  | "otros";
+
+/** Opciones del selector de tipo, en el mismo orden que las muestra el backend. */
+export const ACTIVITY_TYPES: readonly ActivityType[] = [
+  "charla",
+  "feria",
+  "taller_vocacional",
+  "conversatorio",
+  "pasantia",
+  "otros",
+];
+
+/** Estado de la actividad. Valores del enum `ActivityStatus` del backend. */
+export type ActivityStatus = "programada" | "finalizada" | "cancelada";
+
 export interface CalendarEvent {
   id?: string | number;
   title: string;
@@ -15,6 +37,8 @@ export interface CalendarEvent {
   location?: string;
   attendees?: string[];
   htmlLink?: string;
+  /** Requerido por el backend al crear (`POST /activities/`). */
+  activityType?: ActivityType;
 }
 
 /** What the user clicked when they pressed an empty part of the calendar. */
