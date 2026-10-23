@@ -26,6 +26,21 @@ export interface AuthApi {
   verifySession(user: User): Promise<AuthSession | null>;
 
   /**
+   * Consulta si el laborante autenticado ya tiene perfil de registro.
+   *
+   * Se llama antes de mostrar el onboarding para no pedirle el formulario
+   * a quien ya completó el proceso.
+   *
+   * @returns El perfil con su estado; `status: "sin_perfil"` si aún no registró.
+   * @throws {ApiError} Si la red o el backend fallan (el caller decide el fallback).
+   *
+   * @example
+   * const me = await authApi.getMyStaffProfile(user);
+   * if (me.status !== "sin_perfil") router.replace("/");
+   */
+  getMyStaffProfile(user: User): Promise<StaffProfileResponse>;
+
+  /**
    * Registra el perfil del laborante al terminar el onboarding (pasos 1 y 2).
    *
    * @returns El perfil creado (`StaffProfileResponse`, estado `"pendiente"`).

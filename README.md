@@ -104,6 +104,7 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 
 | Método | Ruta del cliente | Ruta backend final | Uso |
 |---|---|---|---|
+| `GET` | `/student-staff/me` | `/api/student-staff/me` | estado del laborante (`sin_perfil`, `pendiente`, …) |
 | `POST` | `/student-staff/profile` | `/api/student-staff/profile` | registrar el perfil del laborante |
 
 ### Calendario
@@ -186,6 +187,11 @@ El onboarding tiene tres pasos:
 1. datos personales
 2. datos académicos
 3. revisión y envío del perfil
+
+Antes de mostrar el formulario, el frontend consulta `GET /api/student-staff/me`:
+si el laborante ya registró su perfil (`status` distinto de `sin_perfil`), se lo
+redirige al dashboard sin volver a pedirle los datos. Si la consulta falla, se
+muestra el formulario igual (el backend rechaza duplicados con `409`).
 
 Se guarda el borrador en estado local y se envía al backend con:
 

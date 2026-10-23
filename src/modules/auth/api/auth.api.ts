@@ -51,6 +51,15 @@ export const authHttpApi: AuthApi = {
     return toAuthSession(data);
   },
 
+  async getMyStaffProfile(user) {
+    // `GET /student-staff/me` responde 200 siempre: con perfil (status real)
+    // o con `status: "sin_perfil"` si el laborante aún no registró.
+    return await request<StaffProfileResponse>("/student-staff/me", {
+      user,
+      fallbackMessage: "No se pudo verificar tu estado",
+    });
+  },
+
   async createStaffProfile(user, profile) {
     return await request<StaffProfileResponse>("/student-staff/profile", {
       user,

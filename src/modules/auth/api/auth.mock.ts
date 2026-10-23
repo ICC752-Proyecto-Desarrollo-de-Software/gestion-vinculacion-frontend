@@ -34,6 +34,21 @@ export function createAuthMockApi(): AuthApi {
       };
     },
 
+    async getMyStaffProfile(user) {
+      await user.getIdToken();
+      logger.debug("GET /student-staff/me");
+      await simulateLatency(300);
+
+      // Estado simulado de un laborante que AÚN NO registró su perfil,
+      // para poder recorrer el onboarding en modo mock. Cambiar a
+      // "pendiente" (y agregar rut/matrícula) para simular a alguien
+      // que ya completó el proceso.
+      return {
+        user_email: "ana.perez@ufromail.cl",
+        status: "sin_perfil",
+      };
+    },
+
     async createStaffProfile(user, profile) {
       await user.getIdToken();
       logger.debug("POST /student-staff/profile → 201");
