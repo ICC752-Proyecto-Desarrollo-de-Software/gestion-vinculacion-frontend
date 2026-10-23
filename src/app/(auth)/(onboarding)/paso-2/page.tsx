@@ -10,6 +10,12 @@ import {
   validateDraft,
   type FieldErrors,
 } from "@/modules/auth/validation";
+import {
+  MOCK_DEGREES,
+  MOCK_FACULTIES,
+  MOCK_FACULTY_NAMES,
+  type FacultyAlias,
+} from "@/modules/auth/types/degrees.mock";
 
 import styles from "./page.module.css";
 
@@ -17,13 +23,21 @@ import styles from "./page.module.css";
  * Paso 2 del onboarding: datos académicos.
  *
  * Guarda en el borrador compartido y avanza al paso 3 solo si los campos
- * son válidos. El `value` de cada opción es el texto completo: el backend
- * espera la facultad/carrera como string legible (ej. "Facultad de Ingeniería y Ciencias").
+ * son válidos. El select de facultad solo filtra las carreras en la UI: NO
+ * se envía al backend, que deriva la facultad de la carrera elegida. El de
+ * carrera guarda `id_degree`, el identificador del catálogo que espera
+ * `POST /student-staff/profile` (carreras hardcodeadas en `degrees.mock.ts`
+ * mientras el backend no exponga un endpoint de degrees).
  */
 export default function Paso2Page() {
   const router = useRouter();
   const { draft, updateDraft } = useOnboarding();
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  // Carreras de la facultad seleccionada (catálogo mock).
+  const degreeOptions = MOCK_DEGREES.filter(
+    (d) => d.faculty_alias === draft.faculty,
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,7 +116,12 @@ export default function Paso2Page() {
             required
             value={draft.faculty ?? ""}
             onChange={(e) => {
-              updateDraft({ faculty: e.target.value });
+              // Cambiar la facultad anula la carrera elegida: puede no
+              // pertenecer a la nueva facultad.
+              updateDraft({
+                faculty: e.target.value as FacultyAlias,
+                id_degree: undefined,
+              });
               clearError("faculty");
             }}
             aria-invalid={!!errors.faculty}
@@ -116,45 +135,47 @@ export default function Paso2Page() {
             <option value="" disabled>
               Selecciona tu facultad
             </option>
-            <option value="Facultad de Ingeniería y Ciencias">
-              Facultad de Ingeniería y Ciencias
-            </option>
-            <option value="Facultad de Medicina">Facultad de Medicina</option>
+            {MOCK_FACULTIES.map((alias) => (
+              <option key={alias} value={alias}>
+                {MOCK_FACULTY_NAMES[alias]}
+              </option>
+            ))}
           </select>
           <FieldError fieldId={FIELD_IDS.faculty} message={errors.faculty} />
         </div>
 
         <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.career} className={styles.page__label}>
+          <label htmlFor={FIELD_IDS.id_degree} className={styles.page__label}>
             Carrera
           </label>
           <select
-            id={FIELD_IDS.career}
+            id={FIELD_IDS.id_degree}
             required
-            value={draft.career ?? ""}
+            value={draft.id_degree != null ? String(draft.id_degree) : ""}
             onChange={(e) => {
-              updateDraft({ career: e.target.value });
-              clearError("career");
+              updateDraft({ id_degree: Number(e.target.value) });
+              clearError("id_degree");
             }}
-            aria-invalid={!!errors.career}
+            aria-invalid={!!errors.id_degree}
             aria-describedby={
-              errors.career ? `${FIELD_IDS.career}-error` : undefined
+              errors.id_degree ? `${FIELD_IDS.id_degree}-error` : undefined
             }
             className={`${styles.page__select} ${
-              errors.career ? styles["page__select--error"] : ""
+              errors.id_degree ? styles["page__select--error"] : ""
             }`}
           >
             <option value="" disabled>
-              Selecciona tu carrera
+              {draft.faculty
+                ? "Selecciona tu carrera"
+                : "Primero selecciona tu facultad"}
             </option>
-            <option value="Ingeniería Civil Informática">
-              Ingeniería Civil Informática
-            </option>
-            <option value="Ingeniería en Ejecución en Computación">
-              Ingeniería en Ejecución en Computación
-            </option>
+            {degreeOptions.map((degree) => (
+              <option key={degree.id_degree} value={degree.id_degree}>
+                {degree.degree_name}
+              </option>
+            ))}
           </select>
-          <FieldError fieldId={FIELD_IDS.career} message={errors.career} />
+          <FieldError fieldId={FIELD_IDS.id_degree} message={errors.id_degree} />
         </div>
 
         <button type="submit" className={styles.page__button}>

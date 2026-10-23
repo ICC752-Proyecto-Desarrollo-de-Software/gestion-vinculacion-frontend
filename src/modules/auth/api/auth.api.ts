@@ -50,8 +50,8 @@ export const authHttpApi: AuthApi = {
     return toAuthSession(data);
   },
 
-  async createStudentProfile(user, profile) {
-    await request("/auth/student/profile", {
+  async createStaffProfile(user, profile) {
+    await request("/student-staff/profile", {
       user,
       method: "POST",
       body: profile,

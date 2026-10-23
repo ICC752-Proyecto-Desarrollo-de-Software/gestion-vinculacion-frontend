@@ -30,9 +30,9 @@ export function createAuthMockApi(): AuthApi {
       };
     },
 
-    async createStudentProfile(user) {
+    async createStaffProfile(user) {
       await user.getIdToken();
-      logger.debug("POST /auth/student/profile");
+      logger.debug("POST /student-staff/profile");
       await simulateLatency(500);
     },
   };

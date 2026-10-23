@@ -78,14 +78,14 @@ Por eso, en el código frontend se usan rutas relativas al backend sin incluir `
 
 ```ts
 request("/auth/verify", { user })
-request("/auth/student/profile", { user, method: "POST", body: profile })
+request("/student-staff/profile", { user, method: "POST", body: profile })
 request("/calendar/events", { user })
 ```
 
 Esto termina llamando a:
 
 - `GET /api/auth/verify`
-- `POST /api/auth/student/profile`
+- `POST /api/student-staff/profile`
 - `GET /api/calendar/events`
 
 Importante: `GET /health` no forma parte del patrón de este proyecto, porque el cliente ya agrega el prefijo `/api` por defecto. Si el backend expone `/health`, se debe consumir fuera del helper `request()` o ajustando el cliente para ese caso específico.
@@ -98,9 +98,13 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 |---|---|---|---|
 | `GET` | `/auth/status` | `/api/auth/status` | comprobar estado autenticado del usuario |
 | `GET` | `/auth/verify` | `/api/auth/verify` | validar Firebase ID token y devolver sesión |
-| `GET` | `/auth/student/profile` | `/api/auth/student/profile` | obtener perfil del estudiante |
-| `POST` | `/auth/student/profile` | `/api/auth/student/profile` | crear/guardar perfil |
 | `PATCH` | `/auth/student/{email}/status` | `/api/auth/student/{email}/status` | cambiar estado del estudiante |
+
+### Laborantes
+
+| Método | Ruta del cliente | Ruta backend final | Uso |
+|---|---|---|---|
+| `POST` | `/student-staff/profile` | `/api/student-staff/profile` | registrar el perfil del laborante |
 
 ### Calendario
 
@@ -186,13 +190,13 @@ El onboarding tiene tres pasos:
 Se guarda el borrador en estado local y se envía al backend con:
 
 ```ts
-await authApi.createStudentProfile(user, profile)
+await authApi.createStaffProfile(user, profile)
 ```
 
 que termina haciendo:
 
 ```http
-POST /api/auth/student/profile
+POST /api/student-staff/profile
 ```
 
 ## Calendario
