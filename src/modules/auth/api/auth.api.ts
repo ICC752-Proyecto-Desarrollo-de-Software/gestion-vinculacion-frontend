@@ -6,6 +6,7 @@
  */
 
 import type { AuthSession } from "@/modules/auth/types/session";
+import type { StaffProfileResponse } from "@/modules/auth/types/student-profile";
 
 import type { AuthApi } from "./auth.types";
 import { request } from "@/lib/api/http";
@@ -51,12 +52,11 @@ export const authHttpApi: AuthApi = {
   },
 
   async createStaffProfile(user, profile) {
-    await request("/student-staff/profile", {
+    return await request<StaffProfileResponse>("/student-staff/profile", {
       user,
       method: "POST",
       body: profile,
-      errorMessages: { 403: SESSION_EXPIRED_MESSAGE
-       },
+      errorMessages: { 403: SESSION_EXPIRED_MESSAGE },
       fallbackMessage: "No se pudo guardar el perfil",
     });
   },

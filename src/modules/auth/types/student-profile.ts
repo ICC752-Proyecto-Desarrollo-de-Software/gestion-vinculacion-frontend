@@ -25,6 +25,48 @@ export interface StaffProfileCreate {
 }
 
 /**
+ * Estado del perfil del laborante (espejo del enum `StaffProfileStatus`).
+ *
+ * Un perfil recién creado nace en `"pendiente"` hasta que un coordinador
+ * lo aprueba o rechaza.
+ */
+export type StaffProfileStatus = "sin_perfil" | "pendiente" | "aprobado" | "rechazado";
+
+/** Carrera y facultad del perfil (espejo de `DegreeInfo` del backend). */
+export interface DegreeInfo {
+  id_degree: number;
+  degree_name: string;
+  faculty_name?: string | null;
+  faculty_alias?: string | null;
+}
+
+/**
+ * Cuerpo de la respuesta de `POST /student-staff/profile` (201).
+ * Espejo de `StaffProfileResponse` del backend.
+ *
+ * @property id_staff - Identificador del perfil creado.
+ * @property user_email - Email del usuario autenticado (desde el token).
+ * @property status - Estado del perfil; `"pendiente"` al crearse.
+ * @property degree - Carrera elegida con su facultad (derivada de la carrera).
+ *
+ * Todos los campos marcados `| null` vienen vacíos cuando el backend no
+ * tiene el dato (ej. teléfono si no se envió). `birth_date` llega como
+ * string ISO `YYYY-MM-DD` (JSON del `date` de Pydantic).
+ */
+export interface StaffProfileResponse {
+  id_staff?: number | null;
+  user_email: string;
+  user_name?: string | null;
+  user_lastname?: string | null;
+  user_phone?: string | null;
+  status: StaffProfileStatus;
+  rut?: string | null;
+  birth_date?: string | null;
+  enrollment_number?: string | null;
+  degree?: DegreeInfo | null;
+}
+
+/**
  * Borrador del onboarding: campos acumulados entre pasos.
  *
  * Extiende el cuerpo del backend con datos que solo viven en la UI:

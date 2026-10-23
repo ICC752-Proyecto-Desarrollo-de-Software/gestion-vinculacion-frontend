@@ -1,7 +1,10 @@
 import type { User } from "firebase/auth";
 
 import type { AuthSession } from "@/modules/auth/types/session";
-import type { StaffProfileCreate } from "@/modules/auth/types/student-profile";
+import type {
+  StaffProfileCreate,
+  StaffProfileResponse,
+} from "@/modules/auth/types/student-profile";
 
 /**
  * Contrato de la API de autenticación/onboarding.
@@ -25,11 +28,15 @@ export interface AuthApi {
   /**
    * Registra el perfil del laborante al terminar el onboarding (pasos 1 y 2).
    *
+   * @returns El perfil creado (`StaffProfileResponse`, estado `"pendiente"`).
    * @throws {ApiError} Con un mensaje apto para la UI si el backend rechaza o falla la red.
    *
    * @example
-   * await authApi.createStaffProfile(user, profile);
-   * router.replace("/");
+   * const created = await authApi.createStaffProfile(user, profile);
+   * console.log(created.status); // "pendiente"
    */
-  createStaffProfile(user: User, profile: StaffProfileCreate): Promise<void>;
+  createStaffProfile(
+    user: User,
+    profile: StaffProfileCreate,
+  ): Promise<StaffProfileResponse>;
 }

@@ -75,7 +75,8 @@ export default function OnboardingPaso3() {
     setSubmitting(true);
     setErrors([]);
     try {
-      await authApi.createStaffProfile(user, profile);
+      const created = await authApi.createStaffProfile(user, profile);
+      console.log("[onboarding] perfil creado", created); // TEMP: imprimir respuesta del backend
       clearDraft(); // Éxito: el borrador ya no se necesita
       router.replace("/"); // Redirige al dashboard
     } catch (err) {
