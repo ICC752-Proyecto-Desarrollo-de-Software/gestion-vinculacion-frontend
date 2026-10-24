@@ -104,3 +104,35 @@
 .page__button:hover {
   opacity: 0.7;
 }
+
+/* Error de carga del catálogo académico (facultades/carreras) */
+.page__catalog-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-text-danger);
+  border-radius: 0.75rem;
+}
+
+.page__catalog-error-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-danger);
+}
+
+.page__catalog-retry {
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--color-text-danger);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page__catalog-retry:hover {
+  opacity: 0.7;
+}

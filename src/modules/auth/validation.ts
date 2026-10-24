@@ -178,7 +178,7 @@ function validateField(draft: StudentProfileDraft, field: OnboardingField): stri
       return null;
     }
     case "faculty": {
-      if (!draft.faculty) return "Selecciona tu facultad.";
+      if (!draft.faculty_id) return "Selecciona tu facultad.";
       return null;
     }
     case "id_degree": {

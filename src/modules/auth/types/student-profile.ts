@@ -2,8 +2,6 @@
  * Tipos del perfil del laborante (onboarding).
  */
 
-import type { FacultyAlias } from "./degrees.mock";
-
 /**
  * Cuerpo de `POST /student-staff/profile`.
  * Espejo de `StaffProfileCreate` del backend.
@@ -71,14 +69,14 @@ export interface StaffProfileResponse {
  *
  * Extiende el cuerpo del backend con datos que solo viven en la UI:
  *
- *  - `faculty`: facultad seleccionada en el paso 2; filtra el listado de
- *    carreras y NO se envía (el backend la deriva de la carrera).
+ *  - `faculty_id`: facultad elegida en el paso 2; filtra el listado de
+ *    carreras en la UI y NO se envía (el backend la deriva de la carrera).
  *  - las partes de la fecha de nacimiento, para persistir un día/mes/año
  *    incompleto sin perder lo tipeado al navegar entre pasos.
  *    `birth_date` se arma recién al enviar.
  */
 export type StudentProfileDraft = Partial<StaffProfileCreate> & {
-  faculty?: FacultyAlias;
+  faculty_id?: number;
   birth_day?: string;
   birth_month?: string;
   birth_year?: string;

@@ -13,8 +13,7 @@ import type { AuthApi } from "./auth.types";
 import { createLogger } from "@/lib/api/logger";
 import {
   MOCK_DEGREES,
-  MOCK_FACULTY_NAMES,
-} from "@/modules/auth/types/degrees.mock";
+} from "@/modules/academics/api/academic.mock";
 
 const logger = createLogger("mock api");
 
@@ -72,7 +71,7 @@ export function createAuthMockApi(): AuthApi {
               id_degree: degree.id_degree,
               degree_name: degree.degree_name,
               faculty_alias: degree.faculty_alias,
-              faculty_name: MOCK_FACULTY_NAMES[degree.faculty_alias],
+              faculty_name: degree.faculty_name,
             }
           : null,
       };

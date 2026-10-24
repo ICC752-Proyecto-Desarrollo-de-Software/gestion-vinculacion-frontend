@@ -107,6 +107,13 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 | `GET` | `/student-staff/me` | `/api/student-staff/me` | estado del laborante (`sin_perfil`, `pendiente`, …) |
 | `POST` | `/student-staff/profile` | `/api/student-staff/profile` | registrar el perfil del laborante |
 
+### Catálogo académico
+
+| Método | Ruta del cliente | Ruta backend final | Uso |
+|---|---|---|---|
+| `GET` | `/academic/faculties` | `/api/academic/faculties` | listar facultades (select del paso 2) |
+| `GET` | `/academic/degrees` | `/api/academic/degrees` | listar carreras (select del paso 2) |
+
 ### Calendario
 
 | Método | Ruta del cliente | Ruta backend final | Uso |
