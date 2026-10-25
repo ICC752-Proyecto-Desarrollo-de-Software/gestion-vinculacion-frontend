@@ -32,6 +32,3 @@ export const API_BASE_URL = (RAW_API_URL || "http://127.0.0.1:8000").replace(/\/
 
 /** Prefijo común de todas las rutas del backend. */
 export const API_PREFIX = "/api";
-
-/** Zona horaria con la que se crean los eventos. */
-export const DEFAULT_TIME_ZONE = "America/Santiago";

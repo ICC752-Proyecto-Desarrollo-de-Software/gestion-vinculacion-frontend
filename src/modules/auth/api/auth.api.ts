@@ -6,21 +6,33 @@
  */
 
 import type { AuthSession } from "@/modules/auth/types/session";
+import type { StaffProfileResponse } from "@/modules/auth/types/student-profile";
 
 import type { AuthApi } from "./auth.types";
 import { request } from "@/lib/api/http";
 import { hasStatus, SESSION_EXPIRED_MESSAGE } from "@/lib/api/errors";
 
 /**
- * Valida en runtime la respuesta de `/auth/verify`.
+ * Valida y normaliza la respuesta de `/auth/verify`.
+ *
+ * Tolerante a lo que el backend puede traer hoy:
+ *  - `name` puede ser `null` (se normaliza a `""`; la UI cae al email como fallback).
+ *  - `status` ya no viene en `UserResponse` → se omite.
+ *  - `role` debe ser un rol conocido; sin él, la sesión no sirve.
  *
  * Si más adelante se suma zod, basta con reemplazar esta función por
  * `AuthSessionSchema.safeParse(data).success`.
  */
-function isAuthSession(data: unknown): data is AuthSession {
-  if (typeof data !== "object" || data === null) return false;
-  const { email, name } = data as { email?: unknown; name?: unknown };
-  return typeof email === "string" && typeof name === "string";
+function toAuthSession(data: unknown): AuthSession | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { email, name, role } = data as { email?: unknown; name?: unknown; role?: unknown };
+  if (typeof email !== "string") return null;
+  if (role !== "coordinador" && role !== "laborante") return null;
+  return {
+    email,
+    name: typeof name === "string" ? name : "",
+    role,
+  };
 }
 
 export const authHttpApi: AuthApi = {
@@ -30,23 +42,30 @@ export const authHttpApi: AuthApi = {
     try {
       data = await request<unknown>("/auth/verify", { user });
     } catch (error) {
-      if (hasStatus(error, 401, 403)) return null; // token rechazado
+      if (hasStatus(error, 401)) return null; // token inválido/expirado → sin sesión
+      // 403 (dominio no autorizado, coordinador sin pre-registro, rol faltante) y
+      // 5xx: se propaga para que la UI muestre el `detail` real del backend.
       throw error;
     }
 
-    if (!isAuthSession(data)) {
-      throw new Error("Respuesta inválida de /auth/verify");
-    }
-    return data;
+    return toAuthSession(data);
   },
 
-  async createStudentProfile(user, profile) {
-    await request("/auth/student/profile", {
+  async getMyStaffProfile(user) {
+    // `GET /student-staff/me` responde 200 siempre: con perfil (status real)
+    // o con `status: "sin_perfil"` si el laborante aún no registró.
+    return await request<StaffProfileResponse>("/student-staff/me", {
+      user,
+      fallbackMessage: "No se pudo verificar tu estado",
+    });
+  },
+
+  async createStaffProfile(user, profile) {
+    return await request<StaffProfileResponse>("/student-staff/profile", {
       user,
       method: "POST",
       body: profile,
-      errorMessages: { 403: SESSION_EXPIRED_MESSAGE
-       },
+      errorMessages: { 403: SESSION_EXPIRED_MESSAGE },
       fallbackMessage: "No se pudo guardar el perfil",
     });
   },

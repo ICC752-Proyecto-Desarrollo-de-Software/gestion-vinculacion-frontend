@@ -8,7 +8,7 @@
  * re-exportan, para que el código de producción no dependa de ellos.
  */
 
-export { DEFAULT_TIME_ZONE, USE_MOCK } from "./config";
+export { USE_MOCK } from "./config";
 export {
   ApiError,
   NETWORK_ERROR_MESSAGE,

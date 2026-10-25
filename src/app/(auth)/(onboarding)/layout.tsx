@@ -5,10 +5,15 @@
  * Protege las rutas: requiere sesión válida y rol "laborante"
  * (un coordinador autenticado es redirigido a `/`).
  *
+ * `OnboardingGate` consulta `GET /student-staff/me` antes de renderizar los
+ * pasos: si el laborante ya registró su perfil, lo manda al dashboard en vez
+ * de volver a mostrar el formulario (y limpia el borrador guardado).
+ *
  * Además provee el borrador compartido entre pasos (`OnboardingProvider`),
  * para acumular los datos del formulario y enviarlos todos al final.
  */
 import AuthGuard from "@/modules/auth/components/AuthGuard";
+import OnboardingGate from "@/modules/auth/components/OnboardingGate";
 import { OnboardingProvider } from "@/modules/auth/providers/onboarding-provider";
 
 export default function OnboardingLayout({
@@ -18,7 +23,9 @@ export default function OnboardingLayout({
 }) {
   return (
     <AuthGuard requiredRole="laborante">
-      <OnboardingProvider>{children}</OnboardingProvider>
+      <OnboardingProvider>
+        <OnboardingGate>{children}</OnboardingGate>
+      </OnboardingProvider>
     </AuthGuard>
   );
 }

@@ -11,7 +11,7 @@ import {
   FIELD_LABELS,
   validateDraft,
 } from "@/modules/auth/validation";
-import { StudentProfile } from "@/modules/auth/types/student-profile";
+import { StaffProfileCreate } from "@/modules/auth/types/student-profile";
 import { authApi } from "@/modules/auth/api";
 
 import styles from "./page.module.css";
@@ -27,8 +27,8 @@ function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth
  * Paso 3 del onboarding: documentación y envío final.
  *
  * Al "Finalizar registro" revalida TODO el borrador (pasos 1 y 2), arma el
- * `StudentProfile` completo y lo envía en una sola llamada a
- * `POST /auth/student/profile`. Si algún campo es inválido, muestra la lista
+ * `StaffProfileCreate` completo y lo envía en una sola llamada a
+ * `POST /student-staff/profile`. Si algún campo es inválido, muestra la lista
  * de errores y no llama al backend.
  */
 export default function OnboardingPaso3() {
@@ -64,21 +64,19 @@ export default function OnboardingPaso3() {
       return;
     }
 
-    const profile: StudentProfile = {
-      full_name: draft.full_name!.trim(),
+    const profile: StaffProfileCreate = {
       rut: draft.rut!.trim(),
       birth_date: buildBirthDate(draft),
       phone: draft.phone!.trim(),
       enrollment_number: draft.enrollment_number!.trim(),
-      faculty: draft.faculty!,
-      career: draft.career!,
+      id_degree: draft.id_degree!,
     };
-    console.log("[onboarding] borrador → perfil a enviar", { draft, profile }); // TEMP: depurar
 
     setSubmitting(true);
     setErrors([]);
     try {
-      await authApi.createStudentProfile(user, profile);
+      const created = await authApi.createStaffProfile(user, profile);
+      console.log("[onboarding] perfil creado", created); // TEMP: imprimir respuesta del backend
       clearDraft(); // Éxito: el borrador ya no se necesita
       router.replace("/"); // Redirige al dashboard
     } catch (err) {

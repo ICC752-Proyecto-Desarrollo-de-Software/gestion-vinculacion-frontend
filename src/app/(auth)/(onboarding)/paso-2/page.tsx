@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
 import FieldError from "@/modules/auth/components/FieldError/FieldError";
 import {
@@ -10,20 +11,59 @@ import {
   validateDraft,
   type FieldErrors,
 } from "@/modules/auth/validation";
+import { academicApi, type Degree, type Faculty } from "@/modules/academics/api";
 
 import styles from "./page.module.css";
+
+/** Estado de la carga del catálogo académico. */
+type CatalogState = "loading" | "ready" | "error";
 
 /**
  * Paso 2 del onboarding: datos académicos.
  *
+ * El catálogo (facultades y carreras) se carga al montar desde
+ * `GET /academic/faculties` y `GET /academic/degrees`. El select de
+ * facultad solo filtra las carreras en la UI: NO se envía al backend, que
+ * deriva la facultad de la carrera elegida. El de carrera guarda
+ * `id_degree`, el identificador del catálogo que espera
+ * `POST /student-staff/profile`.
+ *
  * Guarda en el borrador compartido y avanza al paso 3 solo si los campos
- * son válidos. El `value` de cada opción es el texto completo: el backend
- * espera la facultad/carrera como string legible (ej. "Facultad de Ingeniería y Ciencias").
+ * son válidos.
  */
 export default function Paso2Page() {
   const router = useRouter();
+  const { user } = useAuth();
   const { draft, updateDraft } = useOnboarding();
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  const [faculties, setFaculties] = useState<Faculty[]>([]);
+  const [degrees, setDegrees] = useState<Degree[]>([]);
+  const [catalog, setCatalog] = useState<CatalogState>("loading");
+
+  const loadCatalog = useCallback(async () => {
+    if (!user) return;
+    setCatalog("loading");
+    try {
+      const [facultyList, degreeList] = await Promise.all([
+        academicApi.listFaculties(user),
+        academicApi.listDegrees(user),
+      ]);
+      setFaculties(facultyList);
+      setDegrees(degreeList);
+      setCatalog("ready");
+    } catch (err) {
+      console.warn("[onboarding] no se pudo cargar el catálogo académico", err);
+      setCatalog("error");
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  // Carreras de la facultad seleccionada.
+  const degreeOptions = degrees.filter((d) => d.id_faculty === draft.faculty_id);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +89,22 @@ export default function Paso2Page() {
       return next;
     });
 
+  const facultyPlaceholder =
+    catalog === "loading"
+      ? "Cargando catálogo…"
+      : catalog === "error"
+        ? "Catálogo no disponible"
+        : "Selecciona tu facultad";
+
+  const degreePlaceholder =
+    catalog === "error"
+      ? "Catálogo no disponible"
+      : catalog === "loading"
+        ? "Cargando catálogo…"
+        : draft.faculty_id
+          ? "Selecciona tu carrera"
+          : "Primero selecciona tu facultad";
+
   return (
     <div className={styles.page}>
       <div className={styles.page__header}>
@@ -58,6 +114,21 @@ export default function Paso2Page() {
           crear tu perfil de Laborante.
         </p>
       </div>
+
+      {catalog === "error" && (
+        <div role="alert" className={styles["page__catalog-error"]}>
+          <p className={styles["page__catalog-error-text"]}>
+            No se pudo cargar el catálogo de facultades y carreras.
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadCatalog()}
+            className={styles["page__catalog-retry"]}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
         <div className={styles.page__field}>
@@ -100,9 +171,15 @@ export default function Paso2Page() {
           <select
             id={FIELD_IDS.faculty}
             required
-            value={draft.faculty ?? ""}
+            disabled={catalog !== "ready"}
+            value={draft.faculty_id != null ? String(draft.faculty_id) : ""}
             onChange={(e) => {
-              updateDraft({ faculty: e.target.value });
+              // Cambiar la facultad anula la carrera elegida: puede no
+              // pertenecer a la nueva facultad.
+              updateDraft({
+                faculty_id: Number(e.target.value),
+                id_degree: undefined,
+              });
               clearError("faculty");
             }}
             aria-invalid={!!errors.faculty}
@@ -114,51 +191,56 @@ export default function Paso2Page() {
             }`}
           >
             <option value="" disabled>
-              Selecciona tu facultad
+              {facultyPlaceholder}
             </option>
-            <option value="Facultad de Ingeniería y Ciencias">
-              Facultad de Ingeniería y Ciencias
-            </option>
-            <option value="Facultad de Medicina">Facultad de Medicina</option>
+            {faculties.map((faculty) => (
+              <option key={faculty.id_faculty} value={faculty.id_faculty}>
+                {faculty.faculty_name}
+              </option>
+            ))}
           </select>
           <FieldError fieldId={FIELD_IDS.faculty} message={errors.faculty} />
         </div>
 
         <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.career} className={styles.page__label}>
+          <label htmlFor={FIELD_IDS.id_degree} className={styles.page__label}>
             Carrera
           </label>
           <select
-            id={FIELD_IDS.career}
+            id={FIELD_IDS.id_degree}
             required
-            value={draft.career ?? ""}
+            disabled={catalog !== "ready"}
+            value={draft.id_degree != null ? String(draft.id_degree) : ""}
             onChange={(e) => {
-              updateDraft({ career: e.target.value });
-              clearError("career");
+              updateDraft({ id_degree: Number(e.target.value) });
+              clearError("id_degree");
             }}
-            aria-invalid={!!errors.career}
+            aria-invalid={!!errors.id_degree}
             aria-describedby={
-              errors.career ? `${FIELD_IDS.career}-error` : undefined
+              errors.id_degree ? `${FIELD_IDS.id_degree}-error` : undefined
             }
             className={`${styles.page__select} ${
-              errors.career ? styles["page__select--error"] : ""
+              errors.id_degree ? styles["page__select--error"] : ""
             }`}
           >
             <option value="" disabled>
-              Selecciona tu carrera
+              {degreePlaceholder}
             </option>
-            <option value="Ingeniería Civil Informática">
-              Ingeniería Civil Informática
-            </option>
-            <option value="Ingeniería en Ejecución en Computación">
-              Ingeniería en Ejecución en Computación
-            </option>
+            {degreeOptions.map((degree) => (
+              <option key={degree.id_degree} value={degree.id_degree}>
+                {degree.degree_name}
+              </option>
+            ))}
           </select>
-          <FieldError fieldId={FIELD_IDS.career} message={errors.career} />
+          <FieldError fieldId={FIELD_IDS.id_degree} message={errors.id_degree} />
         </div>
 
-        <button type="submit" className={styles.page__button}>
-          Confirmar
+        <button
+          type="submit"
+          disabled={catalog === "loading"}
+          className={styles.page__button}
+        >
+          {catalog === "loading" ? "Cargando catálogo…" : "Confirmar"}
         </button>
       </form>
     </div>
