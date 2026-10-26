@@ -1,0 +1,34 @@
+/* Bloque base de skeleton: caja gris con brillo en barrido */
+.skeleton {
+  display: block;
+
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface) 0%,
+    var(--color-hover) 40%,
+    var(--color-surface) 80%
+  );
+  background-size: 200% 100%;
+  background-position: 150% 0;
+
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Accesibilidad: sin animación si el usuario lo pidió */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+    background-color: var(--color-surface);
+  }
+}

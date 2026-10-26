@@ -149,6 +149,11 @@ La autenticación se compone de:
 - La autorización **por ruta** vive en los route groups del dashboard:
   `RoleGuard` en el layout de `(coordinador)` o `(laborante)` redirige a `/`
   cuando el rol no coincide. El backend sigue siendo la autoridad (`403`).
+- El shell del dashboard (sidebar, footer y área de contenido) se pinta
+  **siempre**: los guards solo cubren el contenido de `<main>` y, mientras
+  resuelven, muestran un skeleton (`PageSkeleton`) en vez de una pantalla en
+  blanco. El menú del sidebar muestra placeholders hasta conocer el rol, para
+  no pintar el menú de un rol equivocado.
 
 #### `AuthGuard` vs `RoleGuard`
 

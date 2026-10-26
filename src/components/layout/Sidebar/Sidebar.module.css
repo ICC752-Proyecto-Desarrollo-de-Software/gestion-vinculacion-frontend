@@ -257,6 +257,11 @@
   white-space: nowrap;
 }
 
+/* Estado de carga del perfil (skeleton) */
+.sidebar__profile-skeleton-gap {
+  margin-top: 0.5rem;
+}
+
 /* Configuración y cierre de sesión */
 .sidebar__logout {
   display: flex;

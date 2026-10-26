@@ -23,6 +23,9 @@
  *
  * @param props.children - Contenido del route group.
  * @param props.requiredRole - Rol (o lista de roles) requerido para ver el contenido.
+ * @param props.fallback - Contenido mientras resuelve o redirige (por defecto
+ *   `"Cargando…"`). Los layouts de grupo pasan un skeleton para que la
+ *   pantalla nunca quede en blanco durante el `router.replace("/")`.
  *
  * @example
  * // app/(dashboard)/(coordinador)/layout.tsx
@@ -39,9 +42,11 @@ import { UserRole } from "../types/session";
 export default function RoleGuard({
   children,
   requiredRole,
+  fallback,
 }: {
   children: React.ReactNode;
   requiredRole: UserRole | UserRole[];
+  fallback?: React.ReactNode;
 }) {
   const { status, session } = useAuth();
   const router = useRouter();
@@ -61,6 +66,8 @@ export default function RoleGuard({
     }
   }, [status, hasRequiredRole, router]);
 
-  if (status !== "authenticated" || !hasRequiredRole) return <p>Cargando…</p>;
+  if (status !== "authenticated" || !hasRequiredRole) {
+    return <>{fallback ?? <p>Cargando…</p>}</>;
+  }
   return <>{children}</>;
 }

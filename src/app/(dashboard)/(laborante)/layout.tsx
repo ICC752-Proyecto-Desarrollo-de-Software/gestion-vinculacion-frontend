@@ -9,11 +9,16 @@
  * visibles y no se duplica la consulta de perfil (la hace el `AuthGuard` externo).
  */
 import RoleGuard from "@/modules/auth/components/RoleGuard";
+import PageSkeleton from "@/components/layout/PageSkeleton/PageSkeleton";
 
 export default function LaboranteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <RoleGuard requiredRole="laborante">{children}</RoleGuard>;
+  return (
+    <RoleGuard requiredRole="laborante" fallback={<PageSkeleton />}>
+      {children}
+    </RoleGuard>
+  );
 }
