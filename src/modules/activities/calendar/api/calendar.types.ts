@@ -8,7 +8,6 @@ export type NewCalendarEvent = Omit<CalendarEvent, "id">;
 export interface ListCalendarEventsOptions {
   timeMin?: Date | string;
   timeMax?: Date | string;
-  maxResults?: number;
   /** Permite cancelar la petición (p. ej. el `signal` que entrega TanStack Query). */
   signal?: AbortSignal;
 }
@@ -19,21 +18,21 @@ export interface CreateCalendarEventOptions {
 }
 
 /**
- * Contrato de la API de calendario.
+ * Contrato de la API de actividades.
  * Lo implementan `calendar.api.ts` (backend real) y `calendar.mock.ts` (simulado).
  * La UI solo conoce `CalendarEvent`; los DTOs del backend quedan encapsulados.
  */
 export interface CalendarApi {
-  /** GET /calendar/events */
+  /** GET /activities/ */
   list(user: User, options?: ListCalendarEventsOptions): Promise<CalendarEvent[]>;
 
-  /** POST /calendar/events. Requiere rol de Coordinador. */
+  /** POST /activities/. Requiere rol de Coordinador. */
   create(
     user: User,
     event: NewCalendarEvent,
     options?: CreateCalendarEventOptions,
   ): Promise<CalendarEvent>;
 
-  /** DELETE /calendar/events/{event_id}. Requiere rol de Coordinador. */
+  /** DELETE /activities/{id_activity}. Requiere rol de Coordinador (cancelación lógica). */
   remove(user: User, eventId: string): Promise<void>;
 }

@@ -1,26 +1,21 @@
 /**
  * Implementación simulada de la API de autenticación/onboarding.
  *
- * Para testing rápido, el mock usa un estado en memoria. Cada recarga reinicia
- * el flujo a `sin_perfil`, lo que hace más predecible probar:
- *  - sin_perfil → onboarding
- *  - createStudentProfile() → pendiente
- *  - luego se puede cambiar manualmente a rechazado o aprobado
+ * No realiza peticiones reales. El ID token de Firebase sí se obtiene de verdad,
+ * para que el flujo de login con Firebase se pruebe de punta a punta.
+ *
+ * Es una fábrica: no ejecuta nada al importarse.
  */
 
 import { simulateLatency } from "@/lib/api/mock";
 
 import type { AuthApi } from "./auth.types";
 import { createLogger } from "@/lib/api/logger";
-import type { StudentProfileStatus } from "@/modules/auth/types/session";
+import {
+  MOCK_DEGREES,
+} from "@/modules/academics/api/academic.mock";
 
 const logger = createLogger("mock api");
-
-export let mockProfileStatus: StudentProfileStatus = "pendiente";
-
-export function setMockProfileStatus(status: StudentProfileStatus) {
-  mockProfileStatus = status;
-}
 
 export function createAuthMockApi(): AuthApi {
   return {
@@ -29,21 +24,57 @@ export function createAuthMockApi(): AuthApi {
       logger.debug("GET /auth/verify");
       await simulateLatency(500);
 
+      // Payload igual al del backend real (UserResponse no envía `status`).
+      // Cambia el email para probar el rechazo.
       return {
-        email: "tu-correo@ufromail.cl",
-        name: "Usuario Mock",
-        role: "laborante",
-        status: mockProfileStatus,
+        email: "ana.perez@ufromail.cl",
+        name: "Ana Perez",
+        role: "coordinador",
       };
     },
 
-    async createStudentProfile(user) {
+    async getMyStaffProfile(user) {
       await user.getIdToken();
-      logger.debug("POST /auth/student/profile");
+      logger.debug("GET /student-staff/me");
+      await simulateLatency(300);
+
+      // Estado simulado de un laborante que AÚN NO registró su perfil,
+      // para poder recorrer el onboarding en modo mock. Cambiar a
+      // "pendiente" (y agregar rut/matrícula) para simular a alguien
+      // que ya completó el proceso.
+      return {
+        user_email: "ana.perez@ufromail.cl",
+        status: "sin_perfil",
+      };
+    },
+
+    async createStaffProfile(user, profile) {
+      await user.getIdToken();
+      logger.debug("POST /student-staff/profile → 201");
       await simulateLatency(500);
 
-      mockProfileStatus = "pendiente";
-      return "pendiente";
+      // Respuesta igual a la del backend real (StaffProfileResponse),
+      // con la carrera resuelta desde el catálogo mock.
+      const degree = MOCK_DEGREES.find((d) => d.id_degree === profile.id_degree);
+      return {
+        id_staff: 1,
+        user_email: "ana.perez@ufromail.cl",
+        user_name: "Ana",
+        user_lastname: "Perez",
+        user_phone: profile.phone ?? null,
+        status: "pendiente",
+        rut: profile.rut,
+        birth_date: profile.birth_date,
+        enrollment_number: profile.enrollment_number,
+        degree: degree
+          ? {
+              id_degree: degree.id_degree,
+              degree_name: degree.degree_name,
+              faculty_alias: degree.faculty_alias,
+              faculty_name: degree.faculty_name,
+            }
+          : null,
+      };
     },
   };
 }

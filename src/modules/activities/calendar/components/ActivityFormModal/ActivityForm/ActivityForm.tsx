@@ -1,9 +1,24 @@
-import { CalendarEvent, CalendarSlot } from "@/modules/activities/calendar/types/types";
+import {
+  ACTIVITY_TYPES,
+  type ActivityType,
+  CalendarEvent,
+  CalendarSlot,
+} from "@/modules/activities/calendar/types/types";
 import { EVENT_COLORS } from "@/modules/activities/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/activities/calendar/lib/date";
 import { CSSProperties, FormEvent, useState } from "react";
 import styles from "./ActivityForm.module.css";
 
+/** Etiquetas en español de cada `ActivityType` (solo presentación; el backend recibe el valor). */
+const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
+  charla: "Charla",
+  feria: "Feria",
+  taller_vocacional: "Taller vocacional",
+  conversatorio: "Conversatorio",
+  pasantia: "Pasantía",
+  otros: "Otros",
+};
+
 interface FormValues {
   title: string;
   description: string;
@@ -13,21 +28,13 @@ interface FormValues {
   endDate: string;
   endTime: string;
   color: string;
+  /** "" = sin seleccionar (obligatorio antes de enviar). */
+  activityType: ActivityType | "";
 }
 
 /* ------------------------------------------------------------------ *
  *  Form                                                               *
  * ------------------------------------------------------------------ */
-interface FormValues {
-  title: string;
-  description: string;
-  allDay: boolean;
-  startDate: string; // "YYYY-MM-DD"
-  startTime: string; // "HH:mm"
-  endDate: string;
-  endTime: string;
-  color: string;
-}
 
 function plusOneHour(time: string): string {
   const [h = 0, m = 0] = time.split(":").map(Number);
@@ -55,6 +62,7 @@ function initialValues(slot?: CalendarSlot): FormValues {
     endDate: toDateInput(allDay ? start : end),
     endTime: toTimeInput(end),
     color: EVENT_COLORS[0]!,
+    activityType: "",
   };
 }
 
@@ -91,7 +99,9 @@ export function ActivityForm({
     e.preventDefault();
     const v = values;
     const title = v.title.trim();
+    const activityType = v.activityType;
     if (!title) return setError("Add a title for the activity.");
+    if (!activityType) return setError("Selecciona un tipo de actividad.");
 
     if (v.allDay) {
       if (v.endDate < v.startDate) return setError("The end date can't be before the start date.");
@@ -104,6 +114,7 @@ export function ActivityForm({
       title,
       description: v.description.trim() || undefined,
       color: v.color,
+      activityType,
     };
     onSubmit(
       v.allDay
@@ -134,6 +145,26 @@ export function ActivityForm({
           value={values.title}
           onChange={(e) => update({ title: e.target.value })}
         />
+      </label>
+
+      <label className={styles["activity-field"]}>
+        <span className={styles["activity-field__label"]}>Tipo de actividad</span>
+        <select
+          className={styles["activity-input"]}
+          required
+          aria-label="Tipo de actividad"
+          value={values.activityType}
+          onChange={(e) => update({ activityType: e.target.value as ActivityType | "" })}
+        >
+          <option value="" disabled>
+            Seleccione un tipo…
+          </option>
+          {ACTIVITY_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {ACTIVITY_TYPE_LABELS[type]}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label className={styles["activity-check"]}>

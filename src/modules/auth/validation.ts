@@ -17,40 +17,33 @@ import type { StudentProfileDraft } from "./types/student-profile";
 
 /** Campos del onboarding que se pueden validar. */
 export type OnboardingField =
-  | "full_name"
   | "rut"
   | "birth_date"
   | "phone"
   | "enrollment_number"
   | "faculty"
-  | "career";
+  | "id_degree";
 
 /** Errores por campo: presente = inválido; ausente = válido. */
 export type FieldErrors = Partial<Record<OnboardingField, string>>;
 
 /** Campos en el orden en que aparecen en la UI (paso 1 y 2). */
-export const STEP1_FIELDS: OnboardingField[] = [
-  "full_name",
-  "rut",
-  "birth_date",
-  "phone",
-];
+export const STEP1_FIELDS: OnboardingField[] = ["rut", "birth_date", "phone"];
 export const STEP2_FIELDS: OnboardingField[] = [
   "enrollment_number",
   "faculty",
-  "career",
+  "id_degree",
 ];
 export const ALL_FIELDS: OnboardingField[] = [...STEP1_FIELDS, ...STEP2_FIELDS];
 
 /** Etiqueta de cada campo para mensajes compuestos (paso 3). */
 export const FIELD_LABELS: Record<OnboardingField, string> = {
-  full_name: "Nombre completo",
   rut: "RUT",
   birth_date: "Fecha de nacimiento",
   phone: "Teléfono",
   enrollment_number: "Número de matrícula",
   faculty: "Facultad",
-  career: "Carrera",
+  id_degree: "Carrera",
 };
 
 /**
@@ -58,13 +51,12 @@ export const FIELD_LABELS: Record<OnboardingField, string> = {
  * la fecha) para enfocar el primer inválido tras enviar.
  */
 export const FIELD_IDS: Record<OnboardingField, string> = {
-  full_name: "field-full_name",
   rut: "field-rut",
   birth_date: "field-birth_day",
   phone: "field-phone",
   enrollment_number: "field-enrollment_number",
   faculty: "field-faculty",
-  career: "field-career",
+  id_degree: "field-id_degree",
 };
 
 /** Mensaje único para todo campo vacío. */
@@ -159,12 +151,6 @@ export function validateDraft(
 /** Valida un campo individual; `null` si es válido. */
 function validateField(draft: StudentProfileDraft, field: OnboardingField): string | null {
   switch (field) {
-    case "full_name": {
-      const v = draft.full_name?.trim() ?? "";
-      if (!v) return REQUIRED_MSG;
-      if (v.length < 3) return "Ingresa tu nombre completo.";
-      return null;
-    }
     case "rut": {
       const v = draft.rut?.trim() ?? "";
       if (!v) return REQUIRED_MSG;
@@ -192,11 +178,11 @@ function validateField(draft: StudentProfileDraft, field: OnboardingField): stri
       return null;
     }
     case "faculty": {
-      if (!draft.faculty) return "Selecciona tu facultad.";
+      if (!draft.faculty_id) return "Selecciona tu facultad.";
       return null;
     }
-    case "career": {
-      if (!draft.career) return "Selecciona tu carrera.";
+    case "id_degree": {
+      if (!draft.id_degree) return "Selecciona tu carrera.";
       return null;
     }
   }

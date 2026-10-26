@@ -6,30 +6,36 @@ import { useRouter } from "next/navigation";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { useStaffProfileCheck } from "@/modules/auth/hooks/useStaffProfileCheck";
 import styles from "./LoginForm.module.css";
 
 export default function LoginForm() {
   const router = useRouter();
-  const { status, error: authError } = useAuth();
+  const { status, session, error: authError } = useAuth();
   const [popupLoading, setPopupLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Redirige solo cuando Firebase Y el backend validaron la sesión.
+  const isLaborante = session?.role === "laborante";
+
+  // Coordinadores (y cualquier rol que no sea laborante) van al dashboard.
   useEffect(() => {
-    if (status === "authenticated") router.replace("/");
-  }, [status, router]);
+    if (status === "authenticated" && !isLaborante) router.replace("/");
+  }, [status, isLaborante, router]);
+
+  // Laborantes: la ruta depende de si ya tienen perfil registrado
+  // (GET /student-staff/me) → "sin_perfil" = formulario; si no, al dashboard.
+  const check = useStaffProfileCheck(status === "authenticated" && isLaborante);
 
   useEffect(() => {
-    if (status === "authenticated") {
-      const isCreated = process.env.NEXT_PUBLIC_IS_CREATED === "true";
-
-      if (!isCreated) {
-        router.replace("/paso-1");
-      } else {
-        router.replace("/");
-      }
+    if (check.state === "error") {
+      // Sin estado conocible (red/caída): al formulario. Si ya registró,
+      // el 409 de duplicado lo frenará al enviar.
+      router.replace("/paso-1");
+      return;
     }
-  }, [status, router]);
+    if (check.state !== "ready" || !check.profileStatus) return;
+    router.replace(check.profileStatus === "sin_perfil" ? "/paso-1" : "/");
+  }, [check.state, check.profileStatus, router]);
 
   async function handleGoogleLogin() {
     setPopupLoading(true);
@@ -43,12 +49,16 @@ export default function LoginForm() {
     }
   }
 
-  // Mientras se restaura la sesión, se valida con el backend o se redirige
+  // Verificando sesión o estado del laborante (incluye la espera del redirect).
   if (status === "loading" || status === "authenticated") {
     return (
       <div className={styles["login-form__loading"]}>
         <div className={styles["login-form__spinner"]}></div>
-        <p className={styles["login-form__loading-text"]}>Verificando sesión…</p>
+        <p className={styles["login-form__loading-text"]}>
+          {status === "authenticated" && isLaborante && check.state !== "idle"
+            ? "Verificando tu estado…"
+            : "Verificando sesión…"}
+        </p>
       </div>
     );
   }

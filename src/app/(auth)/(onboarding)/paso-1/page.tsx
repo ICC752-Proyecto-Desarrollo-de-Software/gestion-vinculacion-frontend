@@ -62,35 +62,6 @@ export default function Paso1Page() {
 
       <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
         <div className={styles.page__field}>
-          <label
-            htmlFor={FIELD_IDS.full_name}
-            className={styles.page__label}
-          >
-            Nombre completo
-          </label>
-          <input
-            id={FIELD_IDS.full_name}
-            type="text"
-            placeholder="Juan Pablo"
-            required
-            value={draft.full_name ?? ""}
-            onChange={(e) => {
-              updateDraft({ full_name: e.target.value });
-              clearError("full_name");
-            }}
-            aria-invalid={!!errors.full_name}
-            aria-describedby={
-              errors.full_name ? `${FIELD_IDS.full_name}-error` : undefined
-            }
-            className={`${styles.page__input} ${
-              errors.full_name
-                ? styles["page__input--error"] : ""
-            }`}
-          />
-          <FieldError fieldId={FIELD_IDS.full_name} message={errors.full_name}/>
-        </div>
-
-        <div className={styles.page__field}>
           <label htmlFor={FIELD_IDS.rut} className={styles.page__label}>
             Rut
           </label>

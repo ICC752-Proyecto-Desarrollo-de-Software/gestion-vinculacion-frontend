@@ -47,7 +47,7 @@ function readStoredDraft(): StudentProfileDraft {
  *
  * @example
  * const { draft, updateDraft } = useOnboarding();
- * <input value={draft.full_name ?? ""} onChange={(e) => updateDraft({ full_name: e.target.value })} />
+ * <input value={draft.rut ?? ""} onChange={(e) => updateDraft({ rut: e.target.value })} />
  */
 export const useOnboarding = () => useContext(OnboardingContext);
 

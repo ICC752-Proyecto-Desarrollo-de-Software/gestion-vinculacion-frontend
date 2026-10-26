@@ -1,37 +1,82 @@
 /**
- * Tipos del perfil de estudiante/laborante.
+ * Tipos del perfil del laborante (onboarding).
  */
 
 /**
- * Cuerpo de `POST /auth/student/profile` (y respuesta de `GET`).
- * Espejo de `StudentProfileCreate` del backend.
+ * Cuerpo de `POST /student-staff/profile`.
+ * Espejo de `StaffProfileCreate` del backend.
  *
- * @property full_name - Nombre completo (paso 1).
- * @property rut - RUT chileno (paso 1).
+ * @property rut - RUT chileno normalizado, sin puntos y con guion (paso 1).
  * @property birth_date - Fecha de nacimiento `YYYY-MM-DD` (paso 1).
- * @property phone - Teléfono de contacto (paso 1).
- * @property enrollment_number - Número de matrícula (paso 2).
- * @property faculty - Facultad UFRO (paso 2).
- * @property career - Carrera (paso 2).
+ * @property phone - Teléfono de contacto (paso 1; opcional para el backend).
+ * @property enrollment_number - Número de matrícula UFRO (paso 2).
+ * @property id_degree - Identificador de la carrera en el catálogo (paso 2).
+ *
+ * El nombre completo no se envía: el backend lo toma del token de Firebase.
  */
-export interface StudentProfile {
-  full_name: string;
+export interface StaffProfileCreate {
   rut: string;
   birth_date: string;
-  phone: string;
   enrollment_number: string;
-  faculty: string;
-  career: string;
+  id_degree: number;
+  phone?: string;
+}
+
+/**
+ * Estado del perfil del laborante (espejo del enum `StaffProfileStatus`).
+ *
+ * Un perfil recién creado nace en `"pendiente"` hasta que un coordinador
+ * lo aprueba o rechaza.
+ */
+export type StaffProfileStatus = "sin_perfil" | "pendiente" | "aprobado" | "rechazado";
+
+/** Carrera y facultad del perfil (espejo de `DegreeInfo` del backend). */
+export interface DegreeInfo {
+  id_degree: number;
+  degree_name: string;
+  faculty_name?: string | null;
+  faculty_alias?: string | null;
+}
+
+/**
+ * Cuerpo de la respuesta de `POST /student-staff/profile` (201).
+ * Espejo de `StaffProfileResponse` del backend.
+ *
+ * @property id_staff - Identificador del perfil creado.
+ * @property user_email - Email del usuario autenticado (desde el token).
+ * @property status - Estado del perfil; `"pendiente"` al crearse.
+ * @property degree - Carrera elegida con su facultad (derivada de la carrera).
+ *
+ * Todos los campos marcados `| null` vienen vacíos cuando el backend no
+ * tiene el dato (ej. teléfono si no se envió). `birth_date` llega como
+ * string ISO `YYYY-MM-DD` (JSON del `date` de Pydantic).
+ */
+export interface StaffProfileResponse {
+  id_staff?: number | null;
+  user_email: string;
+  user_name?: string | null;
+  user_lastname?: string | null;
+  user_phone?: string | null;
+  status: StaffProfileStatus;
+  rut?: string | null;
+  birth_date?: string | null;
+  enrollment_number?: string | null;
+  degree?: DegreeInfo | null;
 }
 
 /**
  * Borrador del onboarding: campos acumulados entre pasos.
  *
- * Extiende el perfil con los pedazos de la fecha de nacimiento para poder
- * persistir un día/mes/año incompleto sin perder lo tipeado al navegar
- * entre pasos. `birth_date` se arma recién al enviar.
+ * Extiende el cuerpo del backend con datos que solo viven en la UI:
+ *
+ *  - `faculty_id`: facultad elegida en el paso 2; filtra el listado de
+ *    carreras en la UI y NO se envía (el backend la deriva de la carrera).
+ *  - las partes de la fecha de nacimiento, para persistir un día/mes/año
+ *    incompleto sin perder lo tipeado al navegar entre pasos.
+ *    `birth_date` se arma recién al enviar.
  */
-export type StudentProfileDraft = Partial<StudentProfile> & {
+export type StudentProfileDraft = Partial<StaffProfileCreate> & {
+  faculty_id?: number;
   birth_day?: string;
   birth_month?: string;
   birth_year?: string;
