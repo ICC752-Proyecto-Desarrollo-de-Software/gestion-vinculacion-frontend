@@ -13,8 +13,8 @@
  * para acumular los datos del formulario y enviarlos todos al final.
  */
 import AuthGuard from "@/modules/auth/components/AuthGuard";
-import OnboardingGate from "@/modules/auth/components/OnboardingGate";
-import { OnboardingProvider } from "@/modules/auth/providers/onboarding-provider";
+import OnboardingGate from "@/modules/student-staff/components/OnboardingGate";
+import { OnboardingProvider } from "@/modules/student-staff/providers/onboarding-provider";
 
 export default function OnboardingLayout({
   children,

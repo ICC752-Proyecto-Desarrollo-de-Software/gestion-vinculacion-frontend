@@ -1,41 +1,16 @@
 "use client";
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useStaffProfileCheck } from "@/modules/auth/hooks/useStaffProfileCheck";
 import styles from "./LoginForm.module.css";
 
 export default function LoginForm() {
-  const router = useRouter();
-  const { status, session, error: authError } = useAuth();
+  const { status, error: authError } = useAuth();
   const [popupLoading, setPopupLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const isLaborante = session?.role === "laborante";
-
-  // Coordinadores (y cualquier rol que no sea laborante) van al dashboard.
-  useEffect(() => {
-    if (status === "authenticated" && !isLaborante) router.replace("/");
-  }, [status, isLaborante, router]);
-
-  // Laborantes: la ruta depende de si ya tienen perfil registrado
-  // (GET /student-staff/me) → "sin_perfil" = formulario; si no, al dashboard.
-  const check = useStaffProfileCheck(status === "authenticated" && isLaborante);
-
-  useEffect(() => {
-    if (check.state === "error") {
-      // Sin estado conocible (red/caída): al formulario. Si ya registró,
-      // el 409 de duplicado lo frenará al enviar.
-      router.replace("/paso-1");
-      return;
-    }
-    if (check.state !== "ready" || !check.profileStatus) return;
-    router.replace(check.profileStatus === "sin_perfil" ? "/paso-1" : "/");
-  }, [check.state, check.profileStatus, router]);
 
   async function handleGoogleLogin() {
     setPopupLoading(true);
@@ -49,16 +24,14 @@ export default function LoginForm() {
     }
   }
 
-  // Verificando sesión o estado del laborante (incluye la espera del redirect).
+  // Verificando sesión o redirigiendo (la redirección post-login la decide
+  // `PostLoginRedirect`, en la capa app, para no acoplar este módulo a
+  // `student-staff`).
   if (status === "loading" || status === "authenticated") {
     return (
       <div className={styles["login-form__loading"]}>
         <div className={styles["login-form__spinner"]}></div>
-        <p className={styles["login-form__loading-text"]}>
-          {status === "authenticated" && isLaborante && check.state !== "idle"
-            ? "Verificando tu estado…"
-            : "Verificando sesión…"}
-        </p>
+        <p className={styles["login-form__loading-text"]}>Verificando sesión…</p>
       </div>
     );
   }

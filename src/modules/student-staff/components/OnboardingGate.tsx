@@ -18,7 +18,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../providers/auth-provider";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useOnboarding } from "../providers/onboarding-provider";
 import { useStaffProfileCheck } from "../hooks/useStaffProfileCheck";
 

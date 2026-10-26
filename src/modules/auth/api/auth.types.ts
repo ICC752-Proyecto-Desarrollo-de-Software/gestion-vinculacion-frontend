@@ -1,14 +1,13 @@
 import type { User } from "firebase/auth";
 
 import type { AuthSession } from "@/modules/auth/types/session";
-import type {
-  StaffProfileCreate,
-  StaffProfileResponse,
-} from "@/modules/auth/types/student-profile";
 
 /**
- * Contrato de la API de autenticación/onboarding.
+ * Contrato de la API de autenticación.
  * Lo implementan `auth.api.ts` (backend real) y `auth.mock.ts` (simulado).
+ *
+ * Lo relacionado con el perfil del laborante (onboarding, historial,
+ * constancias) vive en `@/modules/student-staff/api`.
  */
 export interface AuthApi {
   /**
@@ -24,34 +23,4 @@ export interface AuthApi {
    * if (!session) await signOut(auth);
    */
   verifySession(user: User): Promise<AuthSession | null>;
-
-  /**
-   * Consulta si el laborante autenticado ya tiene perfil de registro.
-   *
-   * Se llama antes de mostrar el onboarding para no pedirle el formulario
-   * a quien ya completó el proceso.
-   *
-   * @returns El perfil con su estado; `status: "sin_perfil"` si aún no registró.
-   * @throws {ApiError} Si la red o el backend fallan (el caller decide el fallback).
-   *
-   * @example
-   * const me = await authApi.getMyStaffProfile(user);
-   * if (me.status !== "sin_perfil") router.replace("/");
-   */
-  getMyStaffProfile(user: User): Promise<StaffProfileResponse>;
-
-  /**
-   * Registra el perfil del laborante al terminar el onboarding (pasos 1 y 2).
-   *
-   * @returns El perfil creado (`StaffProfileResponse`, estado `"pendiente"`).
-   * @throws {ApiError} Con un mensaje apto para la UI si el backend rechaza o falla la red.
-   *
-   * @example
-   * const created = await authApi.createStaffProfile(user, profile);
-   * console.log(created.status); // "pendiente"
-   */
-  createStaffProfile(
-    user: User,
-    profile: StaffProfileCreate,
-  ): Promise<StaffProfileResponse>;
 }

@@ -7,7 +7,7 @@ Incluye:
 - onboarding de 3 pasos para estudiantes/laborantes
 - dashboard por rol
 - calendario de actividades sincronizado con un backend FastAPI
-- estructura modular por dominio (`auth`, `activities/calendar`, `dashboard`)
+- estructura modular por dominio (`auth`, `student-staff`, `activities/calendar`, `academics`, `dashboard`)
 
 ## Stack
 
@@ -173,7 +173,8 @@ perfil del laborante, cada entrada a `/historial` o `/constancias`
 dispararía una **segunda** llamada a `GET /student-staff/me` (una del layout
 `(dashboard)` y otra del guard anidado). Verificación: en la pestaña Network
 debe aparecer **una** sola llamada a ese endpoint por carga. Hoy ese endpoint
-solo lo piden el onboarding (`OnboardingGate`) y el login (`LoginForm`), así
+solo lo piden `OnboardingGate` (onboarding) y `PostLoginRedirect` (tras el
+login), así
 que la prueba sirve como test de regresión si `RoleGuard` crece.
 
 #### Matriz ruta → rol
@@ -212,19 +213,37 @@ src/
 │   ├── auth-errors.ts
 │   └── utils.ts
 ├── modules/
+│   ├── academics/
 │   ├── auth/
 │   ├── activities/
-│   └── dashboard/
+│   ├── dashboard/
+│   └── student-staff/
 └── ...
 ```
 
 ### `src/modules/auth`
 
 Contiene:
-- `api/auth.api.ts`: llamadas HTTP reales
+- `api/auth.api.ts`: `GET /auth/verify` (sesión)
 - `providers/auth-provider.tsx`: sesión global del usuario
-- `providers/onboarding-provider.tsx`: estado del onboarding
-- `components/*`: formularios, guard, validaciones, errores inline
+- `components/*`: `LoginForm`, guards (`AuthGuard`, `RoleGuard`)
+
+Depende solo de sí mismo: **no** importa `student-staff`. El estado del perfil
+del laborante se consulta desde la capa `app` (`PostLoginRedirect` en
+`(auth)/login/`), lo que evita un ciclo de dependencias entre módulos.
+
+### `src/modules/student-staff`
+
+Módulo del perfil del laborante (espejo del backend `student_staff`):
+
+- `api/student-staff.api.ts`: `GET /student-staff/me`, `POST /student-staff/profile`
+- `providers/onboarding-provider.tsx`: borrador del onboarding (localStorage)
+- `hooks/useStaffProfileCheck.ts`: estado del perfil (`sin_perfil`, `pendiente`, …)
+- `components/*`: `OnboardingGate`, `FieldError`
+- `validation.ts`: reglas de los formularios (RUT, teléfono, fechas)
+- `types/student-profile.ts`: DTOs del perfil
+
+Importa `auth` (para leer la sesión) pero no es importado por `auth`.
 
 ### `src/modules/activities/calendar`
 
@@ -250,7 +269,7 @@ muestra el formulario igual (el backend rechaza duplicados con `409`).
 Se guarda el borrador en estado local y se envía al backend con:
 
 ```ts
-await authApi.createStaffProfile(user, profile)
+await studentStaffApi.createStaffProfile(user, profile)
 ```
 
 que termina haciendo:

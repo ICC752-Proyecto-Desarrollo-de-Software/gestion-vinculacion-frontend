@@ -4,8 +4,9 @@
  * Hook que consulta `GET /student-staff/me` para saber si el laborante
  * autenticado ya tiene perfil de registro.
  *
- * Lo usan el `LoginForm` (elegir a dónde redirigir tras iniciar sesión) y el
- * `OnboardingGate` (no mostrar el formulario a quien ya registró).
+ * Lo usan el `PostLoginRedirect` (elegir a dónde redirigir tras iniciar
+ * sesión, en la capa `app`) y el `OnboardingGate` (no mostrar el formulario
+ * a quien ya registró).
  *
  * Estados:
  *  - `idle`   : aún no se ejecutó (deshabilitado o sin usuario).
@@ -18,8 +19,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAuth } from "../providers/auth-provider";
-import { authApi } from "../api";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { studentStaffApi } from "../api";
 import type { StaffProfileStatus } from "../types/student-profile";
 
 /** Fase de la verificación de estado del laborante. */
@@ -48,7 +49,7 @@ export function useStaffProfileCheck(enabled: boolean): StaffProfileCheck {
     if (!user) return;
     setState("loading");
     try {
-      const me = await authApi.getMyStaffProfile(user);
+      const me = await studentStaffApi.getMyStaffProfile(user);
       console.log("[onboarding] estado del laborante", me.status); // TEMP: observar estado
       setProfileStatus(me.status);
       setState("ready");

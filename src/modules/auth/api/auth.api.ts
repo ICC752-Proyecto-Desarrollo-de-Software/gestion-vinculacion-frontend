@@ -1,16 +1,15 @@
 /**
- * Implementación real (HTTP) de la API de autenticación/onboarding.
+ * Implementación real (HTTP) de la API de autenticación.
  *
  * Usa `request` de `@/lib/api`, que nunca redirige a `/login`, por lo que es
  * seguro llamarla en medio del proceso de login/registro sin provocar bucles.
  */
 
 import type { AuthSession } from "@/modules/auth/types/session";
-import type { StaffProfileResponse } from "@/modules/auth/types/student-profile";
 
 import type { AuthApi } from "./auth.types";
 import { request } from "@/lib/api/http";
-import { hasStatus, SESSION_EXPIRED_MESSAGE } from "@/lib/api/errors";
+import { hasStatus } from "@/lib/api/errors";
 
 /**
  * Valida y normaliza la respuesta de `/auth/verify`.
@@ -49,24 +48,5 @@ export const authHttpApi: AuthApi = {
     }
 
     return toAuthSession(data);
-  },
-
-  async getMyStaffProfile(user) {
-    // `GET /student-staff/me` responde 200 siempre: con perfil (status real)
-    // o con `status: "sin_perfil"` si el laborante aún no registró.
-    return await request<StaffProfileResponse>("/student-staff/me", {
-      user,
-      fallbackMessage: "No se pudo verificar tu estado",
-    });
-  },
-
-  async createStaffProfile(user, profile) {
-    return await request<StaffProfileResponse>("/student-staff/profile", {
-      user,
-      method: "POST",
-      body: profile,
-      errorMessages: { 403: SESSION_EXPIRED_MESSAGE },
-      fallbackMessage: "No se pudo guardar el perfil",
-    });
   },
 };
