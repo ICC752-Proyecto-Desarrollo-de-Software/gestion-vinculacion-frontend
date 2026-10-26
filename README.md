@@ -7,7 +7,7 @@ Incluye:
 - onboarding de 3 pasos para estudiantes/laborantes
 - dashboard por rol
 - calendario de actividades sincronizado con un backend FastAPI
-- estructura modular por dominio (`auth`, `student-staff`, `activities/calendar`, `academics`, `dashboard`)
+- estructura modular por dominio (`auth`, `student-staff`, `activities`, `calendar`, `academics`, `dashboard`)
 
 ## Stack
 
@@ -79,14 +79,14 @@ Por eso, en el código frontend se usan rutas relativas al backend sin incluir `
 ```ts
 request("/auth/verify", { user })
 request("/student-staff/profile", { user, method: "POST", body: profile })
-request("/calendar/events", { user })
+request("/activities/", { user })
 ```
 
 Esto termina llamando a:
 
 - `GET /api/auth/verify`
 - `POST /api/student-staff/profile`
-- `GET /api/calendar/events`
+- `GET /api/activities/`
 
 Importante: `GET /health` no forma parte del patrón de este proyecto, porque el cliente ya agrega el prefijo `/api` por defecto. Si el backend expone `/health`, se debe consumir fuera del helper `request()` o ajustando el cliente para ese caso específico.
 
@@ -114,16 +114,17 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 | `GET` | `/academic/faculties` | `/api/academic/faculties` | listar facultades (select del paso 2) |
 | `GET` | `/academic/degrees` | `/api/academic/degrees` | listar carreras (select del paso 2) |
 
-### Calendario
+### Actividades
 
 | Método | Ruta del cliente | Ruta backend final | Uso |
 |---|---|---|---|
-| `GET` | `/calendar/status` | `/api/calendar/status` | estado del calendario |
-| `GET` | `/calendar/events` | `/api/calendar/events` | listar eventos |
-| `POST` | `/calendar/events` | `/api/calendar/events` | crear evento |
-| `GET` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | obtener evento |
-| `PATCH` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | actualizar evento |
-| `DELETE` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | eliminar evento |
+| `GET` | `/activities/` | `/api/activities/` | listar actividades (`{ items, total_count }`) |
+| `POST` | `/activities/` | `/api/activities/` | crear actividad (requiere rol coordinador) |
+| `DELETE` | `/activities/{id_activity}` | `/api/activities/{id_activity}` | cancelación lógica (rol coordinador) |
+
+> El backend expone además endpoints exclusivos para la conectividad con
+> Google Calendar; el frontend **no** los usa ni está planeado implementarlos,
+> por lo que no existen rutas `/calendar/*` en el cliente.
 
 ## Arquitectura de autenticación
 
@@ -214,8 +215,9 @@ src/
 │   └── utils.ts
 ├── modules/
 │   ├── academics/
-│   ├── auth/
 │   ├── activities/
+│   ├── auth/
+│   ├── calendar/
 │   ├── dashboard/
 │   └── student-staff/
 └── ...
@@ -245,13 +247,38 @@ Módulo del perfil del laborante (espejo del backend `student_staff`):
 
 Importa `auth` (para leer la sesión) pero no es importado por `auth`.
 
-### `src/modules/activities/calendar`
+### `src/modules/activities` (dominio)
 
-Contiene:
-- `api/calendar.api.ts`: llamadas a eventos del calendario
-- `providers/calendar-store.tsx`: estado del calendario en la app
-- `components/*`: calendario, modal, formulario, mini calendario
-- `types/*`: tipos de dominio y DTOs
+```text
+src/modules/activities/
+├─ api/     activities.api.ts → GET/POST/DELETE /activities/ (+ mock, DTOs, mapper)
+├─ types/   activity.ts: modelo compartido (Activity, ActivityType, ActivityStatus, ACTIVITY_TYPES)
+├─ hooks/   useActivities: consulta por rango (events, loading, error, createActivity)
+└─ lib/     date.ts: monthWindow(date) → ventana de consulta (mes visible ±1)
+```
+
+### `src/modules/calendar` (vista)
+
+```text
+src/modules/calendar/
+├─ components/  Calendar, MiniCalendar, ActivityFormModal, EventPill, NewActivityButton, …
+├─ providers/   calendar-store: solo la fecha visible (date/setDate)
+├─ hooks/       useNow (reloj para "ahora")
+├─ lib/         fechas, colores, formatos, métricas y layout de eventos
+└─ types/       CalendarView, CalendarSlot
+```
+
+**Regla de dependencias**
+
+- la vista (`calendar`) importa al dominio (`activities`) y a `components/ui`;
+  **no** importa `auth`.
+- el dominio (`activities`) importa `lib/api` y `auth` (para el `user` de la
+  sesión); no importa a nadie más.
+- `auth` no importa `activities` ni `calendar` → **sin ciclos posibles**.
+- las vistas futuras (historial, trazabilidad, próximas actividades del
+  inicio) importan `activities` (dominio) y **nunca** `calendar`.
+- el rol se consulta en la capa que decide la UI (página o dashboard), no
+  dentro de la vista del calendario.
 
 ## Onboarding
 
@@ -280,17 +307,20 @@ POST /api/student-staff/profile
 
 ## Calendario
 
-El calendario usa un `CalendarStateProvider` que:
+La vista del calendario (`src/modules/calendar`) separa datos de navegación:
 
-- obtiene eventos desde el backend
-- permite crear y eliminar actividades
-- resuelve permisos por rol
-- sincroniza la vista de calendario con el estado global
+- `CalendarStateProvider` (`calendar/providers/calendar-store`): solo la
+  fecha visible (`date`/`setDate`), compartida entre el MiniCalendar y la
+  grilla. No toca el backend ni `auth`.
+- `useActivities(monthWindow(date))` (dominio `activities`): trae las
+  actividades del rango, expone `loading`/`error` y `createActivity`. Es el
+  mismo hook que usan los dashboards y usarán historial/trazabilidad.
 
 ### Permisos
 
-- Coordinadores pueden crear, editar y eliminar eventos.
-- Laborantes pueden ver eventos, pero no deben poder mutarlos.
+- Coordinadores pueden crear y cancelar actividades (el rol se consulta en la
+  página `/calendario` o en el dashboard, no en la vista).
+- Laborantes pueden ver actividades, pero no deben poder mutarlas.
 
 ## Modo mock
 

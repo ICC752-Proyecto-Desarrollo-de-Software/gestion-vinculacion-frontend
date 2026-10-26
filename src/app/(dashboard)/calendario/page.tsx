@@ -1,25 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
-import { CalendarEvent, CalendarSlot } from "@/modules/activities/calendar/types/types";
-import NewActivityButton from "@/modules/activities/calendar/components/NewActivityButton/NewActivityButton";
-import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
-import Calendar from "@/modules/activities/calendar/components/Calendar/Calendar";
-import ActivityFormModal from "@/modules/activities/calendar/components/ActivityFormModal/ActivityFormModal";
+import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
+import type { CalendarSlot } from "@/modules/calendar/types/types";
+import type { Activity } from "@/modules/activities/types/activity";
+import { useActivities } from "@/modules/activities/hooks/useActivities";
+import { monthWindow } from "@/modules/activities/lib/date";
+import { parseLocal } from "@/modules/calendar/lib/date";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import NewActivityButton from "@/modules/calendar/components/NewActivityButton/NewActivityButton";
+import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
+import Calendar from "@/modules/calendar/components/Calendar/Calendar";
+import ActivityFormModal from "@/modules/calendar/components/ActivityFormModal/ActivityFormModal";
 
 import styles from "./page.module.css";
 
 export default function CalendarioPage() {
-  const {
-    events,
-    date,
-    setDate,
-    canCreateActivity,
-    loading,
-    error,
-    createActivity,
-  } = useCalendarState();
+  // Vista: solo la fecha visible; los datos salen del dominio.
+  const { date, setDate } = useCalendarState();
+  const { events, loading, error, createActivity } = useActivities(monthWindow(date));
+  
+  // El rol se consulta en la página (capa app), no dentro de la vista.
+  const { session } = useAuth();
+  const canCreateActivity = session?.role === "coordinador";
+
   const [form, setForm] = useState<{ open: boolean; slot?: CalendarSlot }>({ open: false });
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -31,15 +35,17 @@ export default function CalendarioPage() {
 
   const closeForm = () => setForm({ open: false });
 
-  const handleCreateActivity = async (event: CalendarEvent) => {
+  const handleCreateActivity = async (event: Activity) => {
     try {
       setActionError(null);
-      await createActivity(event);
+      const created = await createActivity(event);
+      // Llevar la vista al mes de la actividad recién creada
+      setDate(parseLocal(created.start));
       closeForm();
     } catch (err: unknown) {
       console.error("Error al crear actividad:", err);
       const msg =
-        err instanceof Error ? err.message : "Error al programar la actividad en Google Calendar.";
+        err instanceof Error ? err.message : "Error al crear la actividad.";
       setActionError(msg);
       alert(msg);
     }
@@ -55,7 +61,7 @@ export default function CalendarioPage() {
         </div>
         {loading && (
           <span className="text-xs text-zinc-500 animate-pulse">
-            Sincronizando con Google Calendar...
+            Sincronizando actividades…
           </span>
         )}
       </div>

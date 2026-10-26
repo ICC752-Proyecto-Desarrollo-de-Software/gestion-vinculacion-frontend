@@ -1,7 +1,7 @@
 import AuthGuard from "@/modules/auth/components/AuthGuard";
 import Sidebar from "@/components/layout/Sidebar/Sidebar";
 import PageSkeleton from "@/components/layout/PageSkeleton/PageSkeleton";
-import { CalendarStateProvider } from "@/modules/activities/calendar/providers/calendar-store";
+import { CalendarStateProvider } from "@/modules/calendar/providers/calendar-store";
 import styles from "./layout.module.css";
 
 export default function DashboardLayout({

@@ -10,8 +10,11 @@ import {
 } from "lucide-react";
 import Kpi from "@/components/ui/Kpi/Kpi";
 import Activity from "@/components/ui/Activity/Activity";
-import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
-import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
+import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
+import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
+import { useActivities } from "@/modules/activities/hooks/useActivities";
+import { monthWindow } from "@/modules/activities/lib/date";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
 
@@ -36,7 +39,12 @@ const activitiesData = [
 ];
 
 export default function CoordinadorDashboard() {
-  const { events, date, setDate, canCreateActivity } = useCalendarState();
+  const { date, setDate } = useCalendarState();
+  // Datos de actividades en el dominio; la fecha de navegación, en la vista.
+  const { events } = useActivities(monthWindow(date));
+  // El rol se consulta aquí (dónde se decide la UI), no dentro de la vista.
+  const { session } = useAuth();
+  const canCreateActivity = session?.role === "coordinador";
 
   return (
     <div className={styles.dashboard}>
