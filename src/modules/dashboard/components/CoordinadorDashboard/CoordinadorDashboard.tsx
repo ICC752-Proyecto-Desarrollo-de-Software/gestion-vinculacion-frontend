@@ -17,6 +17,7 @@ import { monthWindow } from "@/modules/activities/lib/date";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
+import shared from "@/styles/shared.module.css";
 
 const metricsData = [
   { title: "Cantidad de colegios visitados", value: 24, icon: Building2 },
@@ -78,7 +79,7 @@ export default function CoordinadorDashboard() {
               {canCreateActivity && (
                 <button
                   type="button"
-                  className={`${styles.dashboard__button} ${styles["dashboard__button--primary"]}`}
+                  className={`${styles.dashboard__button} ${shared["btn-primary"]}`}
                 >
                   <Plus size={16} />
                   Crear Actividad
@@ -86,13 +87,13 @@ export default function CoordinadorDashboard() {
               )}
               <button
                 type="button"
-                className={`${styles.dashboard__button} ${styles["dashboard__button--secondary"]}`}
+                className={`${styles.dashboard__button} ${shared["btn-secondary"]}`}
               >
                 <FileText
                   size={16}
                   className={styles["dashboard__button-icon"]}
                 />
-                Generar Informes
+                Obtener Informes
               </button>
             </div>
           </div>

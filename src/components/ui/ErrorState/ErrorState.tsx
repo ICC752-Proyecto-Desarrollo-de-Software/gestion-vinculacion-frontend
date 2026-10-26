@@ -1,4 +1,5 @@
 import styles from "./ErrorState.module.css";
+import shared from "@/styles/shared.module.css";
 
 interface ErrorStateProps {
   /** Título del bloque (por defecto genérico). */
@@ -22,7 +23,7 @@ export default function ErrorState({
   onRetry,
 }: ErrorStateProps) {
   return (
-    <div className={styles["error-state"]} role="alert">
+    <div className={`${shared["card"]} ${styles["error-state"]}`} role="alert">
       <div className={styles["error-state__badge"]} aria-hidden="true">
         !
       </div>
@@ -32,7 +33,7 @@ export default function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className={styles["error-state__button"]}
+          className={`${shared["btn-accent"]} ${styles["error-state__button"]}`}
         >
           Reintentar
         </button>

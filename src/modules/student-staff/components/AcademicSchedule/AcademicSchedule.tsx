@@ -1,4 +1,5 @@
 import styles from "./AcademicSchedule.module.css";
+import shared from "@/styles/shared.module.css";
 
 const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -137,10 +138,13 @@ const datosHorario = [
 
 export default function AcademicSchedule() {
   return (
-    <div className={styles["academic-schedule"]}>
+    <div className={`${shared["card"]} ${styles["academic-schedule"]}`}>
       <div className={styles["academic-schedule__header"]}>
         <h3 className={styles["academic-schedule__title"]}>Horario académico</h3>
-        <button type="button" className={styles["academic-schedule__button"]}>
+        <button 
+          type="button" 
+          className={`${shared["btn-primary"]} ${styles["academic-schedule__button"]}`}
+        >
           Actualizar
         </button>
       </div>

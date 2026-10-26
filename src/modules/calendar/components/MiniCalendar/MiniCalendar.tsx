@@ -9,6 +9,7 @@ import { colorVars } from "@/modules/calendar/lib/colors";
 import { useNow } from "@/modules/calendar/hooks/useNow";
 import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
 import styles from "./MiniCalendar.module.css";
+import shared from "@/styles/shared.module.css";
 
 export interface MiniCalendarProps {
   events?: Activity[];
@@ -127,7 +128,7 @@ export default function MiniCalendar({
   const dayKey = dayModal?.key;
 
   return (
-    <div className={styles["m-cal"]}>
+    <div className={`${shared["card"]} ${styles["m-cal"]}`}>
       <header className={styles["m-cal__header"]}>
         <button
           type="button"

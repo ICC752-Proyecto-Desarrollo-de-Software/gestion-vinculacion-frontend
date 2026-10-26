@@ -42,28 +42,8 @@
 /* Vínculo de vuelta al dashboard */
 .not-found__link {
   margin-top: 1.5rem;
-  padding: 0.625rem 1.25rem;
 
-  border-radius: 0.75rem;
-  background-color: var(--color-accent);
-
-  color: var(--color-text-on-accent);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  line-height: 1.25rem;
   text-decoration: none;
-
-  transition: opacity 150ms ease;
-}
-
-.not-found__link:hover {
-  opacity: 0.85;
-}
-
-.not-found__link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 2px;
 }
 
 @media (max-width: 480px) {

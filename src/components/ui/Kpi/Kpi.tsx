@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./Kpi.module.css";
+import shared from "@/styles/shared.module.css";
 
 interface MetricCardProps {
   title: string;
@@ -9,7 +10,7 @@ interface MetricCardProps {
 
 export default function Kpi({ title, value, icon: Icon }: MetricCardProps) {
   return (
-    <div className={styles.kpi}>
+    <div className={`${shared["card"]} ${styles["kpi"]}`}>
       <div className={styles["kpi__header"]}>
         <span className={styles["kpi__title"]}>{title}</span>
         <div className={styles["kpi__icon"]}>

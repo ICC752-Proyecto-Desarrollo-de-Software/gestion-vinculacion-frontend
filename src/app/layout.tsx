@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/modules/auth/providers/auth-provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Configuración de Roboto
+const roboto = Roboto({
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
+  variable: "--font-roboto",
 });
 
 const geistMono = Geist_Mono({
@@ -22,10 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${roboto.variable} ${geistMono.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body>
+      <body className={roboto.className}>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

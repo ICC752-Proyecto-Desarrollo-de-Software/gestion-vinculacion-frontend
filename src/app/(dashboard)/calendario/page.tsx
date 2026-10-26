@@ -14,6 +14,7 @@ import Calendar from "@/modules/calendar/components/Calendar/Calendar";
 import ActivityFormModal from "@/modules/calendar/components/ActivityFormModal/ActivityFormModal";
 
 import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 export default function CalendarioPage() {
   // Vista: solo la fecha visible; los datos salen del dominio.
@@ -52,10 +53,10 @@ export default function CalendarioPage() {
   };
 
   return (
-    <div className={styles["page"]}>
+    <>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className={styles["page__title"]}>
+          <h1 className={shared["page__title"]}>
             Calendario
           </h1>
         </div>
@@ -73,7 +74,7 @@ export default function CalendarioPage() {
       )}
 
       {canCreateActivity && (
-        <div className="mt-2">
+        <div className="mt-4">
           <NewActivityButton onClick={() => openForm()} />
         </div>
       )}
@@ -100,6 +101,6 @@ export default function CalendarioPage() {
           onSubmit={handleCreateActivity}
         />
       )}
-    </div>
+    </>
   );
 }

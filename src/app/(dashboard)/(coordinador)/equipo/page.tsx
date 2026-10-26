@@ -1,12 +1,12 @@
-import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 export default function EquipoPage() {
   return (
-    <div className={styles["page"]}>
-      <h1 className={styles["page__title"]}>
+    <>
+      <h1 className={shared["page__title"]}>
         Equipo
       </h1>
-    </div>
+    </>
   );
 }
 

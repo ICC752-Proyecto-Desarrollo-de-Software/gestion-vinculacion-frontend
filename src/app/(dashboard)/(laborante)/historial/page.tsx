@@ -1,12 +1,12 @@
-import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 export default function HistorialPage() {
   return (
-    <div className={styles["page"]}>
-      <h1 className={styles["page__title"]}>
+    <>
+      <h1 className={shared["page__title"]}>
         Historial de Actividades
       </h1>
-    </div>
+    </>
   );
 }
 

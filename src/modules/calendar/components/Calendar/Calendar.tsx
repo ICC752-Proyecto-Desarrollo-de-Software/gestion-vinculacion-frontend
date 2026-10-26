@@ -10,6 +10,7 @@ import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
 import MonthView from "./MonthView/MonthView";
 import TimeGrid from "./TimeGrid/TimeGrid";
 import styles from "./Calendar.module.css";
+import shared from "@/styles/shared.module.css";
 
 export type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types";
 
@@ -41,9 +42,9 @@ type ModalState =
 
 const NO_EVENTS: Activity[] = [];
 const VIEWS: { id: CalendarView; label: string }[] = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
+  { id: "day", label: "Día" },
+  { id: "week", label: "Semana" },
+  { id: "month", label: "Mes" },
 ];
 
 export default function Calendar({
@@ -138,14 +139,14 @@ export default function Calendar({
 
   return (
     <section
-      className={`${styles.cal}${onSlotClick ? ` ${styles["cal--clickable"]}` : ""}`}
+      className={`${shared["card"]} ${styles.cal}${onSlotClick ? ` ${styles["cal--clickable"]}` : ""}`}
       style={rootStyle}
       aria-label="Calendar"
     >
       <header className={styles.cal__toolbar}>
         <div className={styles.cal__nav}>
           <button type="button" className={styles.cal__today} onClick={() => setDate(new Date())}>
-            Today
+            Hoy
           </button>
           <button
             type="button"

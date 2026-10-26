@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import styles from "./AnotationsSection.module.css";
+import shared from "@/styles/shared.module.css";
 
 interface Anotacion {
   id: number;
@@ -40,7 +41,7 @@ export default function AnotacionesSection({
       <button
         type="button"
         onClick={onAddClick}
-        className={styles["annotations-section__button"]}
+        className={`${shared["btn-primary"]} ${styles["annotations-section__button"]}`}
       >
         <span>Añadir anotación</span>
         <Plus size={16} />
