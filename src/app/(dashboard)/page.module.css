@@ -3,30 +3,3 @@
 .page {
   padding: 2rem;
 }
-
-/* Contenedor del estado de carga */
-.dashboard-page__loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  height: 16rem;
-  width: 100%;
-}
-
-/* Texto del estado de carga */
-.dashboard-page__loading-text {
-  margin: 0;
-
-  color: var(--color-text-muted);
-  font-size: var(--font-size-base);
-  line-height: 1.25rem;
-  font-weight: 400;
-}
-
-/* Accesibilidad: contraste y adaptación */
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-page__loading {
-    scroll-behavior: auto;
-  }
-}
