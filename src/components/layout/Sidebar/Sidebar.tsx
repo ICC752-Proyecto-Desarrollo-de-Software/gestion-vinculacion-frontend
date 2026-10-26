@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
+import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import {
   Home,
   LayoutGrid,
@@ -38,6 +39,13 @@ interface MenuItem {
   subItems?: SubMenuItem[];
 }
 
+/**
+ * Fuente de verdad de qué ruta pertenece a cuál rol: los route groups
+ * `src/app/(dashboard)/(coordinador)/` y `src/app/(dashboard)/(laborante)/`.
+ * Estos menús solo filtran la UI; la protección real de la URL vive en los
+ * layouts de cada grupo (`RoleGuard`). Al agregar una ruta de gestión, crearla
+ * dentro del grupo que corresponda a su rol.
+ */
 // Menú para Coordinador
 const menuItemsCoordinador: MenuItem[] = [
   { name: "Inicio", href: "/", icon: Home },
@@ -70,14 +78,22 @@ const menuItemsLaborante: MenuItem[] = [
   { name: "Constancias", href: "/constancias", icon: FileCheck },
 ];
 
+/** Menú vacío mientras no hay sesión: evita pintar el menú de un rol equivocado. */
+const EMPTY_MENU: MenuItem[] = [];
+
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { session } = useAuth();
+  const { session, status } = useAuth();
 
   // Seleccionar los ítems según el rol del usuario autenticado
+  const isAuthenticated = status === "authenticated";
   const isLaborante = session?.role === "laborante";
-  const menuItems = isLaborante ? menuItemsLaborante : menuItemsCoordinador;
+  const menuItems = !isAuthenticated
+    ? EMPTY_MENU
+    : isLaborante
+      ? menuItemsLaborante
+      : menuItemsCoordinador;
 
   // Estado para abrir/cerrar el sidebar en móviles
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -151,8 +167,17 @@ export default function Sidebar() {
             </button>
           </div>
 
-          <nav className={styles["sidebar__nav"]}>
-            {menuItems.map((item) => {
+          <nav className={styles["sidebar__nav"]} aria-busy={!isAuthenticated}>
+            {!isAuthenticated && (
+              /* Sesión resolviendo: nunca pintar el menú de un rol equivocado */
+              <>
+                <Skeleton height="2.5rem" radius="0.75rem" />
+                <Skeleton height="2.5rem" radius="0.75rem" />
+                <Skeleton height="2.5rem" radius="0.75rem" />
+                <Skeleton height="2.5rem" radius="0.75rem" />
+              </>
+            )}
+            {isAuthenticated && menuItems.map((item) => {
               const Icon = item.icon;
               const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
               const isParentActive = isSubItemActive(item.subItems);
@@ -223,13 +248,19 @@ export default function Sidebar() {
         </div>
 
         <div className={styles["sidebar__footer"]}>
-          {session && (
+          {session ? (
             <div className={styles["sidebar__profile"]}>
               <p className={styles["sidebar__profile-name"]}>{session.name || session.email}</p>
               <div className={styles["sidebar__profile-status"]}>
                 <span className={styles["sidebar__profile-dot"]}></span>
                 <span className={styles["sidebar__profile-role"]}>{session.role}</span>
               </div>
+            </div>
+          ) : (
+            /* Perfil aún no resuelto */
+            <div className={styles["sidebar__profile"]}>
+              <Skeleton width="70%" height="0.75rem" />
+              <Skeleton width="40%" height="0.75rem" className={styles["sidebar__profile-skeleton-gap"]} />
             </div>
           )}
 

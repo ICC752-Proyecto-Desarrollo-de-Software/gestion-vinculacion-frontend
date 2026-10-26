@@ -8,6 +8,11 @@
  *
  * Importante: protege la interfaz, no los datos. La seguridad real la
  * garantiza el backend validando el ID token en cada petición.
+ *
+ * La autorización **por ruta** (qué vistas ve cada rol) no vive aquí: la
+ * resuelven los route groups `src/app/(dashboard)/(coordinador)/` y
+ * `src/app/(dashboard)/(laborante)/` mediante `RoleGuard`, anidados dentro del
+ * `AuthGuard` del layout del dashboard.
  */
 
 import { useRouter } from "next/navigation";
@@ -20,13 +25,16 @@ import { UserRole } from "../types/session";
  * Envuelve contenido que requiere sesión (y opcionalmente un rol).
  *
  * Comportamiento según `status` y `requiredRole`:
- *  - `loading`: muestra "Cargando…" (no redirige aún).
- *  - `unauthenticated`: redirige a `/login` y muestra "Cargando…" mientras tanto.
+ *  - `loading`: muestra `fallback` (por defecto "Cargando…"; no redirige aún).
+ *  - `unauthenticated`: redirige a `/login` y muestra `fallback` mientras tanto.
  *  - `authenticated` + rol distinto al requerido: redirige a `/` (dashboard).
  *  - `authenticated` + rol correcto (o sin `requiredRole`): renderiza `children`.
  *
  * @param props.children - Contenido protegido.
  * @param props.requiredRole - Rol mínimo/exacto requerido para ver el contenido.
+ * @param props.fallback - Contenido mientras resuelve (por defecto
+ *   `"Cargando…"`). El dashboard pasa un skeleton para mantener el layout
+ *   visible durante la carga.
  *
  * @example
  * // app/(dashboard)/layout.tsx
@@ -41,9 +49,11 @@ import { UserRole } from "../types/session";
 export default function AuthGuard({
   children,
   requiredRole,
+  fallback,
 }: {
   children: React.ReactNode;
   requiredRole?: UserRole | UserRole[];
+  fallback?: React.ReactNode;
 }) {
   const { status, session } = useAuth();
   const router = useRouter();
@@ -67,6 +77,8 @@ export default function AuthGuard({
     }
   }, [status, hasRequiredRole, router]);
 
-  if (status !== "authenticated" || !hasRequiredRole) return <p>Cargando…</p>;
+  if (status !== "authenticated" || !hasRequiredRole) {
+    return <>{fallback ?? <p>Cargando…</p>}</>;
+  }
   return <>{children}</>;
 }

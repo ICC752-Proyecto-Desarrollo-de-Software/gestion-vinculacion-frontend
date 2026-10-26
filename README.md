@@ -7,7 +7,7 @@ Incluye:
 - onboarding de 3 pasos para estudiantes/laborantes
 - dashboard por rol
 - calendario de actividades sincronizado con un backend FastAPI
-- estructura modular por dominio (`auth`, `activities/calendar`, `dashboard`)
+- estructura modular por dominio (`auth`, `student-staff`, `activities`, `calendar`, `academics`, `dashboard`)
 
 ## Stack
 
@@ -79,14 +79,14 @@ Por eso, en el código frontend se usan rutas relativas al backend sin incluir `
 ```ts
 request("/auth/verify", { user })
 request("/student-staff/profile", { user, method: "POST", body: profile })
-request("/calendar/events", { user })
+request("/activities/", { user })
 ```
 
 Esto termina llamando a:
 
 - `GET /api/auth/verify`
 - `POST /api/student-staff/profile`
-- `GET /api/calendar/events`
+- `GET /api/activities/`
 
 Importante: `GET /health` no forma parte del patrón de este proyecto, porque el cliente ya agrega el prefijo `/api` por defecto. Si el backend expone `/health`, se debe consumir fuera del helper `request()` o ajustando el cliente para ese caso específico.
 
@@ -114,16 +114,17 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 | `GET` | `/academic/faculties` | `/api/academic/faculties` | listar facultades (select del paso 2) |
 | `GET` | `/academic/degrees` | `/api/academic/degrees` | listar carreras (select del paso 2) |
 
-### Calendario
+### Actividades
 
 | Método | Ruta del cliente | Ruta backend final | Uso |
 |---|---|---|---|
-| `GET` | `/calendar/status` | `/api/calendar/status` | estado del calendario |
-| `GET` | `/calendar/events` | `/api/calendar/events` | listar eventos |
-| `POST` | `/calendar/events` | `/api/calendar/events` | crear evento |
-| `GET` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | obtener evento |
-| `PATCH` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | actualizar evento |
-| `DELETE` | `/calendar/events/{event_id}` | `/api/calendar/events/{event_id}` | eliminar evento |
+| `GET` | `/activities/` | `/api/activities/` | listar actividades (`{ items, total_count }`) |
+| `POST` | `/activities/` | `/api/activities/` | crear actividad (requiere rol coordinador) |
+| `DELETE` | `/activities/{id_activity}` | `/api/activities/{id_activity}` | cancelación lógica (rol coordinador) |
+
+> El backend expone además endpoints exclusivos para la conectividad con
+> Google Calendar; el frontend **no** los usa ni está planeado implementarlos,
+> por lo que no existen rutas `/calendar/*` en el cliente.
 
 ## Arquitectura de autenticación
 
@@ -146,6 +147,52 @@ La autenticación se compone de:
 
 - `AuthGuard` restringe acceso por sesión.
 - El guard no redirige por errores del backend de forma silenciosa; el cliente maneja la respuesta y puede cerrar la sesión si corresponde.
+- La autorización **por ruta** vive en los route groups del dashboard:
+  `RoleGuard` en el layout de `(coordinador)` o `(laborante)` redirige a `/`
+  cuando el rol no coincide. El backend sigue siendo la autoridad (`403`).
+- El shell del dashboard (sidebar, footer y área de contenido) se pinta
+  **siempre**: los guards solo cubren el contenido de `<main>` y, mientras
+  resuelven, muestran un skeleton (`PageSkeleton`) en vez de una pantalla en
+  blanco. El menú del sidebar muestra placeholders hasta conocer el rol, para
+  no pintar el menú de un rol equivocado.
+
+#### `AuthGuard` vs `RoleGuard`
+
+| | `AuthGuard` | `RoleGuard` |
+|---|---|---|
+| Pregunta | ¿hay sesión válida? (con `requiredRole` opcional) | ¿es este rol? (`requiredRole` es obligatorio) |
+| Sin sesión | `router.replace("/login")` | `router.replace("/login")` (defensa; en la práctica no ocurre: el `AuthGuard` externo ya redirigió) |
+| Rol distinto | `router.replace("/")` solo si se pasó `requiredRole` | `router.replace("/")`, es su único trabajo |
+| Dónde se usa | fronteras de la app: layout `(dashboard)`, layout del onboarding | dentro de un layout ya autenticado: grupos `(coordinador)` / `(laborante)` |
+| Render | muestra `"Cargando…"` hasta decidir | mismo patrón, sin parpadeo del contenido denegado |
+| Peticiones que dispara | ninguna hoy (solo lee la sesión de `AuthProvider`) | ninguna, y **no debe** sumar lógica de perfil |
+
+`RoleGuard` existe por responsabilidad y por costo de red: separa "¿hay
+sesión?" de "¿este rol puede ver esta ruta?". Si se protegiera por rol
+reutilizando `AuthGuard` dentro del grupo, y ese guard llegara a consultar el
+perfil del laborante, cada entrada a `/historial` o `/constancias`
+dispararía una **segunda** llamada a `GET /student-staff/me` (una del layout
+`(dashboard)` y otra del guard anidado). Verificación: en la pestaña Network
+debe aparecer **una** sola llamada a ese endpoint por carga. Hoy ese endpoint
+solo lo piden `OnboardingGate` (onboarding) y `PostLoginRedirect` (tras el
+login), así
+que la prueba sirve como test de regresión si `RoleGuard` crece.
+
+#### Matriz ruta → rol
+
+| Ruta | Coordinador | Laborante |
+|---|---|---|
+| `/` | sí | sí |
+| `/calendario` | sí | sí |
+| `/invitaciones` | sí | sí |
+| `/configuracion` | sí | sí |
+| `/linea-tiempo`, `/trazabilidad`, `/informes`, `/actividades`, `/equipo` | sí | no |
+| `/historial`, `/constancias` | no | sí |
+| `/login`, `/paso-1..3` (onboarding) | no | sí |
+
+Regla: toda ruta **nueva** de gestión se crea dentro de
+`src/app/(dashboard)/(coordinador)/` (o `(laborante)/`); una ruta creada fuera
+de ambos grupos queda compartida para ambos roles.
 
 ## Módulos principales
 
@@ -156,6 +203,8 @@ src/
 │   │   ├── login/
 │   │   └── (onboarding)/
 │   └── (dashboard)/
+│       ├── (coordinador)/   # rutas de gestión (solo coordinador)
+│       └── (laborante)/      # rutas personales (solo laborante)
 ├── components/
 │   ├── layout/
 │   └── ui/
@@ -165,27 +214,71 @@ src/
 │   ├── auth-errors.ts
 │   └── utils.ts
 ├── modules/
-│   ├── auth/
+│   ├── academics/
 │   ├── activities/
-│   └── dashboard/
+│   ├── auth/
+│   ├── calendar/
+│   ├── dashboard/
+│   └── student-staff/
 └── ...
 ```
 
 ### `src/modules/auth`
 
 Contiene:
-- `api/auth.api.ts`: llamadas HTTP reales
+- `api/auth.api.ts`: `GET /auth/verify` (sesión)
 - `providers/auth-provider.tsx`: sesión global del usuario
-- `providers/onboarding-provider.tsx`: estado del onboarding
-- `components/*`: formularios, guard, validaciones, errores inline
+- `components/*`: `LoginForm`, guards (`AuthGuard`, `RoleGuard`)
 
-### `src/modules/activities/calendar`
+Depende solo de sí mismo: **no** importa `student-staff`. El estado del perfil
+del laborante se consulta desde la capa `app` (`PostLoginRedirect` en
+`(auth)/login/`), lo que evita un ciclo de dependencias entre módulos.
 
-Contiene:
-- `api/calendar.api.ts`: llamadas a eventos del calendario
-- `providers/calendar-store.tsx`: estado del calendario en la app
-- `components/*`: calendario, modal, formulario, mini calendario
-- `types/*`: tipos de dominio y DTOs
+### `src/modules/student-staff`
+
+Módulo del perfil del laborante (espejo del backend `student_staff`):
+
+- `api/student-staff.api.ts`: `GET /student-staff/me`, `POST /student-staff/profile`
+- `providers/onboarding-provider.tsx`: borrador del onboarding (localStorage)
+- `hooks/useStaffProfileCheck.ts`: estado del perfil (`sin_perfil`, `pendiente`, …)
+- `components/*`: `OnboardingGate`, `FieldError`
+- `validation.ts`: reglas de los formularios (RUT, teléfono, fechas)
+- `types/student-profile.ts`: DTOs del perfil
+
+Importa `auth` (para leer la sesión) pero no es importado por `auth`.
+
+### `src/modules/activities` (dominio)
+
+```text
+src/modules/activities/
+├─ api/     activities.api.ts → GET/POST/DELETE /activities/ (+ mock, DTOs, mapper)
+├─ types/   activity.ts: modelo compartido (Activity, ActivityType, ActivityStatus, ACTIVITY_TYPES)
+├─ hooks/   useActivities: consulta por rango (events, loading, error, createActivity)
+└─ lib/     date.ts: monthWindow(date) → ventana de consulta (mes visible ±1)
+```
+
+### `src/modules/calendar` (vista)
+
+```text
+src/modules/calendar/
+├─ components/  Calendar, MiniCalendar, ActivityFormModal, EventPill, NewActivityButton, …
+├─ providers/   calendar-store: solo la fecha visible (date/setDate)
+├─ hooks/       useNow (reloj para "ahora")
+├─ lib/         fechas, colores, formatos, métricas y layout de eventos
+└─ types/       CalendarView, CalendarSlot
+```
+
+**Regla de dependencias**
+
+- la vista (`calendar`) importa al dominio (`activities`) y a `components/ui`;
+  **no** importa `auth`.
+- el dominio (`activities`) importa `lib/api` y `auth` (para el `user` de la
+  sesión); no importa a nadie más.
+- `auth` no importa `activities` ni `calendar` → **sin ciclos posibles**.
+- las vistas futuras (historial, trazabilidad, próximas actividades del
+  inicio) importan `activities` (dominio) y **nunca** `calendar`.
+- el rol se consulta en la capa que decide la UI (página o dashboard), no
+  dentro de la vista del calendario.
 
 ## Onboarding
 
@@ -203,7 +296,7 @@ muestra el formulario igual (el backend rechaza duplicados con `409`).
 Se guarda el borrador en estado local y se envía al backend con:
 
 ```ts
-await authApi.createStaffProfile(user, profile)
+await studentStaffApi.createStaffProfile(user, profile)
 ```
 
 que termina haciendo:
@@ -214,17 +307,20 @@ POST /api/student-staff/profile
 
 ## Calendario
 
-El calendario usa un `CalendarStateProvider` que:
+La vista del calendario (`src/modules/calendar`) separa datos de navegación:
 
-- obtiene eventos desde el backend
-- permite crear y eliminar actividades
-- resuelve permisos por rol
-- sincroniza la vista de calendario con el estado global
+- `CalendarStateProvider` (`calendar/providers/calendar-store`): solo la
+  fecha visible (`date`/`setDate`), compartida entre el MiniCalendar y la
+  grilla. No toca el backend ni `auth`.
+- `useActivities(monthWindow(date))` (dominio `activities`): trae las
+  actividades del rango, expone `loading`/`error` y `createActivity`. Es el
+  mismo hook que usan los dashboards y usarán historial/trazabilidad.
 
 ### Permisos
 
-- Coordinadores pueden crear, editar y eliminar eventos.
-- Laborantes pueden ver eventos, pero no deben poder mutarlos.
+- Coordinadores pueden crear y cancelar actividades (el rol se consulta en la
+  página `/calendario` o en el dashboard, no en la vista).
+- Laborantes pueden ver actividades, pero no deben poder mutarlas.
 
 ## Modo mock
 

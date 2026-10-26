@@ -5,14 +5,14 @@ import React, { useState } from "react";
 import { UploadCloud, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
+import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
 import {
   ALL_FIELDS,
   FIELD_LABELS,
   validateDraft,
-} from "@/modules/auth/validation";
-import { StaffProfileCreate } from "@/modules/auth/types/student-profile";
-import { authApi } from "@/modules/auth/api";
+} from "@/modules/student-staff/validation";
+import { StaffProfileCreate } from "@/modules/student-staff/types/student-profile";
+import { studentStaffApi } from "@/modules/student-staff/api";
 
 import styles from "./page.module.css";
 
@@ -75,7 +75,7 @@ export default function OnboardingPaso3() {
     setSubmitting(true);
     setErrors([]);
     try {
-      const created = await authApi.createStaffProfile(user, profile);
+      const created = await studentStaffApi.createStaffProfile(user, profile);
       console.log("[onboarding] perfil creado", created); // TEMP: imprimir respuesta del backend
       clearDraft(); // Éxito: el borrador ya no se necesita
       router.replace("/"); // Redirige al dashboard

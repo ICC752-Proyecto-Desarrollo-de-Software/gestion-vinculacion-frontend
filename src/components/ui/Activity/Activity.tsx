@@ -1,5 +1,6 @@
 import { Calendar as CalendarIcon } from "lucide-react";
 import styles from "./Activity.module.css";
+import shared from "@/styles/shared.module.css";
 
 interface ActivityCardProps {
   date: string;
@@ -13,7 +14,7 @@ export default function ActivityCard({
   onDetailsClick,
 }: ActivityCardProps) {
   return (
-    <div className={styles["activity-card"]}>
+    <div className={`${shared["card"]} ${styles["activity-card"]}`}>
       <div className={styles["activity-card__content"]}>
         <div className={styles["activity-card__badge"]}>
           <CalendarIcon size={13} />
@@ -24,9 +25,9 @@ export default function ActivityCard({
       <button
         type="button"
         onClick={onDetailsClick}
-        className={styles["activity-card__button"]}
+        className={`${shared["btn-secondary"]} ${styles["activity-card__button"]}`}
       >
-        Ver detalles &gt;
+        Ver detalles
       </button>
     </div>
   );

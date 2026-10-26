@@ -1,0 +1,60 @@
+/* 404: contenido centrado en la ventana */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 60vh;
+  padding: 2rem 1.5rem;
+
+  text-align: center;
+}
+
+/* Código grande (404) */
+.not-found__code {
+  margin: 0;
+
+  color: var(--color-accent);
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.not-found__title {
+  margin: 0.75rem 0 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.75rem;
+}
+
+.not-found__message {
+  margin: 0.5rem 0 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.25rem;
+}
+
+/* Vínculo de vuelta al dashboard */
+.not-found__link {
+  margin-top: 1.5rem;
+
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .not-found {
+    min-height: 50vh;
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found__link {
+    transition: none;
+  }
+}

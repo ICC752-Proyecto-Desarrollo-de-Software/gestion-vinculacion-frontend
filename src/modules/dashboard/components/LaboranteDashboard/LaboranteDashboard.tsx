@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import ActivityCard from "@/components/ui/Activity/Activity";
-import HorarioAcademico from "@/components/ui/AcademicSchedule/AcademicSchedule";
-import AnotacionesSection from "@/components/ui/AnotationsSection/AnotationsSection";
-import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
-import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
+import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
+import AnotacionesSection from "@/modules/student-staff/components/AnotationsSection/AnotationsSection";
+import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
+import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
+import { useActivities } from "@/modules/activities/hooks/useActivities";
+import { monthWindow } from "@/modules/activities/lib/date";
 
 import styles from "./LaboranteDashboard.module.css";
 
@@ -32,7 +34,9 @@ const anotacionesIniciales = [
 
 export default function LaboranteDashboard() {
   const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
-  const { events, date, setDate } = useCalendarState();
+  const { date, setDate } = useCalendarState();
+  // Los datos de actividades viven en el dominio: el store solo trae la fecha.
+  const { events } = useActivities(monthWindow(date));
 
   const eliminarAnotacion = (id: number) => {
     setAnotaciones(anotaciones.filter((nota) => nota.id !== id));
