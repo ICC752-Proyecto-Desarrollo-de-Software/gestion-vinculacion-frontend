@@ -36,7 +36,7 @@ export interface AuthApi {
    *
    * @example
    * const me = await authApi.getMyStaffProfile(user);
-   * if (me.status !== "sin_perfil") router.replace("/");
+   * router.replace(routeForStaffStatus(me.status)); // /paso-1 | /status | /
    */
   getMyStaffProfile(user: User): Promise<StaffProfileResponse>;
 

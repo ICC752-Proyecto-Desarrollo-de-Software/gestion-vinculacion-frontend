@@ -7,6 +7,7 @@ import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useStaffProfileCheck } from "@/modules/auth/hooks/useStaffProfileCheck";
+import { routeForStaffStatus } from "@/modules/auth/staff-routes";
 import styles from "./LoginForm.module.css";
 
 export default function LoginForm() {
@@ -22,8 +23,9 @@ export default function LoginForm() {
     if (status === "authenticated" && !isLaborante) router.replace("/");
   }, [status, isLaborante, router]);
 
-  // Laborantes: la ruta depende de si ya tienen perfil registrado
-  // (GET /student-staff/me) → "sin_perfil" = formulario; si no, al dashboard.
+  // Laborantes: la ruta depende del estado del perfil (GET /student-staff/me):
+  // "sin_perfil" = formulario; "pendiente"/"rechazado" = vista /status;
+  // "aprobado" = dashboard.
   const check = useStaffProfileCheck(status === "authenticated" && isLaborante);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function LoginForm() {
       return;
     }
     if (check.state !== "ready" || !check.profileStatus) return;
-    router.replace(check.profileStatus === "sin_perfil" ? "/paso-1" : "/");
+    router.replace(routeForStaffStatus(check.profileStatus));
   }, [check.state, check.profileStatus, router]);
 
   async function handleGoogleLogin() {
