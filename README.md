@@ -146,6 +146,46 @@ La autenticación se compone de:
 
 - `AuthGuard` restringe acceso por sesión.
 - El guard no redirige por errores del backend de forma silenciosa; el cliente maneja la respuesta y puede cerrar la sesión si corresponde.
+- La autorización **por ruta** vive en los route groups del dashboard:
+  `RoleGuard` en el layout de `(coordinador)` o `(laborante)` redirige a `/`
+  cuando el rol no coincide. El backend sigue siendo la autoridad (`403`).
+
+#### `AuthGuard` vs `RoleGuard`
+
+| | `AuthGuard` | `RoleGuard` |
+|---|---|---|
+| Pregunta | ¿hay sesión válida? (con `requiredRole` opcional) | ¿es este rol? (`requiredRole` es obligatorio) |
+| Sin sesión | `router.replace("/login")` | `router.replace("/login")` (defensa; en la práctica no ocurre: el `AuthGuard` externo ya redirigió) |
+| Rol distinto | `router.replace("/")` solo si se pasó `requiredRole` | `router.replace("/")`, es su único trabajo |
+| Dónde se usa | fronteras de la app: layout `(dashboard)`, layout del onboarding | dentro de un layout ya autenticado: grupos `(coordinador)` / `(laborante)` |
+| Render | muestra `"Cargando…"` hasta decidir | mismo patrón, sin parpadeo del contenido denegado |
+| Peticiones que dispara | ninguna hoy (solo lee la sesión de `AuthProvider`) | ninguna, y **no debe** sumar lógica de perfil |
+
+`RoleGuard` existe por responsabilidad y por costo de red: separa "¿hay
+sesión?" de "¿este rol puede ver esta ruta?". Si se protegiera por rol
+reutilizando `AuthGuard` dentro del grupo, y ese guard llegara a consultar el
+perfil del laborante, cada entrada a `/historial` o `/constancias`
+dispararía una **segunda** llamada a `GET /student-staff/me` (una del layout
+`(dashboard)` y otra del guard anidado). Verificación: en la pestaña Network
+debe aparecer **una** sola llamada a ese endpoint por carga. Hoy ese endpoint
+solo lo piden el onboarding (`OnboardingGate`) y el login (`LoginForm`), así
+que la prueba sirve como test de regresión si `RoleGuard` crece.
+
+#### Matriz ruta → rol
+
+| Ruta | Coordinador | Laborante |
+|---|---|---|
+| `/` | sí | sí |
+| `/calendario` | sí | sí |
+| `/invitaciones` | sí | sí |
+| `/configuracion` | sí | sí |
+| `/linea-tiempo`, `/trazabilidad`, `/informes`, `/actividades`, `/equipo` | sí | no |
+| `/historial`, `/constancias` | no | sí |
+| `/login`, `/paso-1..3` (onboarding) | no | sí |
+
+Regla: toda ruta **nueva** de gestión se crea dentro de
+`src/app/(dashboard)/(coordinador)/` (o `(laborante)/`); una ruta creada fuera
+de ambos grupos queda compartida para ambos roles.
 
 ## Módulos principales
 
@@ -156,6 +196,8 @@ src/
 │   │   ├── login/
 │   │   └── (onboarding)/
 │   └── (dashboard)/
+│       ├── (coordinador)/   # rutas de gestión (solo coordinador)
+│       └── (laborante)/      # rutas personales (solo laborante)
 ├── components/
 │   ├── layout/
 │   └── ui/

@@ -38,6 +38,13 @@ interface MenuItem {
   subItems?: SubMenuItem[];
 }
 
+/**
+ * Fuente de verdad de qué ruta pertenece a cuál rol: los route groups
+ * `src/app/(dashboard)/(coordinador)/` y `src/app/(dashboard)/(laborante)/`.
+ * Estos menús solo filtran la UI; la protección real de la URL vive en los
+ * layouts de cada grupo (`RoleGuard`). Al agregar una ruta de gestión, crearla
+ * dentro del grupo que corresponda a su rol.
+ */
 // Menú para Coordinador
 const menuItemsCoordinador: MenuItem[] = [
   { name: "Inicio", href: "/", icon: Home },

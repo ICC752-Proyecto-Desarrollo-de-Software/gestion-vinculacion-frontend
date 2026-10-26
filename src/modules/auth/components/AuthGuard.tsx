@@ -8,6 +8,11 @@
  *
  * Importante: protege la interfaz, no los datos. La seguridad real la
  * garantiza el backend validando el ID token en cada petición.
+ *
+ * La autorización **por ruta** (qué vistas ve cada rol) no vive aquí: la
+ * resuelven los route groups `src/app/(dashboard)/(coordinador)/` y
+ * `src/app/(dashboard)/(laborante)/` mediante `RoleGuard`, anidados dentro del
+ * `AuthGuard` del layout del dashboard.
  */
 
 import { useRouter } from "next/navigation";
