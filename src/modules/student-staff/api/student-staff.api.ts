@@ -54,4 +54,17 @@ export const studentStaffHttpApi: StudentStaffApi = {
       fallbackMessage: "No se pudo cargar la lista de laborantes",
     });
   },
+
+  async updateStaffStatus(user, staffId, status) {
+    return await request<StaffProfileResponse>(`/student-staff/${staffId}/status`, {
+      user,
+      method: "PATCH",
+      body: { status }, // Esto coincide con tu esquema StaffStatusUpdate de Pydantic
+      errorMessages: {
+        403: "No tienes permisos para modificar el estado de este laborante",
+        404: "No se encontró el perfil del laborante",
+      },
+      fallbackMessage: `No se pudo cambiar el estado a ${status}`,
+    });
+  },
 };

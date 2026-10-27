@@ -4,27 +4,18 @@ import { useEffect, useState } from "react";
 import styles from "./LaboranteRequestList.module.css";
 import shared from "@/styles/shared.module.css";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { StaffProfileResponse } from "../../types/student-profile";
+import { StaffProfileResponse, StaffProfileStatus } from "../../types/student-profile";
 import { studentStaffHttpApi } from "../../api/student-staff.api";
 
-export type LaboranteRequest = {
-  id: string;
-  name: string;
-  email: string;
-};
 
-interface LaboranteRequestListProps {
-  requests: LaboranteRequest[];
-}
-
-export default function LaboranteRequestList({
-  requests,
-}: LaboranteRequestListProps) {
+export default function LaboranteRequestList() {
   const { user } = useAuth();
   
   const [items, setItems] = useState<StaffProfileResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [processingId, setProcessingId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -44,11 +35,25 @@ export default function LaboranteRequestList({
 
     fetchPendingStaff();
   }, [user]);
-// Nota: Esto actualiza la UI localmente. Deberás conectar esto al endpoint 
-  // que cambia el estado a "aprobado" o "rechazado" en un futuro.
-  const handleDecision = (id: number | null | undefined) => {
-    if (!id) return;
-    setItems((currentItems) => currentItems.filter((request) => request.id_staff !== id));
+
+  const handleDecision = async (id: number | null | undefined, newStatus: StaffProfileStatus) => {
+    if (!id || !user) return;
+
+    try {
+      setProcessingId(id); // Bloqueamos los botones de este ítem
+      
+      // 1. Llamada real al backend (PATCH /student-staff/{id}/status)
+      await studentStaffHttpApi.updateStaffStatus(user, id, newStatus);
+      
+      // 2. Si es exitoso, quitamos al laborante de la lista local
+      setItems((currentItems) => currentItems.filter((request) => request.id_staff !== id));
+      
+    } catch (err: any) {
+      // Idealmente aquí mostrarías un Toast o una alerta de error
+      alert(err.message || "Ocurrió un error al procesar la solicitud.");
+    } finally {
+      setProcessingId(null); // Desbloqueamos los botones
+    }
   };
 
   if (isLoading) {
@@ -92,14 +97,14 @@ export default function LaboranteRequestList({
                   <div className={styles["request-item__actions"]}>
                     <button
                       type="button"
-                      onClick={() => handleDecision(id)}
+                      onClick={() => handleDecision(id, "aprobado")}
                       className={`${styles["request-item__button"]} ${shared["btn-primary"]}`}
                     >
                       Aceptar
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDecision(id)}
+                      onClick={() => handleDecision(id, "rechazado")}
                       className={`${styles["request-item__button"]} ${shared["btn-secondary"]}`}
                     >
                       Rechazar

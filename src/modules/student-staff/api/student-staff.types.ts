@@ -55,4 +55,18 @@ export interface StudentStaffApi {
     user: User,
     statuses?: StaffProfileStatus[]
   ): Promise<StaffProfileResponse[]>;
+
+  /**
+   * Actualiza el estado de un laborante (aprobar, rechazar, pendiente).
+   * Requiere permisos de coordinador.
+   *
+   * @param user El usuario autenticado (coordinador).
+   * @param staffId El ID del perfil del laborante a modificar.
+   * @param status El nuevo estado ("aprobado" | "rechazado" | "pendiente").
+   */
+  updateStaffStatus(
+    user: User,
+    staffId: number,
+    status: StaffProfileStatus
+  ): Promise<StaffProfileResponse>;
 }
