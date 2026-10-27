@@ -1,6 +1,8 @@
 import { CalendarSlot } from "@/modules/calendar/types/types";
 import { ACTIVITY_TYPES, type ActivityType } from "@/modules/activities/types/activity";
 import type { Activity } from "@/modules/activities/types/activity";
+import type { ApplicationCallDraft } from "@/modules/application-calls/api";
+import DegreeMultiselect from "@/modules/application-calls/components/DegreeMultiselect/DegreeMultiselect";
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
 import { CSSProperties, FormEvent, useState } from "react";
@@ -68,14 +70,22 @@ export function ActivityForm({
   titleId,
   onCancel,
   onSubmit,
+  showCallSection = false,
 }: {
   slot?: CalendarSlot;
   titleId: string;
   onCancel: () => void;
-  onSubmit: (event: Activity) => void;
+  /** Entrega la actividad y, si el usuario lo pidió, la intención de convocatoria. */
+  onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
+  /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */
+  showCallSection?: boolean;
 }) {
   const [values, setValues] = useState<FormValues>(() => initialValues(slot));
   const [error, setError] = useState<string | null>(null);
+
+  // Convocatoria (solo coordinador): `null` en `callDegrees` = todas las carreras.
+  const [openCall, setOpenCall] = useState(false);
+  const [callDegrees, setCallDegrees] = useState<number[] | null>(null);
 
   const update = (patch: Partial<FormValues>) => {
     setError(null);
@@ -106,6 +116,12 @@ export function ActivityForm({
       return setError("The end has to be after the start.");
     }
 
+    if (openCall && callDegrees !== null && callDegrees.length === 0) {
+      return setError(
+        "Selecciona al menos una carrera o marca «Todas las carreras».",
+      );
+    }
+
     const common = {
       id: `activity-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       title,
@@ -113,10 +129,13 @@ export function ActivityForm({
       color: v.color,
       activityType,
     };
+    const activity: Activity = v.allDay
+      ? { ...common, start: v.startDate, end: v.endDate !== v.startDate ? v.endDate : undefined }
+      : { ...common, start: `${v.startDate}T${v.startTime}`, end: `${v.endDate}T${v.endTime}` };
+
     onSubmit(
-      v.allDay
-        ? { ...common, start: v.startDate, end: v.endDate !== v.startDate ? v.endDate : undefined }
-        : { ...common, start: `${v.startDate}T${v.startTime}`, end: `${v.endDate}T${v.endTime}` }
+      activity,
+      openCall ? { degreeIds: callDegrees ?? [] } : undefined,
     );
   };
 
@@ -247,6 +266,39 @@ export function ActivityForm({
           ))}
         </div>
       </fieldset>
+
+      {showCallSection && (
+        <fieldset className={styles["activity-field"]}>
+          <legend className={styles["activity-field__label"]}>Convocatoria</legend>
+          <label className={styles["activity-check"]}>
+            <input
+              type="checkbox"
+              checked={openCall}
+              onChange={(e) => {
+                setError(null);
+                setOpenCall(e.target.checked);
+                if (!e.target.checked) setCallDegrees(null);
+              }}
+            />
+            Abrir convocatoria para esta actividad
+          </label>
+          {openCall && (
+            <>
+              <p className={styles["activity-form__hint"]}>
+                Los laborantes habilitados podrán solicitar participar en la
+                actividad mientras la convocatoria esté abierta.
+              </p>
+              <DegreeMultiselect
+                value={callDegrees}
+                onChange={(next) => {
+                  setError(null);
+                  setCallDegrees(next);
+                }}
+              />
+            </>
+          )}
+        </fieldset>
+      )}
 
       {error && (
         <p role="alert" className={styles["activity-form__error"]}>

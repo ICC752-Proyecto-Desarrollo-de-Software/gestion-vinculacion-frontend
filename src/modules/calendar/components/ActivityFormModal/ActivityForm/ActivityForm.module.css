@@ -147,6 +147,13 @@
   outline-offset: 5px;
 }
 
+.activity-form__hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
 .activity-form__error {
   margin: 0;
   font-size: var(--font-size-sm);

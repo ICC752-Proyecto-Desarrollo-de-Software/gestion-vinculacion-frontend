@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
+import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import styles from "./ActivityFormModal.module.css";
 import { ActivityForm } from "./ActivityForm/ActivityForm";
 
@@ -13,13 +14,24 @@ import { ActivityForm } from "./ActivityForm/ActivityForm";
 export interface ActivityFormModalProps {
   open: boolean;
   onClose: () => void;
-  /** Receives a ready-to-use Activity (with a generated id). */
-  onSubmit: (event: Activity) => void;
+  /**
+   * Receives a ready-to-use Activity (with a generated id) and, cuando el
+   * usuario pidió convocatoria, el borrador con las carreras destinatarias.
+   */
+  onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
   /** Pre-fills the date (and time) from a calendar press. Defaults to the next full hour today. */
   slot?: CalendarSlot;
+  /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */
+  showCallSection?: boolean;
 }
 
-export default function ActivityFormModal({ open, onClose, onSubmit, slot }: ActivityFormModalProps) {
+export default function ActivityFormModal({
+  open,
+  onClose,
+  onSubmit,
+  slot,
+  showCallSection = false,
+}: ActivityFormModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -49,7 +61,15 @@ export default function ActivityFormModal({ open, onClose, onSubmit, slot }: Act
       }}
     >
       {/* mounted only while open, so every opening starts with a fresh form */}
-      {open && <ActivityForm slot={slot} titleId={titleId} onCancel={onClose} onSubmit={onSubmit} />}
+      {open && (
+        <ActivityForm
+          slot={slot}
+          titleId={titleId}
+          onCancel={onClose}
+          onSubmit={onSubmit}
+          showCallSection={showCallSection}
+        />
+      )}
     </dialog>
   );
 }

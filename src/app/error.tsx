@@ -10,12 +10,11 @@
 import ErrorState from "@/components/ui/ErrorState/ErrorState";
 
 export default function GlobalError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // El detalle se registra en consola por Next; aquí no se filtra a la UI.
+  // El detalle (`error`) se registra en consola por Next; aquí no se filtra a la UI.
   return <ErrorState onRetry={reset} />;
 }

@@ -1,0 +1,62 @@
+import type { ApplicationCall } from "../../api/application-calls.types";
+import { totalApplications } from "../../api";
+import styles from "./CallDetailActions.module.css";
+
+/**
+ * Acciones de convocatoria en el detalle de un evento del calendario
+ * (zona `actions` de `CalendarDetailsModal`).
+ *
+ *  - Sin convocatoria → botón «Abrir convocatoria» (coordinador).
+ *  - Con convocatoria → badge «Convocatoria: abierta/cerrada» + total de
+ *    postulaciones; sin botón de crear (el backend responde 409 igual).
+ */
+export interface CallDetailActionsProps {
+  /** Convocatoria de la actividad, si ya tiene (`undefined` = no tiene). */
+  call?: ApplicationCall;
+  /** Abre el modal para crear la convocatoria (solo se usa sin `call`). */
+  onOpen: () => void;
+  /** `true` mientras se envía la creación desde el modal. */
+  opening?: boolean;
+}
+
+export default function CallDetailActions({ call, onOpen, opening }: CallDetailActionsProps) {
+  if (call) {
+    const total = totalApplications(call.counts);
+    const isOpen = call.callStatus === "abierta";
+    const breakdown = [
+      `aceptadas: ${call.counts.aceptada}`,
+      `rechazadas: ${call.counts.rechazada}`,
+      `seleccionadas: ${call.counts.seleccionada}`,
+      `en espera: ${call.counts.en_espera}`,
+    ].join(" · ");
+
+    return (
+      <div className={styles.actions} title={breakdown}>
+        <span
+          className={`${styles.actions__status} ${
+            isOpen ? styles["actions__status--open"] : styles["actions__status--closed"]
+          }`}
+        >
+          <span className={styles.actions__dot} aria-hidden="true" />
+          Convocatoria: {call.callStatus}
+        </span>
+        <span className={styles.actions__count}>
+          {total} {total === 1 ? "postulación" : "postulaciones"}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.actions}>
+      <button
+        type="button"
+        className={styles.actions__open}
+        onClick={onOpen}
+        disabled={opening}
+      >
+        {opening ? "Abriendo…" : "Abrir convocatoria"}
+      </button>
+    </div>
+  );
+}
