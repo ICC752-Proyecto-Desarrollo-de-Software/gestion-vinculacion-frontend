@@ -10,10 +10,14 @@ import {
 } from "lucide-react";
 import Kpi from "@/components/ui/Kpi/Kpi";
 import Activity from "@/components/ui/Activity/Activity";
-import { useCalendarState } from "@/modules/activities/calendar/providers/calendar-store";
-import MiniCalendar from "@/modules/activities/calendar/components/MiniCalendar/MiniCalendar";
+import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
+import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
+import { useActivities } from "@/modules/activities/hooks/useActivities";
+import { monthWindow } from "@/modules/activities/lib/date";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
+import shared from "@/styles/shared.module.css";
 
 const metricsData = [
   { title: "Cantidad de colegios visitados", value: 24, icon: Building2 },
@@ -36,7 +40,12 @@ const activitiesData = [
 ];
 
 export default function CoordinadorDashboard() {
-  const { events, date, setDate, canCreateActivity } = useCalendarState();
+  const { date, setDate } = useCalendarState();
+  // Datos de actividades en el dominio; la fecha de navegación, en la vista.
+  const { events } = useActivities(monthWindow(date));
+  // El rol se consulta aquí (dónde se decide la UI), no dentro de la vista.
+  const { session } = useAuth();
+  const canCreateActivity = session?.role === "coordinador";
 
   return (
     <div className={styles.dashboard}>
@@ -70,7 +79,7 @@ export default function CoordinadorDashboard() {
               {canCreateActivity && (
                 <button
                   type="button"
-                  className={`${styles.dashboard__button} ${styles["dashboard__button--primary"]}`}
+                  className={`${styles.dashboard__button} ${shared["btn-primary"]}`}
                 >
                   <Plus size={16} />
                   Crear Actividad
@@ -78,13 +87,13 @@ export default function CoordinadorDashboard() {
               )}
               <button
                 type="button"
-                className={`${styles.dashboard__button} ${styles["dashboard__button--secondary"]}`}
+                className={`${styles.dashboard__button} ${shared["btn-secondary"]}`}
               >
                 <FileText
                   size={16}
                   className={styles["dashboard__button-icon"]}
                 />
-                Generar Informes
+                Obtener Informes
               </button>
             </div>
           </div>

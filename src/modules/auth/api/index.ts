@@ -5,7 +5,7 @@ import { createAuthMockApi } from "./auth.mock";
 import type { AuthApi } from "./auth.types";
 
 /**
- * API de autenticación/onboarding.
+ * API de autenticación.
  * Es el único lugar donde se decide entre la implementación real y la simulada.
  */
 export const authApi: AuthApi = USE_MOCK ? createAuthMockApi() : authHttpApi;

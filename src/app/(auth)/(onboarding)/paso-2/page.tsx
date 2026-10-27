@@ -3,17 +3,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
-import FieldError from "@/modules/auth/components/FieldError/FieldError";
+import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
+import FieldError from "@/modules/student-staff/components/FieldError/FieldError";
 import {
   FIELD_IDS,
   STEP2_FIELDS,
   validateDraft,
   type FieldErrors,
-} from "@/modules/auth/validation";
+} from "@/modules/student-staff/validation";
 import { academicApi, type Degree, type Faculty } from "@/modules/academics/api";
 
 import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 /** Estado de la carga del catálogo académico. */
 type CatalogState = "loading" | "ready" | "error";
@@ -238,7 +239,7 @@ export default function Paso2Page() {
         <button
           type="submit"
           disabled={catalog === "loading"}
-          className={styles.page__button}
+          className={`${styles["page__button"]} ${shared["btn-primary"]}`}
         >
           {catalog === "loading" ? "Cargando catálogo…" : "Confirmar"}
         </button>

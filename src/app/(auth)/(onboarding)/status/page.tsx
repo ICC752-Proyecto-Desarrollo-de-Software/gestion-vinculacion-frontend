@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 export default function OnboardingStatusPage() {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function OnboardingStatusPage() {
           <button
             type="button"
             disabled={retrying}
-            className={styles["status__retry"]}
+            className={`${shared["btn-secondary"]} ${styles["status__retry"]}`}
             onClick={async () => {
               setRetrying(true);
               await refresh();
@@ -104,7 +105,11 @@ export default function OnboardingStatusPage() {
             ? "Todavía falta que tu perfil sea aprobado por el equipo. Te avisaremos cuando exista una resolución."
             : "Tu perfil no fue aceptado en esta revisión. Revisa la información o contacta al equipo para más detalles."}
         </p>
-        <button type="button" onClick={handleLogout} className={styles["status__logout"]}>
+        <button 
+          type="button" 
+          onClick={handleLogout} 
+          className={`${shared["btn-secondary"]} ${styles["status__logout"]}`}
+        >
           Volver a Inicio
         </button>
       </div>

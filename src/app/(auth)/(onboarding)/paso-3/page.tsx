@@ -4,19 +4,19 @@ import React, { useState } from "react";
 import { UploadCloud, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useOnboarding } from "@/modules/auth/providers/onboarding-provider";
+import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
 import {
   ALL_FIELDS,
   FIELD_LABELS,
   validateDraft,
-} from "@/modules/auth/validation";
-import { StaffProfileCreate } from "@/modules/auth/types/student-profile";
-import { authApi } from "@/modules/auth/api";
+} from "@/modules/student-staff/validation";
+import { StaffProfileCreate } from "@/modules/student-staff/types/student-profile";
+import { studentStaffApi } from "@/modules/student-staff/api";
 import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 import { routeForStaffStatus } from "@/modules/auth/staff-routes";
 
 import styles from "./page.module.css";
-
+import shared from "@/styles/shared.module.css";
 
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
 function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
@@ -81,7 +81,7 @@ export default function OnboardingPaso3() {
     setSubmitting(true);
     setErrors([]);
     try {
-      const created = await authApi.createStaffProfile(user, profile);
+      const created = await studentStaffApi.createStaffProfile(user, profile);
       console.log("[onboarding] perfil creado", created); // TEMP: imprimir respuesta del backend
       clearDraft(); // Éxito: el borrador ya no se necesita
 
@@ -156,7 +156,7 @@ export default function OnboardingPaso3() {
         type="button"
         onClick={handleFinalizar}
         disabled={submitting}
-        className={styles.page__button}
+        className={`${styles["page__button"]} ${shared["btn-primary"]}`}
       >
         {submitting ? "Guardando…" : "Finalizar registro"}
       </button>

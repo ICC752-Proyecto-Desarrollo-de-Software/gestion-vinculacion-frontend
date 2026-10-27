@@ -2,13 +2,15 @@
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useStaffProfileCheck } from "@/modules/auth/hooks/useStaffProfileCheck";
 import { routeForStaffStatus } from "@/modules/auth/staff-routes";
+import { useStaffProfileCheck } from "@/modules/student-staff/hooks/useStaffProfileCheck";
+import { useRouter } from "next/navigation";
+
 import styles from "./LoginForm.module.css";
+import shared from "@/styles/shared.module.css";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -51,16 +53,14 @@ export default function LoginForm() {
     }
   }
 
-  // Verificando sesión o estado del laborante (incluye la espera del redirect).
+  // Verificando sesión o redirigiendo (la redirección post-login la decide
+  // `PostLoginRedirect`, en la capa app, para no acoplar este módulo a
+  // `student-staff`).
   if (status === "loading" || status === "authenticated") {
     return (
       <div className={styles["login-form__loading"]}>
         <div className={styles["login-form__spinner"]}></div>
-        <p className={styles["login-form__loading-text"]}>
-          {status === "authenticated" && isLaborante && check.state !== "idle"
-            ? "Verificando tu estado…"
-            : "Verificando sesión…"}
-        </p>
+        <p className={styles["login-form__loading-text"]}>Verificando sesión…</p>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export default function LoginForm() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={popupLoading}
-          className={styles["login-form__button"]}
+          className={`${styles["login-form__button"]} ${shared["btn-secondary"]}`}
         >
           <svg className={styles["login-form__google-icon"]} viewBox="0 0 24 24">
             <path

@@ -14,7 +14,8 @@
  * Lo usan `AuthGuard` (rutas protegidas) y `LoginForm` (tras iniciar sesión).
  */
 
-import type { StaffProfileStatus } from "./types/student-profile";
+import { StaffProfileStatus } from "../student-staff/types/student-profile";
+
 
 /** Ruta de destino para cada estado posible del perfil del laborante. */
 export const ROUTE_BY_STAFF_STATUS: Record<StaffProfileStatus, string> = {

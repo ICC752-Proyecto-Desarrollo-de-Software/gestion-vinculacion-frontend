@@ -63,15 +63,17 @@ import { UserRole } from "../types/session";
 export default function AuthGuard({
   children,
   requiredRole,
+  fallback,
 }: {
   children: React.ReactNode;
   requiredRole?: UserRole | UserRole[];
+  fallback?: React.ReactNode;
 }) {
   // El proveedor envuelve al guard para que este pueda leer el estado del
   // perfil sin repetir la consulta en cada hijo (onboarding, /status, etc.).
   return (
     <StaffStatusProvider>
-      <AuthGuardInner requiredRole={requiredRole}>
+      <AuthGuardInner requiredRole={requiredRole} fallback={fallback}>
         {children}
       </AuthGuardInner>
     </StaffStatusProvider>
@@ -81,9 +83,11 @@ export default function AuthGuard({
 function AuthGuardInner({
   children,
   requiredRole,
+  fallback,
 }: {
   children: React.ReactNode;
   requiredRole?: UserRole | UserRole[];
+  fallback?: React.ReactNode;
 }) {
   const { status, session } = useAuth();
   const { state, profileStatus } = useStaffStatus();
@@ -123,14 +127,16 @@ function AuthGuardInner({
     }
   }, [status, hasRequiredRole, target, pathname, router]);
 
-  if (status !== "authenticated" || !hasRequiredRole) return <p>Cargando…</p>;
+  if (status !== "authenticated" || !hasRequiredRole) {
+    return <>{fallback ?? <p>Cargando…</p>}</>;
+  }
 
   // Laborante sin estado conocido: aún no se muestra nada (evita que un
   // pendiente vea el dashboard, o que un aprobado vea el formulario, un frame).
   // Si ya hay un estado y está refrescando, se conserva el último conocido
   // hasta que llegue el nuevo (la redirección se dispara al resolverse).
   if (isStaff && (state === "idle" || (state === "loading" && !profileStatus))) {
-    return <p>Cargando…</p>;
+    return <>{fallback ?? <p>Cargando…</p>}</>;
   }
 
   return <>{children}</>;

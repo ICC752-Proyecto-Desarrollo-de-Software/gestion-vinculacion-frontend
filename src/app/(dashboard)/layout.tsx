@@ -1,6 +1,7 @@
 import AuthGuard from "@/modules/auth/components/AuthGuard";
 import Sidebar from "@/components/layout/Sidebar/Sidebar";
-import { CalendarStateProvider } from "@/modules/activities/calendar/providers/calendar-store";
+import PageSkeleton from "@/components/layout/PageSkeleton/PageSkeleton";
+import { CalendarStateProvider } from "@/modules/calendar/providers/calendar-store";
 import styles from "./layout.module.css";
 
 export default function DashboardLayout({
@@ -9,37 +10,45 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    // Dashboard protegido accesible para laborantes y coordinadores
-    <AuthGuard requiredRole={["laborante", "coordinador"]}>
-      <CalendarStateProvider>
-        <div className={styles["dashboard-layout"]}>
-          {/* Sidebar persistente */}
-          <Sidebar />
+    // Dashboard accesible a laborantes y coordinadores: el shell (sidebar,
+    // footer y área de contenido) se pinta siempre; el guard solo cubre el
+    // contenido de `<main>`, de modo que una carga dura no muestre pantalla
+    // en blanco sino el skeleton de la página.
+    <CalendarStateProvider>
+      <div className={styles["dashboard-layout"]}>
+        {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
+        <Sidebar />
 
-          {/* Área de contenido principal */}
-          <div className={styles["dashboard-layout__content"]}>
-            <main className={styles["dashboard-layout__main"]}>{children}</main>
+        {/* Área de contenido principal */}
+        <div className={styles["dashboard-layout__content"]}>
+          <main className={styles["dashboard-layout__main"]}>
+            <AuthGuard
+              requiredRole={["laborante", "coordinador"]}
+              fallback={<PageSkeleton />}
+            >
+              {children}
+            </AuthGuard>
+          </main>
 
-            {/* Footer del Dashboard */}
-            <footer className={styles["dashboard-layout__footer"]}>
-              <span>
-                © 2026 Universidad de La Frontera - Sistema de Vinculación
-              </span>
-              <div className={styles["dashboard-layout__footer-links"]}>
-                <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                  Soporte
-                </a>
-                <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                  Privacidad
-                </a>
-                <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                  Contacto
-                </a>
-              </div>
-            </footer>
-          </div>
+          {/* Footer del Dashboard */}
+          <footer className={styles["dashboard-layout__footer"]}>
+            <span>
+              © 2026 Universidad de La Frontera - Sistema de Vinculación
+            </span>
+            <div className={styles["dashboard-layout__footer-links"]}>
+              <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                Soporte
+              </a>
+              <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                Privacidad
+              </a>
+              <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                Contacto
+              </a>
+            </div>
+          </footer>
         </div>
-      </CalendarStateProvider>
-    </AuthGuard>
+      </div>
+    </CalendarStateProvider>
   );
 }

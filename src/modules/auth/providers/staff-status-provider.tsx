@@ -19,11 +19,10 @@
 
 import { createContext, useContext } from "react";
 import { useAuth } from "./auth-provider";
-import {
-  useStaffProfileCheck,
-  type StaffCheckState,
-} from "../hooks/useStaffProfileCheck";
-import type { StaffProfileStatus } from "../types/student-profile";
+
+import { StaffProfileStatus } from "@/modules/student-staff/types/student-profile";
+import { StaffCheckState, useStaffProfileCheck } from "@/modules/student-staff/hooks/useStaffProfileCheck";
+
 
 /** Valor que expone el contexto. */
 export type StaffStatusValue = {

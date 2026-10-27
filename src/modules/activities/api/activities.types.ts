@@ -1,0 +1,38 @@
+import type { User } from "firebase/auth";
+
+import type { Activity } from "@/modules/activities/types/activity";
+
+/** Evento que aún no existe en el backend (no tiene `id`). */
+export type NewActivity = Omit<Activity, "id">;
+
+export interface ListActivitiesOptions {
+  timeMin?: Date | string;
+  timeMax?: Date | string;
+  /** Permite cancelar la petición (p. ej. el `signal` que entrega TanStack Query). */
+  signal?: AbortSignal;
+}
+
+export interface CreateActivityOptions {
+  /** Si se indica, se garantiza que este email esté en la lista de asistentes. */
+  currentUserEmail?: string;
+}
+
+/**
+ * Contrato de la API de actividades.
+ * Lo implementan `activities.api.ts` (backend real) y `activities.mock.ts` (simulado).
+ * La UI solo conoce `Activity`; los DTOs del backend quedan encapsulados.
+ */
+export interface ActivitiesApi {
+  /** GET /activities/ */
+  list(user: User, options?: ListActivitiesOptions): Promise<Activity[]>;
+
+  /** POST /activities/. Requiere rol de Coordinador. */
+  create(
+    user: User,
+    event: NewActivity,
+    options?: CreateActivityOptions,
+  ): Promise<Activity>;
+
+  /** DELETE /activities/{id_activity}. Requiere rol de Coordinador (cancelación lógica). */
+  remove(user: User, eventId: string): Promise<void>;
+}
