@@ -114,7 +114,8 @@ export default function Sidebar() {
   // Efecto para abrir el submenú si la URL coincide y cerrar el sidebar móvil tras cambiar de página
   useEffect(() => {
     const actividades = menuItems.find((item) => item.name === "Actividades");
-    if (isSubItemActive(actividades?.subItems)) {
+    const inActividades = actividades?.subItems?.some((sub) => pathname === sub.href);
+    if (inActividades) {
       setIsActividadesOpen(true);
     }
     // Cierra el sidebar en móvil cuando se navega a otra pantalla

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { colorVars } from "@/modules/calendar/lib/colors";
 import Modal from "@/components/ui/Modal/Modal";
 import styles from "./CalendarDetailsModal.module.css";
@@ -30,6 +30,12 @@ export interface CalendarDetailsModalProps<T = unknown> {
   meta?: string[];
   description?: string | null;
   onBack?: () => void;
+  /**
+   * Detail mode: zona opcional de acciones bajo la descripción (p. ej. el
+   * estado/botón de convocatoria del coordinador). Opcional: los usos
+   * existentes (Calendar/MiniCalendar) no la pasan y no cambian.
+   */
+  actions?: ReactNode;
 
   /** Day-list mode: everything scheduled on one day. */
   items?: DetailItem<T>[];
@@ -50,6 +56,7 @@ export default function CalendarDetailsModal<T = unknown>({
   meta,
   description,
   onBack,
+  actions,
   items,
   onOpenItem,
 }: CalendarDetailsModalProps<T>) {
@@ -114,6 +121,7 @@ export default function CalendarDetailsModal<T = unknown>({
               No description.
             </p>
           )}
+          {actions}
         </>
       )}
     </Modal>

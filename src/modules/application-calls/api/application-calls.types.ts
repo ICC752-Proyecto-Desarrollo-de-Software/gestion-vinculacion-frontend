@@ -1,0 +1,147 @@
+import type { User } from "firebase/auth";
+
+/** Estado de una convocatoria. Espejo del enum `CallStatus` del backend. */
+export type CallStatus = "abierta" | "cerrada";
+
+/**
+ * Estado de mi postulación en una convocatoria. Espejo del enum
+ * `ApplicationStatus` del backend. `null` = aún no he respondido.
+ */
+export type MyApplicationStatus =
+  | "aceptada"
+  | "rechazada"
+  | "seleccionada"
+  | "en_espera"
+  | null;
+
+/** Únicas respuestas que puede enviar un laborante al postular. */
+export type ApplyStatus = "aceptada" | "rechazada";
+
+/** Conteo de postulaciones por estado dentro de una convocatoria. */
+export interface CallCounts {
+  aceptada: number;
+  rechazada: number;
+  seleccionada: number;
+  en_espera: number;
+}
+
+/**
+ * Resumen de la actividad convocada, embebido en `GET /application-call/available`
+ * para que el laborante vea la carta sin una segunda llamada a `GET /activities/`.
+ */
+export interface ActivitySummary {
+  /** `id_activity` de Google Calendar (string). */
+  id: string;
+  title: string;
+  /** ISO 8601. */
+  start: string;
+  /** ISO 8601. */
+  end: string;
+  location?: string | null;
+  /** Pago por asistencia a la actividad (si la tiene). */
+  activityPayment?: number | null;
+}
+
+/** Convocatoria tal como la consume la UI (tras el mapper desde los DTOs). */
+export interface ApplicationCall {
+  idCall: number;
+  /** Actividad convocada (`activities.id_activity`, string de Google Calendar). */
+  activityId: string;
+  callStatus: CallStatus;
+  /** ISO 8601. */
+  callCreatedAt: string;
+  /** Carreras destinatarias; vacío = todas las carreras. */
+  degreeIds: number[];
+  counts: CallCounts;
+  /**
+   * Solo lo trae `GET /application-call/available` (contrato pendiente con
+   * backend; ver README del módulo). En el listado del coordinador no existe.
+   */
+  activitySummary?: ActivitySummary;
+  /** Solo lo trae `GET /application-call/available`; ver README. */
+  myApplicationStatus?: MyApplicationStatus;
+}
+
+/** Intención de abrir una convocatoria junto con la actividad (Fase 1). */
+export interface ApplicationCallDraft {
+  /** Vacío = todas las carreras. */
+  degreeIds: number[];
+}
+
+/** Body de `POST /application-call/` en términos de dominio. */
+export interface CreateApplicationCallInput {
+  activityId: string;
+  degreeIds: number[];
+}
+
+/** Respuesta de dominio de `POST /application-call/{id}/applications`. */
+export interface CallApplication {
+  idApplication: number;
+  idCall: number;
+  status: ApplyStatus;
+  /** ISO 8601; define el orden de llegada / lista de espera. */
+  respondedAt: string;
+}
+
+/** Postulante a una convocatoria visto por el coordinador. */
+export interface CallApplicant {
+  idApplication: number;
+  idCall: number;
+  staffId: number;
+  status: "aceptada" | "rechazada" | "seleccionada" | "en_espera";
+  /** ISO 8601; define el orden de llegada / lista de espera. */
+  respondedAt: string;
+  staffName: string;
+  staffEmail: string;
+  degreeName: string | null;
+}
+
+/**
+ * Contrato de la API de convocatorias.
+ * Lo implementan `application-calls.api.ts` (backend real) y
+ * `application-calls.mock.ts` (simulado). La UI solo conoce estos tipos;
+ * los DTOs del backend quedan encapsulados en el mapper.
+ */
+export interface ApplicationCallsApi {
+  /** GET /application-call/ — listado completo con conteos. Solo coordinador. */
+  listAll(user: User): Promise<ApplicationCall[]>;
+
+  /** POST /application-call/ — abre la convocatoria de una actividad. Solo coordinador. */
+  create(user: User, input: CreateApplicationCallInput): Promise<ApplicationCall>;
+
+  /**
+   * GET /application-call/available — convocatorias aplicables al perfil del
+   * laborante, con `activitySummary` y `myApplicationStatus` inline.
+   * Endpoint aún no entregado por backend (ver README): en modo real responde
+   * con un mensaje claro hasta que exista.
+   */
+  listAvailable(user: User): Promise<ApplicationCall[]>;
+
+  /**
+   * POST /application-call/{id}/applications — registra (o cambia) mi
+   * respuesta. Solo laborante; la convocatoria debe estar abierta.
+   */
+  apply(user: User, idCall: number, status: ApplyStatus): Promise<CallApplication>;
+
+  /** Cancela mi postulación = `apply(..., "rechazada")`. */
+  cancelApply(user: User, idCall: number): Promise<CallApplication>;
+
+  /**
+   * GET /application-call/{call_id}/applications — lista postulaciones de
+   * una convocatoria ordenadas cronológicamente por orden de llegada.
+   * Solo coordinador.
+   */
+  listApplications(user: User, idCall: number): Promise<CallApplicant[]>;
+
+  /**
+   * PATCH /application-call/{call_id}/applications — confirma la selección
+   * de postulantes (pasan a 'seleccionada' y entran a activity_staff; el resto
+   * de las aceptadas a 'en_espera') y cierra la convocatoria. Solo coordinador.
+   */
+  confirmSelection(
+    user: User,
+    idCall: number,
+    selectedApplicationIds: number[],
+  ): Promise<ApplicationCall>;
+}
+
