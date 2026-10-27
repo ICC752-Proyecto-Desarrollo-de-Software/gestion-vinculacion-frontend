@@ -3,6 +3,7 @@ import type { User } from "firebase/auth";
 import type {
   StaffProfileCreate,
   StaffProfileResponse,
+  StaffProfileStatus,
 } from "@/modules/student-staff/types/student-profile";
 
 /**
@@ -40,4 +41,18 @@ export interface StudentStaffApi {
     user: User,
     profile: StaffProfileCreate,
   ): Promise<StaffProfileResponse>;
+
+  /**
+   * Obtiene la lista de todos los laborantes registrados.
+   * Requiere permisos de coordinador.
+   *
+   * @param user El usuario autenticado (coordinador).
+   * @param statuses Arreglo opcional de estados para filtrar (ej: ["pendiente", "aprobado"]).
+   * @returns Un arreglo con los perfiles de los laborantes.
+   * @throws {ApiError} Si el usuario no es coordinador (403) o falla la red.
+   */
+  getAllStaff(
+    user: User,
+    statuses?: StaffProfileStatus[]
+  ): Promise<StaffProfileResponse[]>;
 }

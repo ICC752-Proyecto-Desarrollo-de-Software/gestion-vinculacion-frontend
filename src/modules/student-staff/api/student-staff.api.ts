@@ -30,4 +30,28 @@ export const studentStaffHttpApi: StudentStaffApi = {
       fallbackMessage: "No se pudo guardar el perfil",
     });
   },
+
+  async getAllStaff(user, statuses) {
+    // 1. Construir los parámetros de consulta (query params)
+    const params = new URLSearchParams();
+    
+    if (statuses && statuses.length > 0) {
+      // FastAPI espera un array con la misma clave: ?status=pendiente&status=aprobado
+      statuses.forEach((status) => params.append("status", status));
+    }
+
+    const queryString = params.toString();
+    const endpoint = queryString ? `/student-staff?${queryString}` : "/student-staff";
+
+    // 2. Ejecutar la petición
+    return await request<StaffProfileResponse[]>(endpoint, {
+      user,
+      // Dado que el backend usa `coordinator_guard`, es buena idea capturar el 403
+      errorMessages: { 
+        403: "No tienes permisos de coordinador para ver esta lista",
+        401: SESSION_EXPIRED_MESSAGE 
+      },
+      fallbackMessage: "No se pudo cargar la lista de laborantes",
+    });
+  },
 };
