@@ -15,11 +15,14 @@ import type {
   AvailableApplicationCallDTO,
   CallApplicationCreateDTO,
   CallApplicationDTO,
+  ConfirmSelectionDTO,
 } from "./application-calls.dto";
 import {
   toApplicationCall,
   toAvailableApplicationCall,
+  toCallApplicant,
 } from "./application-calls.mapper";
+
 import type {
   ApplicationCallsApi,
   ApplyStatus,
@@ -121,4 +124,45 @@ export const applicationCallsHttpApi: ApplicationCallsApi = {
   cancelApply(user, idCall) {
     return applyHttp(user, idCall, "rechazada");
   },
+
+  async listApplications(user, idCall) {
+    const data = await request<CallApplicationDTO[]>(
+      `${BASE_PATH}/${idCall}/applications`,
+      {
+        user,
+        errorMessages: {
+          403: "Acceso denegado: solo los coordinadores pueden revisar postulaciones.",
+          404: "La convocatoria ya no existe.",
+        },
+        fallbackMessage: "No se pudieron cargar las postulaciones",
+      },
+    );
+
+    return (data ?? []).map(toCallApplicant);
+  },
+
+  async confirmSelection(user, idCall, selectedApplicationIds) {
+    const body: ConfirmSelectionDTO = {
+      selected_ids: selectedApplicationIds,
+    };
+
+    const dto = await request<ApplicationCallDTO>(
+      `${BASE_PATH}/${idCall}/applications`,
+      {
+        user,
+        method: "PATCH",
+        body,
+        errorMessages: {
+          400: "Una o más postulaciones seleccionadas no son válidas.",
+          403: "Acceso denegado: solo los coordinadores pueden confirmar la selección.",
+          404: "La convocatoria ya no existe.",
+          409: "La convocatoria ya fue cerrada previamente.",
+        },
+        fallbackMessage: "No se pudo confirmar la selección",
+      },
+    );
+
+    return toApplicationCall(dto);
+  },
 };
+

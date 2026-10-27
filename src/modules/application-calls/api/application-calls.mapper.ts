@@ -7,13 +7,16 @@
 import type {
   ActivitySummary,
   ApplicationCall,
+  CallApplicant,
   MyApplicationStatus,
 } from "./application-calls.types";
 import type {
   ActivitySummaryDTO,
   ApplicationCallDTO,
   AvailableApplicationCallDTO,
+  CallApplicationDTO,
 } from "./application-calls.dto";
+
 
 /** Backend → UI. */
 export function toApplicationCall(dto: ApplicationCallDTO): ApplicationCall {
@@ -70,3 +73,18 @@ export function totalApplications(counts: ApplicationCall["counts"]): number {
     counts.aceptada + counts.rechazada + counts.seleccionada + counts.en_espera
   );
 }
+
+/** Mapea un DTO de postulación al modelo de dominio CallApplicant. */
+export function toCallApplicant(dto: CallApplicationDTO): CallApplicant {
+  return {
+    idApplication: dto.id_application,
+    idCall: dto.id_call,
+    staffId: dto.staff_id,
+    status: dto.status,
+    respondedAt: dto.responded_at,
+    staffName: dto.staff_name,
+    staffEmail: dto.staff_email,
+    degreeName: dto.degree_name ?? null,
+  };
+}
+

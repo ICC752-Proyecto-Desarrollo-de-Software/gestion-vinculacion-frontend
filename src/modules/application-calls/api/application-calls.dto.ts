@@ -57,6 +57,12 @@ export interface CallApplicationDTO {
   degree_name?: string | null;
 }
 
+/** `ConfirmSelectionRequest` del backend (body de PATCH /{id}/applications). */
+export interface ConfirmSelectionDTO {
+  selected_ids: number[];
+}
+
+
 /**
  * Resumen de la actividad dentro de `GET /available` (contrato pendiente).
  * Snake_case asumido por convención del backend; ver README.md.

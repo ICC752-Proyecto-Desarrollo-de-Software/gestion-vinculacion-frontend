@@ -29,9 +29,11 @@ import type {
 import type {
   ApplicationCall,
   ApplicationCallsApi,
+  CallApplicant,
   CallApplication,
   MyApplicationStatus,
 } from "./application-calls.types";
+
 
 const logger = createLogger("mock api");
 
@@ -192,6 +194,234 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
   ];
   let sequence = store.length;
 
+  /** Postulantes simulados para las convocatorias del mock. */
+  const applicantsStore: CallApplicant[] = [
+    // Convocatoria 1 (mock-1: FCJE)
+    {
+      idApplication: 101,
+      idCall: 1,
+      staffId: 11,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 36 * 3_600_000).toISOString(),
+      staffName: "Martina Soto",
+      staffEmail: "martina.soto@ufromail.cl",
+      degreeName: "Ingeniería Comercial",
+    },
+    {
+      idApplication: 102,
+      idCall: 1,
+      staffId: 12,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 30 * 3_600_000).toISOString(),
+      staffName: "Ignacio Reyes",
+      staffEmail: "ignacio.reyes@ufromail.cl",
+      degreeName: "Contador Público y Auditor",
+    },
+    {
+      idApplication: 103,
+      idCall: 1,
+      staffId: 13,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 24 * 3_600_000).toISOString(),
+      staffName: "Camila Carrasco",
+      staffEmail: "camila.carrasco@ufromail.cl",
+      degreeName: "Derecho",
+    },
+    {
+      idApplication: 104,
+      idCall: 1,
+      staffId: 14,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 16 * 3_600_000).toISOString(),
+      staffName: "Lucas Valenzuela",
+      staffEmail: "lucas.valenzuela@ufromail.cl",
+      degreeName: "Ingeniería Comercial",
+    },
+    {
+      idApplication: 105,
+      idCall: 1,
+      staffId: 15,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 8 * 3_600_000).toISOString(),
+      staffName: "Valentina Morales",
+      staffEmail: "valentina.morales@ufromail.cl",
+      degreeName: "Derecho",
+    },
+    // Convocatoria 2 (mock-2: Todas las carreras)
+    {
+      idApplication: 201,
+      idCall: 2,
+      staffId: 21,
+      status: "seleccionada",
+      respondedAt: new Date(Date.now() - 22 * 3_600_000).toISOString(),
+      staffName: "Benjamín Araya",
+      staffEmail: "benjamin.araya@ufromail.cl",
+      degreeName: "Ingeniería Civil Informática",
+    },
+    {
+      idApplication: 202,
+      idCall: 2,
+      staffId: 22,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 20 * 3_600_000).toISOString(),
+      staffName: "Fernanda Castro",
+      staffEmail: "fernanda.castro@ufromail.cl",
+      degreeName: "Psicología",
+    },
+    {
+      idApplication: 203,
+      idCall: 2,
+      staffId: 23,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 18 * 3_600_000).toISOString(),
+      staffName: "Nicolás Fuentes",
+      staffEmail: "nicolas.fuentes@ufromail.cl",
+      degreeName: "Medicina",
+    },
+    {
+      idApplication: 204,
+      idCall: 2,
+      staffId: 24,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 15 * 3_600_000).toISOString(),
+      staffName: "Javiera Silva",
+      staffEmail: "javiera.silva@ufromail.cl",
+      degreeName: "Enfermería",
+    },
+    {
+      idApplication: 205,
+      idCall: 2,
+      staffId: 25,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 12 * 3_600_000).toISOString(),
+      staffName: "Diego Contreras",
+      staffEmail: "diego.contreras@ufromail.cl",
+      degreeName: "Periodismo",
+    },
+    {
+      idApplication: 206,
+      idCall: 2,
+      staffId: 26,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 10 * 3_600_000).toISOString(),
+      staffName: "Isidora Vega",
+      staffEmail: "isidora.vega@ufromail.cl",
+      degreeName: "Odontología",
+    },
+    {
+      idApplication: 207,
+      idCall: 2,
+      staffId: 27,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 8 * 3_600_000).toISOString(),
+      staffName: "Sebastián Rojas",
+      staffEmail: "sebastian.rojas@ufromail.cl",
+      degreeName: "Ingeniería Civil",
+    },
+    {
+      idApplication: 208,
+      idCall: 2,
+      staffId: 28,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 6 * 3_600_000).toISOString(),
+      staffName: "Florencia Núñez",
+      staffEmail: "florencia.nunez@ufromail.cl",
+      degreeName: "Arquitectura",
+    },
+    {
+      idApplication: 209,
+      idCall: 2,
+      staffId: 29,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 4 * 3_600_000).toISOString(),
+      staffName: "Gabriel Morales",
+      staffEmail: "gabriel.morales@ufromail.cl",
+      degreeName: "Derecho",
+    },
+    {
+      idApplication: 210,
+      idCall: 2,
+      staffId: 30,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+      staffName: "Daniela Bravo",
+      staffEmail: "daniela.bravo@ufromail.cl",
+      degreeName: "Ingeniería Civil Eléctrica",
+    },
+    // Convocatoria 3 (mock-3: Cerrada)
+    {
+      idApplication: 301,
+      idCall: 3,
+      staffId: 31,
+      status: "seleccionada",
+      respondedAt: new Date(Date.now() - 120 * 3_600_000).toISOString(),
+      staffName: "Cristóbal Medina",
+      staffEmail: "cristobal.medina@ufromail.cl",
+      degreeName: "Ingeniería Civil Informática",
+    },
+    {
+      idApplication: 302,
+      idCall: 3,
+      staffId: 32,
+      status: "seleccionada",
+      respondedAt: new Date(Date.now() - 110 * 3_600_000).toISOString(),
+      staffName: "Constanza Pinto",
+      staffEmail: "constanza.pinto@ufromail.cl",
+      degreeName: "Ingeniería Informática",
+    },
+    {
+      idApplication: 303,
+      idCall: 3,
+      staffId: 33,
+      status: "en_espera",
+      respondedAt: new Date(Date.now() - 100 * 3_600_000).toISOString(),
+      staffName: "Matías Herrera",
+      staffEmail: "matias.herrera@ufromail.cl",
+      degreeName: "Ingeniería Civil",
+    },
+    {
+      idApplication: 304,
+      idCall: 3,
+      staffId: 34,
+      status: "en_espera",
+      respondedAt: new Date(Date.now() - 95 * 3_600_000).toISOString(),
+      staffName: "Antonia Guzmán",
+      staffEmail: "antonia.guzman@ufromail.cl",
+      degreeName: "Ingeniería Civil Informática",
+    },
+    {
+      idApplication: 305,
+      idCall: 3,
+      staffId: 35,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 90 * 3_600_000).toISOString(),
+      staffName: "Rodrigo Flores",
+      staffEmail: "rodrigo.flores@ufromail.cl",
+      degreeName: "Ingeniería Civil",
+    },
+    {
+      idApplication: 306,
+      idCall: 3,
+      staffId: 36,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 85 * 3_600_000).toISOString(),
+      staffName: "Francisca Díaz",
+      staffEmail: "francisca.diaz@ufromail.cl",
+      degreeName: "Ingeniería Informática",
+    },
+    {
+      idApplication: 307,
+      idCall: 3,
+      staffId: 37,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 80 * 3_600_000).toISOString(),
+      staffName: "Tomás Vera",
+      staffEmail: "tomas.vera@ufromail.cl",
+      degreeName: "Ingeniería Civil Informática",
+    },
+  ];
+
+
   async function respond(
     idCall: number,
     status: "aceptada" | "rechazada",
@@ -273,5 +503,58 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
     cancelApply(_user, idCall) {
       return respond(idCall, "rechazada");
     },
+
+    async listApplications(_user, idCall) {
+      logger.debug(`GET /application-call/${idCall}/applications`);
+      await simulateLatency(300);
+      return applicantsStore
+        .filter((app) => app.idCall === idCall)
+        .sort(
+          (a, b) =>
+            new Date(a.respondedAt).getTime() -
+            new Date(b.respondedAt).getTime(),
+        );
+    },
+
+    async confirmSelection(_user, idCall, selectedApplicationIds) {
+      logger.debug(
+        `PATCH /application-call/${idCall}/applications`,
+        selectedApplicationIds,
+      );
+      await simulateLatency(450);
+
+      const call = store.find((c) => c.dto.id_call === idCall);
+      if (!call) {
+        throw new ApiError(404, "La convocatoria ya no existe.");
+      }
+      if (call.dto.call_status === "cerrada") {
+        throw new ApiError(409, "La convocatoria ya fue cerrada previamente.");
+      }
+
+      const selectedSet = new Set(selectedApplicationIds);
+      for (const app of applicantsStore) {
+        if (app.idCall === idCall) {
+          if (selectedSet.has(app.idApplication)) {
+            app.status = "seleccionada";
+          } else if (app.status === "aceptada") {
+            app.status = "en_espera";
+          }
+        }
+      }
+
+      call.dto.call_status = "cerrada";
+
+      // Recalcular counts
+      const apps = applicantsStore.filter((a) => a.idCall === idCall);
+      call.dto.counts = {
+        aceptada: apps.filter((a) => a.status === "aceptada").length,
+        rechazada: apps.filter((a) => a.status === "rechazada").length,
+        seleccionada: apps.filter((a) => a.status === "seleccionada").length,
+        en_espera: apps.filter((a) => a.status === "en_espera").length,
+      };
+
+      return toDomain(call, false);
+    },
   };
 }
+

@@ -83,6 +83,19 @@ export interface CallApplication {
   respondedAt: string;
 }
 
+/** Postulante a una convocatoria visto por el coordinador. */
+export interface CallApplicant {
+  idApplication: number;
+  idCall: number;
+  staffId: number;
+  status: "aceptada" | "rechazada" | "seleccionada" | "en_espera";
+  /** ISO 8601; define el orden de llegada / lista de espera. */
+  respondedAt: string;
+  staffName: string;
+  staffEmail: string;
+  degreeName: string | null;
+}
+
 /**
  * Contrato de la API de convocatorias.
  * Lo implementan `application-calls.api.ts` (backend real) y
@@ -112,4 +125,23 @@ export interface ApplicationCallsApi {
 
   /** Cancela mi postulación = `apply(..., "rechazada")`. */
   cancelApply(user: User, idCall: number): Promise<CallApplication>;
+
+  /**
+   * GET /application-call/{call_id}/applications — lista postulaciones de
+   * una convocatoria ordenadas cronológicamente por orden de llegada.
+   * Solo coordinador.
+   */
+  listApplications(user: User, idCall: number): Promise<CallApplicant[]>;
+
+  /**
+   * PATCH /application-call/{call_id}/applications — confirma la selección
+   * de postulantes (pasan a 'seleccionada' y entran a activity_staff; el resto
+   * de las aceptadas a 'en_espera') y cierra la convocatoria. Solo coordinador.
+   */
+  confirmSelection(
+    user: User,
+    idCall: number,
+    selectedApplicationIds: number[],
+  ): Promise<ApplicationCall>;
 }
+
