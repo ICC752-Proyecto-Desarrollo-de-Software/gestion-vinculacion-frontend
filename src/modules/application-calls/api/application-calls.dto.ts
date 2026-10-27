@@ -1,0 +1,86 @@
+/**
+ * DTOs: forma exacta de los datos que envía/recibe el backend (FastAPI,
+ * módulo `application_call`).
+ *
+ * Son el contrato con el servidor y NO deben usarse en componentes: la UI
+ * trabaja con `ApplicationCall`. La conversión vive en `application-calls.mapper.ts`.
+ *
+ * Endpoints reales (hoy):
+ *  - POST /api/application-call/                      → crea (coordinador, 201)
+ *  - GET  /api/application-call/                      → lista con counts (coordinador)
+ *  - POST /api/application-call/{id}/applications     → acepta/rechaza (laborante, 201)
+ *
+ * Endpoint acordado pero AÚN NO entregado por backend:
+ *  - GET  /api/application-call/available             → lista del laborante
+ *    (ver README.md del módulo: contrato a confirmar)
+ */
+
+/** Conteos por estado de postulación (`CallCounts` del backend). */
+export interface CallCountsDTO {
+  aceptada: number;
+  rechazada: number;
+  seleccionada: number;
+  en_espera: number;
+}
+
+/** `ApplicationCallResponse` del backend. */
+export interface ApplicationCallDTO {
+  id_call: number;
+  activity_id: string;
+  call_status: "abierta" | "cerrada";
+  call_created_at: string; // ISO 8601
+  degree_ids: number[];
+  counts: CallCountsDTO;
+}
+
+/** `ApplicationCallCreate` del backend (body de POST /application-call/). */
+export interface ApplicationCallCreateDTO {
+  activity_id: string;
+  /** `null` o vacío = todas las carreras. */
+  degree_ids?: number[] | null;
+}
+
+/** `CallApplicationCreate` del backend (body de POST /{id}/applications). */
+export interface CallApplicationCreateDTO {
+  status: "aceptada" | "rechazada";
+}
+
+/** `CallApplicationResponse` del backend. */
+export interface CallApplicationDTO {
+  id_application: number;
+  id_call: number;
+  staff_id: number;
+  status: "aceptada" | "rechazada" | "seleccionada" | "en_espera";
+  responded_at: string; // ISO 8601
+  staff_name: string;
+  staff_email: string;
+  degree_name?: string | null;
+}
+
+/**
+ * Resumen de la actividad dentro de `GET /available` (contrato pendiente).
+ * Snake_case asumido por convención del backend; ver README.md.
+ */
+export interface ActivitySummaryDTO {
+  id_activity: string;
+  title: string;
+  start_datetime: string; // ISO 8601
+  end_datetime: string; // ISO 8601
+  location?: string | null;
+  activity_payment?: number | null;
+}
+
+/**
+ * Elemento de `GET /application-call/available` (contrato pendiente):
+ * `ApplicationCallResponse` + actividad embebida + mi respuesta inline.
+ * Ver README.md del módulo.
+ */
+export interface AvailableApplicationCallDTO extends ApplicationCallDTO {
+  activity_summary: ActivitySummaryDTO;
+  my_application_status?:
+    | "aceptada"
+    | "rechazada"
+    | "seleccionada"
+    | "en_espera"
+    | null;
+}

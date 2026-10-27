@@ -35,7 +35,6 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
 
   const base = {
     activity_status: "programada" as const,
-    activity_payment: null,
     id_coordinator: 1,
     coordinator_name: "Coordinación VCT",
     coordinator_email: "coordinador@ufrontera.cl",
@@ -63,6 +62,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(DAY_MS),
       end_datetime: fromNow(DAY_MS + 2 * HOUR_MS),
       activity_type: "taller_vocacional",
+      activity_payment: 20000,
       attendees: ["ana.perez@ufromail.cl", "laborante1@ufromail.cl"],
     },
     {
@@ -85,16 +85,58 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(4 * DAY_MS),
       end_datetime: fromNow(4 * DAY_MS + 4 * HOUR_MS),
       activity_type: "feria",
+      activity_payment: 15000,
       attendees: [
         "ana.perez@ufromail.cl",
         "laborante1@ufromail.cl",
         "laborante2@ufromail.cl",
       ],
     },
+    {
+      ...base,
+      id_activity: "mock-5",
+      title: "Jornada de Inclusión Laboral",
+      description: "Encuentro con equipos de vinculación para postulantes laborantes.",
+      location: "Casa Central, Temuco",
+      start_datetime: fromNow(6 * DAY_MS),
+      end_datetime: fromNow(6 * DAY_MS + 3 * HOUR_MS),
+      activity_type: "conversatorio",
+      activity_payment: 18000,
+      attendees: ["ana.perez@ufromail.cl", "laborante3@ufromail.cl"],
+    },
   ];
 }
 
+/**
+ * Registro compartido de actividades del modo mock.
+ *
+ * Permite que otros mocks (p. ej. `application-calls.mock.ts`) resuelvan el
+ * resumen de una actividad creada en esta misma sesión de navegador, sin que
+ * los dos módulos compartieran estado de fábrica.
+ */
+const activitiesRegistry = new Map<string, ActivityDTO>();
+let seedsRegistered = false;
+
+/** Registra las actividades semilla una sola vez. Idempotente. */
+function ensureSeedsRegistered(): void {
+  if (seedsRegistered) return;
+  seedsRegistered = true;
+  for (const dto of buildSeedEvents()) {
+    activitiesRegistry.set(dto.id_activity, dto);
+  }
+}
+
+/**
+ * Devuelve la actividad mock con ese `id_activity` (semillas + creadas en
+ * esta sesión). Lo usan otros mocks para embeber un resumen de actividad.
+ */
+export function getMockActivity(id: string): ActivityDTO | undefined {
+  ensureSeedsRegistered();
+  return activitiesRegistry.get(id);
+}
+
 export function createActivitiesMockApi(): ActivitiesApi {
+  ensureSeedsRegistered();
   let store = buildSeedEvents();
   let sequence = store.length;
 
@@ -146,6 +188,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
       };
 
       store.push(created);
+      activitiesRegistry.set(created.id_activity, created);
       return toActivity(created);
     },
 
@@ -157,6 +200,8 @@ export function createActivitiesMockApi(): ActivitiesApi {
       store = store.map((e) =>
         e.id_activity === eventId ? { ...e, activity_status: "cancelada" as const } : e
       );
+      const cancelled = store.find((e) => e.id_activity === eventId);
+      if (cancelled) activitiesRegistry.set(eventId, cancelled);
     },
   };
 }

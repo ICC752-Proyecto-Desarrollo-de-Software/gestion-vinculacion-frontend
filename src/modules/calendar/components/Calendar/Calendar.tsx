@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import { addDays, fromKey, startOfWeek, toKey } from "@/modules/calendar/lib/date";
@@ -33,6 +33,12 @@ export interface CalendarProps {
   locale?: string;
   /** Height of the calendar. Defaults to 100% of its parent (min 560px). */
   height?: number | string;
+  /**
+   * Zona de acciones del detalle de un evento (slot `actions` de
+   * `CalendarDetailsModal`), p. ej. el estado de convocatoria del coordinador.
+   * Se ignora en la vista de lista por día.
+   */
+  eventActions?: (ev: NormalizedEvent) => ReactNode;
 }
 
 type ModalState =
@@ -59,6 +65,7 @@ export default function Calendar({
   weekStartsOn = 0,
   locale = "en-US",
   height = "100%",
+  eventActions,
 }: CalendarProps) {
   const now = useNow();
   const [innerDate, setInnerDate] = useState<Date>(() => initialDate ?? new Date());
@@ -228,6 +235,7 @@ export default function Calendar({
               : undefined,
           ].filter(Boolean) as string[]}
           description={eventModal.ev.description}
+          actions={eventActions ? eventActions(eventModal.ev) : undefined}
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (
