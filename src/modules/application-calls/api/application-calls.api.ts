@@ -7,7 +7,7 @@
  * vive en `@/lib/api`.
  */
 
-import { request } from "@/lib/api/http";
+import { ApiError, extractDetail, request } from "@/lib/api";
 import type { User } from "firebase/auth";
 import type {
   ApplicationCallCreateDTO,
@@ -37,12 +37,39 @@ const BASE_PATH = "/application-call";
 
 /** Sin `detail` utilizable, estos códigos dejan un mensaje claro en la UI. */
 const LIST_AVAILABLE_ERRORS = {
-  403: "Tu perfil de laborante debe estar aprobado.",
   // El endpoint todavía no existe: `GET /available` cae en la ruta dinámica
-  // `GET /{call_id}` y FastAPI responde 404 (o 422 al parsear el id).
-  404: "Endpoint de convocatorias no disponible aún.",
-  422: "Endpoint de convocatorias no disponible aún.",
+  // `GET /{call_id}`; para un laborante el `coordinator_guard` de esa ruta
+  // corre antes de validar el id y responde 403 (ver `remapAvailable403`).
+  404: "Endpoint de convocatorias no disponible.",
+  422: "Endpoint de convocatorias no disponible.",
 } as const;
+
+/** Mensaje cuando el 403 viene del guard de coordinador (endpoint ausente). */
+const ENDPOINT_NOT_AVAILABLE_MESSAGE =
+  "Endpoint de convocatorias no disponible.";
+
+/** Mensaje cuando el 403 es realmente del perfil del laborante. */
+const STAFF_NOT_APPROVED_MESSAGE =
+  "Tu perfil de laborante debe estar aprobado.";
+
+/**
+ * Distingue los dos orígenes posibles de un 403 en `GET /available`:
+ *
+ *  - Endpoint ya implementado: `_resolve_staff_or_403` del backend responde
+ *    con `detail` de perfil ("El perfil del laborante no está aprobado.").
+ *  - Endpoint aún ausente: la ruta cae en `GET /{call_id}` y el
+ *    `coordinator_guard` responde "Acceso denegado: requiere rol de
+ *    coordinador." — nada que ver con el perfil.
+ *
+ * El discriminador es la palabra "perfil" en el `detail` del backend.
+ */
+function remapAvailable403(error: ApiError): ApiError {
+  const detail = extractDetail(error.body) ?? "";
+  const message = detail.includes("perfil")
+    ? STAFF_NOT_APPROVED_MESSAGE
+    : ENDPOINT_NOT_AVAILABLE_MESSAGE;
+  return new ApiError(error.status, message, error.body, { cause: error });
+}
 
 async function applyHttp(
   user: User,
@@ -107,16 +134,25 @@ export const applicationCallsHttpApi: ApplicationCallsApi = {
   },
 
   async listAvailable(user) {
-    const data = await request<AvailableApplicationCallDTO[]>(
-      `${BASE_PATH}/available`,
-      {
-        user,
-        errorMessages: LIST_AVAILABLE_ERRORS,
-        fallbackMessage: "No se pudieron cargar las convocatorias disponibles",
-      },
-    );
+    try {
+      const data = await request<AvailableApplicationCallDTO[]>(
+        `${BASE_PATH}/available`,
+        {
+          user,
+          errorMessages: LIST_AVAILABLE_ERRORS,
+          fallbackMessage: "No se pudieron cargar las convocatorias disponibles",
+        },
+      );
 
-    return (data ?? []).map(toAvailableApplicationCall);
+      return (data ?? []).map(toAvailableApplicationCall);
+    } catch (err) {
+      // El 403 puede venir del guard de coordinador (endpoint ausente) o de
+      // una validación real de perfil; se traduce según el `detail`.
+      if (err instanceof ApiError && err.status === 403) {
+        throw remapAvailable403(err);
+      }
+      throw err;
+    }
   },
 
   apply: applyHttp,

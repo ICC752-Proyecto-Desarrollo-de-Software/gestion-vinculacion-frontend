@@ -18,10 +18,14 @@ el backend ya lo acepta como `str` (el viejo `hashActivityId()` ya no aplica).
 ## Contrato a confirmar: `GET /application-call/available`
 
 Escrito en `application-calls.api.ts` y listo para usarse; mientras backend no
-lo entregue, en modo real responde con
-**"Endpoint de convocatorias no disponible aún"** (el path cae hoy en la ruta
-dinámica `GET /{call_id}` → `404`/`422`). Hasta entonces se corre con
-`NEXT_PUBLIC_USE_MOCK_API=true`.
+lo entregue, la ruta cae en la dinámica `GET /{call_id}`: el
+`coordinator_guard` corre antes de validar el id, así que un laborante recibe
+**403** con el detail "Acceso denegado: requiere rol de coordinador." (un
+coordinador recibiría 422 al parsear el id). La capa API distingue ambos
+casos por el `detail` y muestra "Endpoint de convocatorias no disponible aún."
+en vez de culpar al perfil; un 403 legítimo de perfil (con "perfil" en el
+detail) sí muestra "Tu perfil de laborante debe estar aprobado." Hasta que el
+endpoint exista se puede correr con `NEXT_PUBLIC_USE_MOCK_API=true`.
 
 Se espera que devuelva `ApplicationCallResponse` **con inline**:
 
