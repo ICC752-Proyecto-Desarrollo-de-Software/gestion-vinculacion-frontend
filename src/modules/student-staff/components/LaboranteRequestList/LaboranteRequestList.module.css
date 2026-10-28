@@ -1,0 +1,133 @@
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  width: min(100%, 52rem);
+  margin-top: 1.5rem;
+  border-radius: 1rem;
+}
+
+.request-list__info {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: start;
+  
+  padding: .75rem;
+  gap: .5rem;
+
+  border-radius: .75rem;
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.request-list__info-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: .5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  background-color: var(--color-text-info);
+  color: var(--color-surface-info);
+}
+
+.request-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 0.875rem;
+  background-color: var(--color-bg);
+}
+
+.request-item__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.request-item__name,
+.request-item__email {
+  margin: 0;
+}
+
+.request-item__name {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.request-item__email {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.request-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.request-item__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 0.875rem;
+}
+
+.request-list__empty {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: start;
+  
+  padding: .75rem;
+  gap: .5rem;
+
+  border-radius: .75rem;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .request-list {
+    padding: 1rem;
+  }
+
+  .request-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .request-item__actions {
+    width: 100%;
+  }
+
+  .request-item__button {
+    flex: 1;
+  }
+}

@@ -13,15 +13,19 @@
  *  - `loading`: petición en curso.
  *  - `ready`  : respondió; `profileStatus` tiene el estado del laborante.
  *  - `error`  : falló la red o el backend. El caller trata `error` como
- *    `sin_perfil` (mostrar el formulario): no se bloquea el acceso por un
- *    problema de verificación y el 409 de duplicado sigue protegiendo
- *    contra registros repetidos.
+ *    "sin estado conocible": no se bloquea el acceso por un problema de
+ *    verificación y el 409 de duplicado sigue protegiendo contra registros
+ *    repetidos.
+ *
+ * `refresh()` reconsulta el backend; se usa cuando el estado puede haber
+ * cambiado sin recargar la página (p. ej. tras crear el perfil en el paso 3).
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { studentStaffApi } from "../api";
-import type { StaffProfileStatus } from "../types/student-profile";
+import { StaffProfileStatus } from "../types/student-profile";
+
 
 /** Fase de la verificación de estado del laborante. */
 export type StaffCheckState = "idle" | "loading" | "ready" | "error";
@@ -31,6 +35,13 @@ type StaffProfileCheck = {
   state: StaffCheckState;
   /** Estado del perfil; solo confiable en `state === "ready"`. */
   profileStatus: StaffProfileStatus | null;
+  /**
+   * Vuelve a consultar `GET /student-staff/me`.
+   *
+   * @returns El estado fresco, o `null` si la consulta falló (en ese caso
+   *   `state` queda en `"error"`).
+   */
+  refresh: () => Promise<StaffProfileStatus | null>;
 };
 
 /**
@@ -45,17 +56,19 @@ export function useStaffProfileCheck(enabled: boolean): StaffProfileCheck {
   const [profileStatus, setProfileStatus] = useState<StaffProfileStatus | null>(null);
   const started = useRef(false);
 
-  const execute = useCallback(async () => {
-    if (!user) return;
+  const execute = useCallback(async (): Promise<StaffProfileStatus | null> => {
+    if (!user) return null;
     setState("loading");
     try {
       const me = await studentStaffApi.getMyStaffProfile(user);
       console.log("[onboarding] estado del laborante", me.status); // TEMP: observar estado
       setProfileStatus(me.status);
       setState("ready");
+      return me.status;
     } catch (err) {
       console.warn("[onboarding] no se pudo verificar el estado del laborante", err);
       setState("error");
+      return null;
     }
   }, [user]);
 
@@ -65,5 +78,5 @@ export function useStaffProfileCheck(enabled: boolean): StaffProfileCheck {
     void execute();
   }, [enabled, user, execute]);
 
-  return { state, profileStatus };
+  return { state, profileStatus, refresh: execute };
 }

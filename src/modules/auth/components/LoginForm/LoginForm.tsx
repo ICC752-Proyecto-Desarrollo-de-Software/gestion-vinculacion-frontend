@@ -1,16 +1,45 @@
 "use client";
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { routeForStaffStatus } from "@/modules/auth/staff-routes";
+import { useStaffProfileCheck } from "@/modules/student-staff/hooks/useStaffProfileCheck";
+import { useRouter } from "next/navigation";
+
 import styles from "./LoginForm.module.css";
+import shared from "@/styles/shared.module.css";
 
 export default function LoginForm() {
-  const { status, error: authError } = useAuth();
+  const router = useRouter();
+  const { status, session, error: authError } = useAuth();
   const [popupLoading, setPopupLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const isLaborante = session?.role === "laborante";
+
+  // Coordinadores (y cualquier rol que no sea laborante) van al dashboard.
+  useEffect(() => {
+    if (status === "authenticated" && !isLaborante) router.replace("/");
+  }, [status, isLaborante, router]);
+
+  // Laborantes: la ruta depende del estado del perfil (GET /student-staff/me):
+  // "sin_perfil" = formulario; "pendiente"/"rechazado" = vista /status;
+  // "aprobado" = dashboard.
+  const check = useStaffProfileCheck(status === "authenticated" && isLaborante);
+
+  useEffect(() => {
+    if (check.state === "error") {
+      // Sin estado conocible (red/caída): al formulario. Si ya registró,
+      // el 409 de duplicado lo frenará al enviar.
+      router.replace("/paso-1");
+      return;
+    }
+    if (check.state !== "ready" || !check.profileStatus) return;
+    router.replace(routeForStaffStatus(check.profileStatus));
+  }, [check.state, check.profileStatus, router]);
 
   async function handleGoogleLogin() {
     setPopupLoading(true);
@@ -55,7 +84,7 @@ export default function LoginForm() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={popupLoading}
-          className={styles["login-form__button"]}
+          className={`${styles["login-form__button"]} ${shared["btn-secondary"]}`}
         >
           <svg className={styles["login-form__google-icon"]} viewBox="0 0 24 24">
             <path

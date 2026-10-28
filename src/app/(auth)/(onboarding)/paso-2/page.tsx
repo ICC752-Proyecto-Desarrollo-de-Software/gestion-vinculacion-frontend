@@ -14,6 +14,7 @@ import {
 import { academicApi, type Degree, type Faculty } from "@/modules/academics/api";
 
 import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 /** Estado de la carga del catálogo académico. */
 type CatalogState = "loading" | "ready" | "error";
@@ -238,7 +239,7 @@ export default function Paso2Page() {
         <button
           type="submit"
           disabled={catalog === "loading"}
-          className={styles.page__button}
+          className={`${styles["page__button"]} ${shared["btn-primary"]}`}
         >
           {catalog === "loading" ? "Cargando catálogo…" : "Confirmar"}
         </button>

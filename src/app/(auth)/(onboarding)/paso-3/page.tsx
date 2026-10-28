@@ -1,4 +1,3 @@
-// src/app/(auth)/(onboarding)/paso-3/page.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -13,9 +12,11 @@ import {
 } from "@/modules/student-staff/validation";
 import { StaffProfileCreate } from "@/modules/student-staff/types/student-profile";
 import { studentStaffApi } from "@/modules/student-staff/api";
+import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
+import { routeForStaffStatus } from "@/modules/auth/staff-routes";
 
 import styles from "./page.module.css";
-
+import shared from "@/styles/shared.module.css";
 
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
 function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
@@ -30,10 +31,15 @@ function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth
  * `StaffProfileCreate` completo y lo envía en una sola llamada a
  * `POST /student-staff/profile`. Si algún campo es inválido, muestra la lista
  * de errores y no llama al backend.
+ *
+ * Con éxito: limpia el borrador, refresca el estado del perfil (nace en
+ * `"pendiente"`) y manda directo a `/status` para que el laborante vea de
+ * inmediato la pantalla de "en revisión" en vez del dashboard.
  */
 export default function OnboardingPaso3() {
   const router = useRouter();
   const { user } = useAuth();
+  const { refresh } = useStaffStatus();
   const { draft, clearDraft } = useOnboarding();
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -78,7 +84,14 @@ export default function OnboardingPaso3() {
       const created = await studentStaffApi.createStaffProfile(user, profile);
       console.log("[onboarding] perfil creado", created); // TEMP: imprimir respuesta del backend
       clearDraft(); // Éxito: el borrador ya no se necesita
-      router.replace("/"); // Redirige al dashboard
+
+      // El estado del perfil acaba de pasar a "pendiente": refresca el
+      // estado compartido ANTES de navegar, para que AuthGuard no enrute con
+      // el valor viejo ("sin_perfil") y nos devuelva al formulario.
+      await refresh();
+
+      // De inmediato, a la pantalla de "en revisión" (`/status`).
+      router.replace(routeForStaffStatus(created.status));
     } catch (err) {
       setErrors([err instanceof Error ? err.message : "No se pudo guardar tu perfil."]);
       setSubmitting(false);
@@ -143,7 +156,7 @@ export default function OnboardingPaso3() {
         type="button"
         onClick={handleFinalizar}
         disabled={submitting}
-        className={styles.page__button}
+        className={`${styles["page__button"]} ${shared["btn-primary"]}`}
       >
         {submitting ? "Guardando…" : "Finalizar registro"}
       </button>

@@ -13,6 +13,7 @@ import {
 } from "@/modules/student-staff/validation";
 
 import styles from "./page.module.css";
+import shared from "@/styles/shared.module.css";
 
 /**
  * Paso 1 del onboarding: datos personales.
@@ -175,7 +176,7 @@ export default function Paso1Page() {
           <FieldError fieldId={FIELD_IDS.phone} message={errors.phone}/>
         </div>
 
-        <button type="submit" className={styles.page__button}>
+        <button type="submit" className={`${styles["page__button"]} ${shared["btn-primary"]}`}>
           Confirmar
         </button>
       </form>
