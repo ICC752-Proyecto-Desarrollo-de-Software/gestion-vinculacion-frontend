@@ -7,7 +7,8 @@ Incluye:
 - onboarding de 3 pasos para estudiantes/laborantes
 - dashboard por rol
 - calendario de actividades sincronizado con un backend FastAPI
-- estructura modular por dominio (`auth`, `student-staff`, `activities`, `calendar`, `academics`, `dashboard`)
+- convocatorias (`application-calls`) para coordinadores y laborantes
+- estructura modular por dominio (`auth`, `student-staff`, `activities`, `application-calls`, `calendar`, `academics`, `invitations`, `dashboard`)
 
 ## Stack
 
@@ -96,9 +97,7 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 
 | Método | Ruta del cliente | Ruta backend final | Uso |
 |---|---|---|---|
-| `GET` | `/auth/status` | `/api/auth/status` | comprobar estado autenticado del usuario |
 | `GET` | `/auth/verify` | `/api/auth/verify` | validar Firebase ID token y devolver sesión |
-| `PATCH` | `/auth/student/{email}/status` | `/api/auth/student/{email}/status` | cambiar estado del estudiante |
 
 ### Laborantes
 
@@ -106,6 +105,8 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 |---|---|---|---|
 | `GET` | `/student-staff/me` | `/api/student-staff/me` | estado del laborante (`sin_perfil`, `pendiente`, …) |
 | `POST` | `/student-staff/profile` | `/api/student-staff/profile` | registrar el perfil del laborante |
+| `GET` | `/student-staff?status=…` | `/api/student-staff?status=…` | listar laborantes, filtrable por estado (coordinador) |
+| `PATCH` | `/student-staff/{staffId}/status` | `/api/student-staff/{staffId}/status` | aprobar/rechazar un perfil (coordinador) |
 
 ### Catálogo académico
 
@@ -121,6 +122,17 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 | `GET` | `/activities/` | `/api/activities/` | listar actividades (`{ items, total_count }`) |
 | `POST` | `/activities/` | `/api/activities/` | crear actividad (requiere rol coordinador) |
 | `DELETE` | `/activities/{id_activity}` | `/api/activities/{id_activity}` | cancelación lógica (rol coordinador) |
+
+### Convocatorias
+
+| Método | Ruta del cliente | Ruta backend final | Uso |
+|---|---|---|---|
+| `GET` | `/application-call/` | `/api/application-call/` | listar convocatorias con counts (coordinador) |
+| `POST` | `/application-call/` | `/api/application-call/` | abrir convocatoria para una actividad (coordinador) |
+| `GET` | `/application-call/available` | `/api/application-call/available` | convocatorias aplicables al perfil del laborante. **Aún no entregado por backend**: ver [módulo application-calls](src/modules/application-calls/README.md) |
+| `POST` | `/application-call/{id}/applications` | `/api/application-call/{id}/applications` | responder `aceptada`/`rechazada` (laborante) |
+| `GET` | `/application-call/{id}/applications` | `/api/application-call/{id}/applications` | listar postulaciones de una convocatoria (coordinador) |
+| `PATCH` | `/application-call/{id}/applications` | `/api/application-call/{id}/applications` | confirmar selección y cerrar convocatoria (coordinador) |
 
 > El backend expone además endpoints exclusivos para la conectividad con
 > Google Calendar; el frontend **no** los usa ni está planeado implementarlos,
@@ -168,18 +180,15 @@ La autenticación se compone de:
 | Rol distinto | `router.replace("/")` solo si se pasó `requiredRole` | `router.replace("/")`, es su único trabajo |
 | Dónde se usa | fronteras de la app: layout `(dashboard)`, layout del onboarding | dentro de un layout ya autenticado: grupos `(coordinador)` / `(laborante)` |
 | Render | muestra `"Cargando…"` hasta decidir | mismo patrón, sin parpadeo del contenido denegado |
-| Peticiones que dispara | ninguna hoy (solo lee la sesión de `AuthProvider`) | ninguna, y **no debe** sumar lógica de perfil |
+| Peticiones que dispara | monta `StaffStatusProvider`: **una** llamada a `GET /student-staff/me` por ruta protegida (solo con sesión laborante; los coordinadores no disparan nada) | ninguna, y **no debe** sumar lógica de perfil |
 
 `RoleGuard` existe por responsabilidad y por costo de red: separa "¿hay
 sesión?" de "¿este rol puede ver esta ruta?". Si se protegiera por rol
-reutilizando `AuthGuard` dentro del grupo, y ese guard llegara a consultar el
-perfil del laborante, cada entrada a `/historial` o `/constancias`
-dispararía una **segunda** llamada a `GET /student-staff/me` (una del layout
-`(dashboard)` y otra del guard anidado). Verificación: en la pestaña Network
-debe aparecer **una** sola llamada a ese endpoint por carga. Hoy ese endpoint
-solo lo piden `OnboardingGate` (onboarding) y `PostLoginRedirect` (tras el
-login), así
-que la prueba sirve como test de regresión si `RoleGuard` crece.
+reutilizando `AuthGuard` dentro del grupo, cada entrada a `/historial` o
+`/constancias` dispararía una **segunda** llamada a `GET /student-staff/me`
+(una del layout `(dashboard)` y otra del guard anidado). Verificación: en la
+pestaña Network debe aparecer **una** sola llamada a ese endpoint por carga;
+`RoleGuard` es la pieza que garantiza que no se duplique.
 
 #### Matriz ruta → rol
 
@@ -189,9 +198,9 @@ que la prueba sirve como test de regresión si `RoleGuard` crece.
 | `/calendario` | sí | sí |
 | `/invitaciones` | sí | sí |
 | `/configuracion` | sí | sí |
-| `/linea-tiempo`, `/trazabilidad`, `/informes`, `/actividades`, `/equipo` | sí | no |
+| `/linea-tiempo`, `/trazabilidad`, `/informes`, `/actividades`, `/equipo`, `/miembros`, `/solicitudes` | sí | no |
 | `/historial`, `/constancias` | no | sí |
-| `/login`, `/paso-1..3` (onboarding) | no | sí |
+| `/login`, `/paso-1..3` (onboarding), `/status` | no | sí |
 
 Regla: toda ruta **nueva** de gestión se crea dentro de
 `src/app/(dashboard)/(coordinador)/` (o `(laborante)/`); una ruta creada fuera
@@ -225,12 +234,13 @@ rutas del dashboard.
 | Pieza | Archivo | Rol |
 |---|---|---|
 | `AuthProvider` / `useAuth` | `modules/auth/providers/auth-provider.tsx` | sesión global (Firebase + `GET /auth/verify`): `status`, `session.role` |
-| `useStaffProfileCheck` | `modules/auth/hooks/useStaffProfileCheck.ts` | consulta `GET /student-staff/me`; expone `{ state, profileStatus, refresh }` (`state`: `idle \| loading \| ready \| error`) |
+| `useStaffProfileCheck` | `modules/student-staff/hooks/useStaffProfileCheck.ts` | consulta `GET /student-staff/me`; expone `{ state, profileStatus, refresh }` (`state`: `idle \| loading \| ready \| error`) |
 | `StaffStatusProvider` / `useStaffStatus` | `modules/auth/providers/staff-status-provider.tsx` | corre la consulta **una sola vez** y la reparte a todos los hijos del `AuthGuard` (guard, gate, `/status`, paso 3) |
 | `AuthGuard` | `modules/auth/components/AuthGuard.tsx` | sesión + rol + **enrutamiento** por estado (fuente única de redirecciones) |
-| `OnboardingGate` | `modules/auth/components/OnboardingGate.tsx` | limpia el borrador de `localStorage` de quien ya registró; no redirige |
-| `OnboardingProvider` / `useOnboarding` | `modules/auth/providers/onboarding-provider.tsx` | borrador del formulario entre pasos |
-| `LoginForm` | `modules/auth/components/LoginForm/LoginForm.tsx` | redirige tras login (fuera del `AuthGuard`, por eso consulta con su propio `useStaffProfileCheck`) |
+| `OnboardingGate` | `modules/student-staff/components/OnboardingGate.tsx` | limpia el borrador de `localStorage` de quien ya registró; no redirige |
+| `OnboardingProvider` / `useOnboarding` | `modules/student-staff/providers/onboarding-provider.tsx` | borrador del formulario entre pasos |
+| `PostLoginRedirect` | `modules/student-staff/components/PostLoginRedirect.tsx` | decide la ruta destino tras iniciar sesión (fuera del `AuthGuard`, por eso consulta con su propio `useStaffProfileCheck`) |
+| `LoginForm` | `modules/auth/components/LoginForm/LoginForm.tsx` | login con Google; también enruta al laborante tras autenticar (usa `routeForStaffStatus`) |
 | `/status` | `app/(auth)/(onboarding)/status/page.tsx` | vista de pendiente/rechazado + reintento + cerrar sesión |
 | `paso-3` | `app/(auth)/(onboarding)/paso-3/page.tsx` | `POST` del perfil y salto inmediato a `/status` |
 
@@ -315,10 +325,11 @@ paso-3 ── POST /student-staff/profile ──► { status: "pendiente" }
 
 ### Mock del laborante
 
-Con `NEXT_PUBLIC_USE_MOCK_API=true`, `auth.mock.ts` mantiene el estado del
-perfil en memoria (`sin_perfil` → `pendiente` al crear el perfil), así se puede
-recorrer el flujo completo (formulario → `/status`) sin backend. Para simular
-aprobación o rechazo, cambia `staffStatus`.
+Con `NEXT_PUBLIC_USE_MOCK_API=true`, `student-staff.mock.ts` mantiene el estado
+del perfil en memoria (`sin_perfil` → `pendiente` al crear el perfil), así se
+puede recorrer el flujo completo (formulario → `/status`) sin backend. Para
+simular aprobación o rechazo, cambia el `status` devuelto por
+`getMyStaffProfile`.
 
 ## Módulos principales
 
@@ -330,7 +341,10 @@ src/
 │   │   └── (onboarding)/
 │   └── (dashboard)/
 │       ├── (coordinador)/   # rutas de gestión (solo coordinador)
-│       └── (laborante)/      # rutas personales (solo laborante)
+│       ├── (laborante)/      # rutas personales (solo laborante)
+│       ├── calendario/       # compartido
+│       ├── configuracion/    # compartido
+│       └── invitaciones/     # compartido
 ├── components/
 │   ├── layout/
 │   └── ui/
@@ -342,9 +356,11 @@ src/
 ├── modules/
 │   ├── academics/
 │   ├── activities/
+│   ├── application-calls/
 │   ├── auth/
 │   ├── calendar/
 │   ├── dashboard/
+│   ├── invitations/
 │   └── student-staff/
 └── ...
 ```
@@ -354,24 +370,29 @@ src/
 Contiene:
 - `api/auth.api.ts`: `GET /auth/verify` (sesión)
 - `providers/auth-provider.tsx`: sesión global del usuario
+- `providers/staff-status-provider.tsx`: consulta `GET /student-staff/me` una vez por ruta protegida y la reparte por contexto
 - `components/*`: `LoginForm`, guards (`AuthGuard`, `RoleGuard`)
+- `staff-routes.ts`: reglas de enrutamiento del laborante por estado de perfil
 
-Depende solo de sí mismo: **no** importa `student-staff`. El estado del perfil
-del laborante se consulta desde la capa `app` (`PostLoginRedirect` en
-`(auth)/login/`), lo que evita un ciclo de dependencias entre módulos.
+Nota de dependencias: `auth` importa `student-staff` (el hook
+`useStaffProfileCheck`, usado por `StaffStatusProvider` y `LoginForm`) y
+`student-staff` importa `auth` (para leer la sesión). Existe un ciclo de
+imports entre ambos módulos; es aceptado porque solo se cruzan hooks y
+componentes (no valores top-level que se ejecuten al cargar el módulo).
 
 ### `src/modules/student-staff`
 
 Módulo del perfil del laborante (espejo del backend `student_staff`):
 
-- `api/student-staff.api.ts`: `GET /student-staff/me`, `POST /student-staff/profile`
+- `api/student-staff.api.ts`: `GET /student-staff/me`, `POST /student-staff/profile`, `GET /student-staff` (lista, coordinador), `PATCH /student-staff/{staffId}/status`
 - `providers/onboarding-provider.tsx`: borrador del onboarding (localStorage)
 - `hooks/useStaffProfileCheck.ts`: estado del perfil (`sin_perfil`, `pendiente`, …)
-- `components/*`: `OnboardingGate`, `FieldError`
+- `components/*`: `OnboardingGate`, `PostLoginRedirect`, `LaboranteRequestList`, `FieldError`
 - `validation.ts`: reglas de los formularios (RUT, teléfono, fechas)
 - `types/student-profile.ts`: DTOs del perfil
 
-Importa `auth` (para leer la sesión) pero no es importado por `auth`.
+Importa `auth` (para leer la sesión) y **también es importado por `auth`**
+(véase nota de ciclo en `src/modules/auth`).
 
 ### `src/modules/activities` (dominio)
 
@@ -401,10 +422,32 @@ src/modules/calendar/
 - el dominio (`activities`) importa `lib/api` y `auth` (para el `user` de la
   sesión); no importa a nadie más.
 - `auth` no importa `activities` ni `calendar` → **sin ciclos posibles**.
-- las vistas futuras (historial, trazabilidad, próximas actividades del
-  inicio) importan `activities` (dominio) y **nunca** `calendar`.
+- las vistas de historial y trazabilidad importan `activities` (dominio) y
+  **nunca** `calendar`.
 - el rol se consulta en la capa que decide la UI (página o dashboard), no
   dentro de la vista del calendario.
+
+### `src/modules/application-calls` (convocatorias)
+
+Contrato completo en [src/modules/application-calls/README.md](src/modules/application-calls/README.md). Resumen:
+
+```text
+src/modules/application-calls/
+├─ api/          application-calls.api.ts → GET/POST /application-call/, GET /available,
+│                POST/GET/PATCH /{id}/applications (+ mock, DTOs, mapper)
+├─ hooks/        useApplicationCalls(scope): lista por rol, apply/cancel optimistas
+├─ lib/          call-responses.storage.ts: respuestas del laborante en localStorage
+└─ components/   ConvocatoriaFormModal, CallDetailActions, CallApplicantsModal, DegreeMultiselect
+```
+
+Puede importar de `activities` y `academics`; jamás al revés. La vista
+`/invitaciones` consume este módulo, no sus DTOs.
+
+### `src/modules/invitations` (vista)
+
+Componentes `CoordinadorInvitations` y `LaboranteInvitations` (página
+compartida `/invitaciones`); consumen `useApplicationCalls` de
+`application-calls`. No tiene API propia.
 
 ## Onboarding
 
@@ -464,7 +507,7 @@ Esto es útil para:
 - testear UI sin depender del servidor
 - evitar fallos en entornos no preparados
 
-El mock de `auth` además mantiene el estado del perfil del laborante en memoria
+El módulo `student-staff` además mantiene el estado del perfil del laborante en memoria
 (`sin_perfil` → `pendiente` al registrar), ver
 [Mock del laborante](#mock-del-laborante).
 
