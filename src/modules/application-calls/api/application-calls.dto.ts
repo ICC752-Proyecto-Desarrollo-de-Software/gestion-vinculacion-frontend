@@ -9,6 +9,9 @@
  *  - POST /api/application-call/                      → crea (coordinador, 201)
  *  - GET  /api/application-call/                      → lista con counts (coordinador)
  *  - POST /api/application-call/{id}/applications     → acepta/rechaza (laborante, 201)
+ *  - PATCH /api/application-call/{id}/applications/{application_id}
+ *    → cambia el estado de una postulación (coordinador; ver
+ *      `application_call_service.update_application_status`)
  *
  * Endpoint acordado pero AÚN NO entregado por backend:
  *  - GET  /api/application-call/available             → lista del laborante
@@ -60,6 +63,11 @@ export interface CallApplicationDTO {
 /** `ConfirmSelectionRequest` del backend (body de PATCH /{id}/applications). */
 export interface ConfirmSelectionDTO {
   selected_ids: number[];
+}
+
+/** `ApplicationStatusUpdate` del backend (body de PATCH /{id}/applications/{application_id}). */
+export interface ApplicationStatusUpdateDTO {
+  status: "aceptada" | "rechazada" | "seleccionada" | "en_espera";
 }
 
 

@@ -154,7 +154,8 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
         call_status: "abierta",
         call_created_at: new Date(Date.now() - 86_400_000).toISOString(),
         degree_ids: [], // todas las carreras
-        counts: countsOf({ aceptada: 7, rechazada: 2, seleccionada: 1 }),
+        // Canónico: una convocatoria abierta solo tiene aceptada/rechazada.
+        counts: countsOf({ aceptada: 8, rechazada: 2 }),
       },
       myApplicationStatus: "aceptada",
     },
@@ -165,7 +166,8 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
         call_status: "cerrada",
         call_created_at: new Date(Date.now() - 7 * 86_400_000).toISOString(),
         degree_ids: [21, 28, 34], // FICA: Ing. Civil, Ing. Civil Informática, Ing. Informática
-        counts: countsOf({ aceptada: 2, rechazada: 3, seleccionada: 2 }),
+        // Cerrada con en_espera (para probar la promoción desde la UI).
+        counts: countsOf({ rechazada: 3, seleccionada: 2, en_espera: 2 }),
       },
       myApplicationStatus: "seleccionada",
     },
@@ -176,7 +178,7 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
         call_status: "cerrada",
         call_created_at: new Date(Date.now() - 5 * 86_400_000).toISOString(),
         degree_ids: [9, 16, 17], // FECH: Ped. Castellano, Periodismo, Psicología
-        counts: countsOf({ aceptada: 1, rechazada: 5, en_espera: 3 }),
+        counts: countsOf({ rechazada: 2, en_espera: 2 }),
       },
       myApplicationStatus: "rechazada",
     },
@@ -187,7 +189,7 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
         call_status: "cerrada",
         call_created_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
         degree_ids: [36, 39, 40], // FACMED: Enfermería, Medicina, Nutrición
-        counts: countsOf({ aceptada: 0, rechazada: 1, seleccionada: 1, en_espera: 4 }),
+        counts: countsOf({ rechazada: 1, seleccionada: 1, en_espera: 2 }),
       },
       myApplicationStatus: "en_espera",
     },
@@ -252,7 +254,7 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       idApplication: 201,
       idCall: 2,
       staffId: 21,
-      status: "seleccionada",
+      status: "aceptada",
       respondedAt: new Date(Date.now() - 22 * 3_600_000).toISOString(),
       staffName: "Benjamín Araya",
       staffEmail: "benjamin.araya@ufromail.cl",
@@ -419,8 +421,101 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       staffEmail: "tomas.vera@ufromail.cl",
       degreeName: "Ingeniería Civil Informática",
     },
+    // Convocatoria 4 (mock-4: Cerrada, FECH)
+    {
+      idApplication: 401,
+      idCall: 4,
+      staffId: 41,
+      status: "en_espera",
+      respondedAt: new Date(Date.now() - 130 * 3_600_000).toISOString(),
+      staffName: "Paula Contreras",
+      staffEmail: "paula.contreras@ufromail.cl",
+      degreeName: "Psicología",
+    },
+    {
+      idApplication: 402,
+      idCall: 4,
+      staffId: 42,
+      status: "en_espera",
+      respondedAt: new Date(Date.now() - 125 * 3_600_000).toISOString(),
+      staffName: "Diego Muñoz",
+      staffEmail: "diego.munoz@ufromail.cl",
+      degreeName: "Periodismo",
+    },
+    {
+      idApplication: 403,
+      idCall: 4,
+      staffId: 43,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 118 * 3_600_000).toISOString(),
+      staffName: "Camila Rojas",
+      staffEmail: "camila.rojas@ufromail.cl",
+      degreeName: "Pedagogía en Castellano",
+    },
+    {
+      idApplication: 404,
+      idCall: 4,
+      staffId: 44,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 112 * 3_600_000).toISOString(),
+      staffName: "Felipe Soto",
+      staffEmail: "felipe.soto@ufromail.cl",
+      degreeName: "Psicología",
+    },
+    // Convocatoria 5 (mock-5: Cerrada, FACMED)
+    {
+      idApplication: 501,
+      idCall: 5,
+      staffId: 51,
+      status: "seleccionada",
+      respondedAt: new Date(Date.now() - 200 * 3_600_000).toISOString(),
+      staffName: "Laura Espinoza",
+      staffEmail: "laura.espinoza@ufromail.cl",
+      degreeName: "Medicina",
+    },
+    {
+      idApplication: 502,
+      idCall: 5,
+      staffId: 52,
+      status: "en_espera",
+      respondedAt: new Date(Date.now() - 195 * 3_600_000).toISOString(),
+      staffName: "Rodrigo Alarcón",
+      staffEmail: "rodrigo.alarcon@ufromail.cl",
+      degreeName: "Enfermería",
+    },
+    {
+      idApplication: 503,
+      idCall: 5,
+      staffId: 53,
+      status: "en_espera",
+      respondedAt: new Date(Date.now() - 190 * 3_600_000).toISOString(),
+      staffName: "Valentina Fuenzalida",
+      staffEmail: "valentina.fuenzalida@ufromail.cl",
+      degreeName: "Nutrición",
+    },
+    {
+      idApplication: 504,
+      idCall: 5,
+      staffId: 54,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 185 * 3_600_000).toISOString(),
+      staffName: "Andrés Pino",
+      staffEmail: "andres.pino@ufromail.cl",
+      degreeName: "Enfermería",
+    },
   ];
 
+
+  /** Recalcula los counts de una convocatoria desde `applicantsStore`. */
+  function recalcCounts(idCall: number): CallCountsDTO {
+    const apps = applicantsStore.filter((a) => a.idCall === idCall);
+    return {
+      aceptada: apps.filter((a) => a.status === "aceptada").length,
+      rechazada: apps.filter((a) => a.status === "rechazada").length,
+      seleccionada: apps.filter((a) => a.status === "seleccionada").length,
+      en_espera: apps.filter((a) => a.status === "en_espera").length,
+    };
+  }
 
   async function respond(
     idCall: number,
@@ -543,17 +638,54 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       }
 
       call.dto.call_status = "cerrada";
-
-      // Recalcular counts
-      const apps = applicantsStore.filter((a) => a.idCall === idCall);
-      call.dto.counts = {
-        aceptada: apps.filter((a) => a.status === "aceptada").length,
-        rechazada: apps.filter((a) => a.status === "rechazada").length,
-        seleccionada: apps.filter((a) => a.status === "seleccionada").length,
-        en_espera: apps.filter((a) => a.status === "en_espera").length,
-      };
+      call.dto.counts = recalcCounts(idCall);
 
       return toDomain(call, false);
+    },
+
+    async updateApplicationStatus(_user, idCall, idApplication, status) {
+      logger.debug(
+        `PATCH /application-call/${idCall}/applications/${idApplication}`,
+        status,
+      );
+      await simulateLatency(350);
+
+      const call = store.find((c) => c.dto.id_call === idCall);
+      if (!call) {
+        throw new ApiError(404, "La convocatoria ya no existe.");
+      }
+      const application = applicantsStore.find(
+        (a) => a.idApplication === idApplication && a.idCall === idCall,
+      );
+      if (!application) {
+        throw new ApiError(404, "La postulación ya no existe.");
+      }
+
+      const current = application.status;
+      if (current === status) {
+        throw new ApiError(400, `La postulación ya está en estado '${status}'.`);
+      }
+
+      // Transiciones del coordinador (espejo de application_call_service).
+      const isResponse = (s: string) => s === "aceptada" || s === "rechazada";
+      const changingResponse = isResponse(current) && isResponse(status);
+      if (changingResponse && call.dto.call_status !== "abierta") {
+        throw new ApiError(409, "La convocatoria está cerrada; no se admiten más respuestas.");
+      }
+
+      const allowedTransitions = new Set([
+        "aceptada>seleccionada",
+        "aceptada>en_espera",
+        "en_espera>seleccionada",
+      ]);
+      if (!changingResponse && !allowedTransitions.has(`${current}>${status}`)) {
+        throw new ApiError(400, `Transición no permitida: de '${current}' a '${status}'.`);
+      }
+
+      application.status = status;
+      call.dto.counts = recalcCounts(idCall);
+
+      return { ...application };
     },
   };
 }

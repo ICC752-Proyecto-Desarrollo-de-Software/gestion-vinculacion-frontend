@@ -10,6 +10,9 @@ Contrato de datos y acceso a `POST/GET /application-call/` del backend
 | `POST` | `/application-call/` | coordinador | Abrir convocatoria (`{ activity_id, degree_ids }`; `degree_ids: []`/`null` = todas las carreras). `409` si la actividad ya tiene convocatoria. |
 | `GET` | `/application-call/` | coordinador | Listado con `counts` por estado (Fase 2: badge en el detalle del calendario). |
 | `POST` | `/application-call/{id}/applications` | laborante | Responder `{ status: "aceptada" \| "rechazada" }`. `403` perfil no aprobado / carrera no convocada, `409` convocatoria cerrada, `404` inexistente. |
+| `GET` | `/application-call/{id}/applications` | coordinador | Postulaciones ordenadas por `responded_at ASC` (modal de gestión). |
+| `PATCH` | `/application-call/{id}/applications` | coordinador | Selección masiva `{ selected_ids }` (IDs de postulación) → cierra la convocatoria. `409` si ya estaba cerrada. |
+| `PATCH` | `/application-call/{id}/applications/{application_id}` | coordinador | Cambia el estado de una postulación (`{ status }`, ver diagrama en el plan). `400` transición inválida, `404` inexistente, `409` ya en `activity_staff` / convocatoria cerrada. |
 | `GET` | `/application-call/available` | laborante | **Aún no entregado por backend** (ver contrato abajo). |
 
 `activity_id` es el **string** de Google Calendar (`activities.id_activity`);

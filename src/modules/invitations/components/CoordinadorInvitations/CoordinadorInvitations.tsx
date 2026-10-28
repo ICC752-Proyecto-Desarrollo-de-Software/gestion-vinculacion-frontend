@@ -14,7 +14,6 @@ import {
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { totalApplications } from "@/modules/application-calls/api/application-calls.mapper";
-import type { ApplicationCall } from "@/modules/application-calls/api";
 import type { Activity } from "@/modules/activities/types/activity";
 import CallApplicantsModal from "@/modules/application-calls/components/CallApplicantsModal/CallApplicantsModal";
 import styles from "./CoordinadorInvitations.module.css";
@@ -40,7 +39,13 @@ export default function CoordinadorInvitations() {
   const { events: activities } = useActivities();
 
   const [filter, setFilter] = useState<FilterType>("todas");
-  const [activeCall, setActiveCall] = useState<ApplicationCall | null>(null);
+  // Se guarda solo el id: el objeto se deriva de `calls` en cada render, de modo
+  // que un `refresh()` del hook llega al modal actualizado (sin snapshot).
+  const [activeCallId, setActiveCallId] = useState<number | null>(null);
+  const activeCall = useMemo(
+    () => calls.find((c) => c.idCall === activeCallId) ?? null,
+    [calls, activeCallId],
+  );
 
   // Mapeo activityId → actividad de calendario
   const activitiesById = useMemo(() => {
@@ -285,7 +290,7 @@ export default function CoordinadorInvitations() {
                             ? styles["invitaciones__btn--primary"]
                             : styles["invitaciones__btn--outline"]
                         }`}
-                        onClick={() => setActiveCall(call)}
+                        onClick={() => setActiveCallId(call.idCall)}
                       >
                         <Users size={16} />
                         {!isClosed ? "Gestionar postulantes" : "Ver postulantes"}
@@ -307,8 +312,8 @@ export default function CoordinadorInvitations() {
 
       {/* Modal emergente de postulantes */}
       <CallApplicantsModal
-        open={activeCall !== null}
-        onClose={() => setActiveCall(null)}
+        open={activeCallId !== null}
+        onClose={() => setActiveCallId(null)}
         call={activeCall}
         activityTitle={
           activeCall
@@ -323,6 +328,7 @@ export default function CoordinadorInvitations() {
               )
             : undefined
         }
+        onChanged={() => void refresh()}
         onConfirmedSelection={async () => {
           await refresh();
         }}

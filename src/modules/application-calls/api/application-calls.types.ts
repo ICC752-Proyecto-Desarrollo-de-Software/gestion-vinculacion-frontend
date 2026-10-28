@@ -143,5 +143,18 @@ export interface ApplicationCallsApi {
     idCall: number,
     selectedApplicationIds: number[],
   ): Promise<ApplicationCall>;
+
+  /**
+   * PATCH /application-call/{call_id}/applications/{application_id} — cambia el
+   * estado de una postulación según el diagrama de transiciones del backend
+   * (aceptada ↔ rechazada solo con la convocatoria abierta; aceptada →
+   * seleccionada/en_espera; en_espera → seleccionada). Solo coordinador.
+   */
+  updateApplicationStatus(
+    user: User,
+    idCall: number,
+    idApplication: number,
+    status: "aceptada" | "rechazada" | "seleccionada" | "en_espera",
+  ): Promise<CallApplicant>;
 }
 
