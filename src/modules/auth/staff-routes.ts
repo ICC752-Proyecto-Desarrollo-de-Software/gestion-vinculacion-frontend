@@ -46,17 +46,27 @@ export function isOnboardingPath(pathname: string): boolean {
   return pathname.startsWith(ONBOARDING_PREFIX);
 }
 
+/** Ruta de la vista "en revisión" / "rechazado". */
+const STATUS_PATH = "/status";
+
 /**
  * Decide si hay que redirigir de `pathname` hacia `target`.
  *
- * `sin_perfil` apunta a `/paso-1`, pero el formulario son varios pasos:
- * estar en `/paso-2` o `/paso-3` también es "estar en la ruta correcta",
- * así que esos casos no cuentan como desvío.
+ *  - `aprobado` (target `/`): el dashboard completo es su área permitida;
+ *    solo se lo expulsa del onboarding (`/paso-*`) y de `/status`.
+ *  - `sin_perfil` apunta a `/paso-1`, pero el formulario son varios pasos:
+ *    estar en `/paso-2` o `/paso-3` también es "estar en la ruta correcta",
+ *    así que esos casos no cuentan como desvío.
  *
  * @param target - Ruta que le corresponde según el estado del perfil.
  * @param pathname - Ruta actual.
  */
 export function shouldRedirect(target: string, pathname: string): boolean {
   if (target === pathname) return false;
+  // `aprobado`: puede recorrer el dashboard libre; la expulsión del
+  // onboarding la hace el `AuthGuard` del layout `(onboarding)`.
+  if (target === "/") {
+    return isOnboardingPath(pathname) || pathname === STATUS_PATH;
+  }
   return !(isOnboardingPath(target) && isOnboardingPath(pathname));
 }

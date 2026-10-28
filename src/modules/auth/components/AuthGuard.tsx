@@ -11,11 +11,12 @@
  *  - `sin_perfil`  → `/paso-1` (formulario de registro).
  *  - `pendiente`   → `/status` (vista "en revisión").
  *  - `rechazado`   → `/status` (vista "rechazado").
- *  - `aprobado`    → `/` (dashboard).
+ *  - `aprobado`    → `/` (dashboard; puede navegar cualquier ruta del mismo).
  *
- * La redirección solo ocurre si la ruta actual no corresponde a la destino
- * (los pasos `/paso-1|2|3` cuentan como una misma ruta), así no se entra en
- * bucles; y si la consulta falla (`state === "error"`) no se
+ * La redirección no atrapa al aprobado en el dashboard: su destino es `/`
+ * y cualquier ruta del dashboard cuenta como "su ruta" (los pasos
+ * `/paso-1|2|3` cuentan como una misma ruta), así no se entra en bucles; y
+ * si la consulta falla (`state === "error"`) no se
  * bloquea nada: un problema de verificación no debe impedir el acceso
  * (el 409 de duplicado sigue protegiendo contra registros repetidos).
  *
@@ -121,7 +122,8 @@ function AuthGuardInner({
       return;
     }
     // Estado del perfil conocido y fuera de su ruta → de vuelta a ella
-    // (`/paso-1`, `/paso-2` y `/paso-3` cuentan como la misma ruta).
+    // (el aprobado puede recorrer todo el dashboard; los pasos `/paso-1`,
+    // `/paso-2` y `/paso-3` cuentan como la misma ruta).
     if (target && shouldRedirect(target, pathname)) {
       router.replace(target);
     }

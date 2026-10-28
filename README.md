@@ -146,7 +146,9 @@ La autenticación se compone de:
 ### Protección de rutas
 
 - `AuthGuard` restringe acceso por sesión **y** enruta al laborante según el
-  estado de su perfil (ver [Flujos del laborante](#flujos-del-laborante)).
+  estado de su perfil (ver [Flujos del laborante](#flujos-del-laborante));
+  el laborante `aprobado` puede navegar **todas** las rutas del dashboard
+  (no se lo devuelve a `/` desde otras rutas).
 - El guard no redirige por errores del backend de forma silenciosa; el cliente maneja la respuesta y puede cerrar la sesión si corresponde.
 - La autorización **por ruta** vive en los route groups del dashboard:
   `RoleGuard` en el layout de `(coordinador)` o `(laborante)` redirige a `/`
@@ -210,10 +212,13 @@ Todo el enrutamiento de un laborante depende de un único dato: el `status` de
 | `sin_perfil` | `/paso-1` … `/paso-3` | formulario de registro |
 | `pendiente` | `/status` | "Tu perfil está en revisión" |
 | `rechazado` | `/status` | "Tu perfil fue rechazado" |
-| `aprobado` | `/` | dashboard |
+| `aprobado` | `/` (y el resto del dashboard) | dashboard; libre en `/`, `/calendario`, `/invitaciones`, `/historial`, `/constancias`, `/configuracion`, … |
 
 La regla vive en un solo archivo: `src/modules/auth/staff-routes.ts`
 (`routeForStaffStatus`, `shouldRedirect`, `isOnboardingPath`).
+`shouldRedirect` trata `/` como **área permitida** para el `aprobado`: solo
+se lo expulsa del onboarding (`/paso-*`) y de `/status`, nunca de otras
+rutas del dashboard.
 
 ### Piezas que participan
 
@@ -268,7 +273,8 @@ app/(dashboard)/layout.tsx
    renderiza los hijos: un pendiente nunca ve un frame del dashboard ni un
    aprobado un frame del formulario. Los coordinadores pasan directo (sin consulta).
 3. Con el estado listo, `shouldRedirect(target, pathname)` decide la ruta:
-   solo redirige si el destino difiere de la ruta actual.
+   para el `aprobado`, `/` es área libre (solo se lo expulsa de `/paso-*` y
+   `/status`); para el resto, redirige si el destino difiere de la ruta actual.
 4. Ya dentro, `OnboardingGate` limpia el borrador si `profileStatus !== "sin_perfil"`.
 
 ### Flujo 3 — Registro (paso 1 → paso 3 → `/status`)
