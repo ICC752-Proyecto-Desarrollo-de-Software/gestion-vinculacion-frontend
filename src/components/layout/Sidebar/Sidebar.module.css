@@ -14,7 +14,7 @@
   padding: 1.5rem;
 
   overflow-y: auto;
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
   border-right: 1px solid var(--color-border);
 
   transform: translateX(0);
@@ -77,7 +77,7 @@
   border-radius: 0.75rem;
   background-color: transparent;
 
-  font-family: inherit;
+  font-family: var(--font-ui);
   font-size: var(--font-size-base);
   color: var(--color-text-primary);
   font-weight: 500;
@@ -99,16 +99,16 @@
 .sidebar__link--default:hover,
 .sidebar__item-button--default:hover {
   color: var(--color-text-primary);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-focus);
 }
 
 .sidebar__link--active {
-  background-color: var(--color-surface);
-  font-weight: 600;
+  background-color: var(--color-surface-focus);
+  font-weight: 700;
 }
 
 .sidebar__item-button--active {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Contenido e iconos de navegación */
@@ -164,6 +164,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
 
+  font-family: var(--font-ui);
   font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1rem;
@@ -186,7 +187,7 @@
 .sidebar__submenu-link--active {
   color: var(--color-text-primary);
   background-color: var(--color-surface);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .sidebar__submenu-icon {
@@ -217,6 +218,7 @@
   overflow: hidden;
   border-radius: 0.75rem;
   background-color: var(--color-surface);
+  font-family: var(--font-ui);
 }
 
 .sidebar__profile-name {
@@ -225,7 +227,7 @@
   overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -276,7 +278,7 @@
   background-color: transparent;
 
   color: var(--color-text-secondary);
-  font-family: inherit;
+  font-family: var(--font-ui);
   font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1.25rem;

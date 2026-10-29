@@ -62,8 +62,8 @@ export default function Paso1Page() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
-        <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.rut} className={styles.page__label}>
+        <div className={shared.field}>
+          <label htmlFor={FIELD_IDS.rut} className={shared["field__label"]}>
             Rut
           </label>
           <input
@@ -80,17 +80,17 @@ export default function Paso1Page() {
             aria-describedby={
               errors.rut ? `${FIELD_IDS.rut}-error` : undefined
             }
-            className={`${styles.page__input} ${
-              errors.rut ? styles["page__input--error"] : ""
+            className={`${shared.input} ${
+              errors.rut ? shared["input--error"] : ""
             }`}
           />
           <FieldError fieldId={FIELD_IDS.rut} message={errors.rut}/>
         </div>
 
-        <div className={styles.page__field}>
+        <div className={shared.field}>
           <label
             htmlFor={FIELD_IDS.birth_date}
-            className={styles.page__label}
+            className={shared["field__label"]}
           >
             Fecha de nacimiento
           </label>
@@ -111,8 +111,8 @@ export default function Paso1Page() {
               aria-describedby={
                 errors.birth_date ? `${FIELD_IDS.birth_date}-error` : undefined
               }
-              className={`${styles.page__input} ${styles["page__input--center"]} ${
-                errors.birth_date ? styles["page__input--error"] : ""
+              className={`${shared.input} ${shared["input--center"]} ${
+                errors.birth_date ? shared["input--error"] : ""
               }`}
             />
             <input
@@ -127,8 +127,8 @@ export default function Paso1Page() {
                 clearError("birth_date");
               }}
               aria-invalid={!!errors.birth_date}
-              className={`${styles.page__input} ${styles["page__input--center"]} ${
-                errors.birth_date ? styles["page__input--error"] : ""
+              className={`${shared.input} ${shared["input--center"]} ${
+                errors.birth_date ? shared["input--error"] : ""
               }`}
             />
             <input
@@ -143,16 +143,16 @@ export default function Paso1Page() {
                 clearError("birth_date");
               }}
               aria-invalid={!!errors.birth_date}
-              className={`${styles.page__input} ${styles["page__input--center"]} ${
-                errors.birth_date ? styles["page__input--error"] : ""
+              className={`${shared.input} ${shared["input--center"]} ${
+                errors.birth_date ? shared["input--error"] : ""
               }`}
             />
           </div>
           <FieldError fieldId={FIELD_IDS.birth_date} message={errors.birth_date}/>
         </div>
 
-        <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.phone} className={styles.page__label}>
+        <div className={shared.field}>
+          <label htmlFor={FIELD_IDS.phone} className={shared["field__label"]}>
             Número de teléfono
           </label>
           <input
@@ -169,8 +169,8 @@ export default function Paso1Page() {
             aria-describedby={
               errors.phone ? `${FIELD_IDS.phone}-error` : undefined
             }
-            className={`${styles.page__input} ${
-              errors.phone ? styles["page__input--error"] : ""
+            className={`${shared.input} ${
+              errors.phone ? shared["input--error"] : ""
             }`}
           />
           <FieldError fieldId={FIELD_IDS.phone} message={errors.phone}/>

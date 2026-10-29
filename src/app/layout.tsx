@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Roboto, Geist_Mono } from "next/font/google";
+import { Montserrat, Roboto } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/modules/auth/providers/auth-provider";
 
-// Configuración de Roboto
-const roboto = Roboto({
-  weight: ["400", "500", "700"],
+const montserrat = Montserrat({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
-  variable: "--font-roboto",
+  variable: "--font-montserrat",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const roboto = Roboto({
+  weight: ["400", "500", "700", "900"],
   subsets: ["latin"],
+  variable: "--font-roboto",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -28,10 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${roboto.variable} ${geistMono.variable}`}
+      className={`${montserrat.variable} ${roboto.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body className={roboto.className}>
+      <body>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

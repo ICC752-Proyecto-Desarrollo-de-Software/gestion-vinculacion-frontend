@@ -4,14 +4,26 @@ type RangeFormatter = Intl.DateTimeFormat & {
   formatRange?: (a: Date, b: Date) => string;
 };
 
+/** Minúscula inicial → mayúscula. */
+const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/**
+ * Envuelve un formateador para que la primera letra salga en mayúscula.
+ * Solo para títulos de mes: Intl con `es-CL` da "octubre", el título va "Octubre".
+ * Las fechas inline (día + mes) se quedan en minúscula por convención española.
+ */
+const titleCase = (d: Intl.DateTimeFormat) => ({
+  format: (date: Date) => capitalize(d.format(date)),
+});
+
 export function makeFormats(locale: string) {
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, o);
   const dateShort = f({ month: "short", day: "numeric", year: "numeric" }) as RangeFormatter;
   const timeHr = f({ hour: "numeric" });
   const timeMin = f({ hour: "numeric", minute: "2-digit" });
   return {
-    month: f({ month: "long" }),
-    monthYear: f({ month: "long", year: "numeric" }),
+    month: titleCase(f({ month: "long" })),
+    monthYear: titleCase(f({ month: "long", year: "numeric" })),
     dayTitle: f({ month: "long", day: "numeric", year: "numeric" }),
     weekdayShort: f({ weekday: "short" }),
     dayLong: f({ weekday: "long", month: "long", day: "numeric", year: "numeric" }),

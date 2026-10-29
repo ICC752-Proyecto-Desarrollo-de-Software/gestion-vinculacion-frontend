@@ -75,10 +75,6 @@ export default function CoordinadorInvitations() {
       <header className={styles.invitaciones__header}>
         <div className={styles["invitaciones__header-text"]}>
           <h1 className={styles.invitaciones__title}>Invitaciones y Convocatorias</h1>
-          <p className={styles.invitaciones__subtitle}>
-            Supervisa las convocatorias de actividades, revisa los postulantes en
-            orden de llegada y confirma la selección de laborantes para cada evento.
-          </p>
         </div>
 
         {/* Filtros de la vista */}

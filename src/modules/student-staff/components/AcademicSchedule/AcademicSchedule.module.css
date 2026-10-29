@@ -30,8 +30,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-
-  padding: 0.5rem 1rem;
 }
 
 /* Contenedor con desplazamiento horizontal */
@@ -192,10 +190,6 @@
 
   .academic-schedule__header {
     align-items: flex-start;
-  }
-
-  .academic-schedule__button {
-    padding: 0.5rem 0.75rem;
   }
 
   .academic-schedule__table {

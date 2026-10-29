@@ -132,10 +132,10 @@ export default function Paso2Page() {
       )}
 
       <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
-        <div className={styles.page__field}>
+        <div className={shared.field}>
           <label
             htmlFor={FIELD_IDS.enrollment_number}
-            className={styles.page__label}
+            className={shared["field__label"]}
           >
             Número de matrícula
           </label>
@@ -155,8 +155,8 @@ export default function Paso2Page() {
                 ? `${FIELD_IDS.enrollment_number}-error`
                 : undefined
             }
-            className={`${styles.page__input} ${
-              errors.enrollment_number ? styles["page__input--error"] : ""
+            className={`${shared.input} ${
+              errors.enrollment_number ? shared["input--error"] : ""
             }`}
           />
           <FieldError
@@ -165,8 +165,8 @@ export default function Paso2Page() {
           />
         </div>
 
-        <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.faculty} className={styles.page__label}>
+        <div className={shared.field}>
+          <label htmlFor={FIELD_IDS.faculty} className={shared["field__label"]}>
             Facultad
           </label>
           <select
@@ -187,8 +187,8 @@ export default function Paso2Page() {
             aria-describedby={
               errors.faculty ? `${FIELD_IDS.faculty}-error` : undefined
             }
-            className={`${styles.page__select} ${
-              errors.faculty ? styles["page__select--error"] : ""
+            className={`${shared.input} ${
+              errors.faculty ? shared["input--error"] : ""
             }`}
           >
             <option value="" disabled>
@@ -203,8 +203,8 @@ export default function Paso2Page() {
           <FieldError fieldId={FIELD_IDS.faculty} message={errors.faculty} />
         </div>
 
-        <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.id_degree} className={styles.page__label}>
+        <div className={shared.field}>
+          <label htmlFor={FIELD_IDS.id_degree} className={shared["field__label"]}>
             Carrera
           </label>
           <select
@@ -220,8 +220,8 @@ export default function Paso2Page() {
             aria-describedby={
               errors.id_degree ? `${FIELD_IDS.id_degree}-error` : undefined
             }
-            className={`${styles.page__select} ${
-              errors.id_degree ? styles["page__select--error"] : ""
+            className={`${shared.input} ${
+              errors.id_degree ? shared["input--error"] : ""
             }`}
           >
             <option value="" disabled>

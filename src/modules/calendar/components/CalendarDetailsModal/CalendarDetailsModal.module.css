@@ -13,11 +13,9 @@
   max-height: 85vh;
   padding: 0;
   border: 0;
-  border-top: 4px solid var(--activity-color);
   border-radius: 14px;
   background: var(--color-bg);
   color: var(--color-text-primary);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: var(--font-size-sm);
   line-height: 1.3;
   box-shadow: 0 24px 60px var(--color-shadow);
@@ -32,7 +30,7 @@
 
 .cal-dialog__inner {
   position: relative;
-  padding: 24px 22px 22px;
+  padding: 2rem 2rem;
 }
 
 .cal-dialog *,
@@ -47,11 +45,6 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-}
-
-.cal-dialog button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
 }
 
 .cal-dialog__close {
@@ -74,9 +67,11 @@
 }
 
 .cal-dialog__back {
-  margin: 0 0 10px;
-  font-size: var(--font-size-xs);
+  display: inline-flex;
+  gap: 6px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+  margin-bottom: .5rem;
 }
 
 .cal-dialog__back:hover {
@@ -98,7 +93,7 @@
 }
 
 .cal-dialog__body {
-  margin: 14px 0 0;
+  
   font-size: var(--font-size-base);
   line-height: 1.55;
   white-space: pre-wrap;

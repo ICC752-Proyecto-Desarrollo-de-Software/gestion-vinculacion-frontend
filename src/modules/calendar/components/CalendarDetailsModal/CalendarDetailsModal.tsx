@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { colorVars } from "@/modules/calendar/lib/colors";
 import Modal from "@/components/ui/Modal/Modal";
+import { ChevronLeft } from "lucide-react";
 import styles from "./CalendarDetailsModal.module.css";
 
 /** One row of the day-list mode. `payload` is whatever the caller needs to
@@ -80,7 +81,7 @@ export default function CalendarDetailsModal<T = unknown>({
           </h3>
           <p className={styles["cal-dialog__meta"]}>
             {items.length} {noun}
-            {items.length === 1 ? "" : "s"}
+            {items.length === 1 ? "" : "es"}
           </p>
           <ul className={styles["cal-dialog__list"]}>
             {items.map((item) => (
@@ -103,7 +104,8 @@ export default function CalendarDetailsModal<T = unknown>({
         <>
           {onBack && (
             <button type="button" className={styles["cal-dialog__back"]} onClick={onBack}>
-              ‹ All {noun}s that day
+              <ChevronLeft size={16}></ChevronLeft>
+              Todas las {noun}es este día
             </button>
           )}
           <h3 id={titleId} className={styles["cal-dialog__title"]}>
@@ -118,7 +120,7 @@ export default function CalendarDetailsModal<T = unknown>({
             <p className={styles["cal-dialog__body"]}>{description}</p>
           ) : (
             <p className={`${styles["cal-dialog__body"]} ${styles["cal-dialog__body--empty"]}`}>
-              No description.
+              Sin descripción
             </p>
           )}
           {actions}

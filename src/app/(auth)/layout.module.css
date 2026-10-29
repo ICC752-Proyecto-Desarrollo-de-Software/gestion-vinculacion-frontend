@@ -6,9 +6,7 @@
   min-height: 100dvh;
 
   overflow: hidden;
-  background-color: var(--color-bg);
-
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface);
 }
 
 /* Panel institucional izquierdo */
@@ -25,16 +23,7 @@
   flex-shrink: 0;
   overflow: hidden;
 
-  background: linear-gradient(
-    135deg in oklab,
-    var(--color-brand-secondary),
-    color-mix(
-      in oklab,
-      var(--color-brand-secondary) 50%,
-      var(--color-brand-primary) 50%
-    ),
-    var(--color-brand-primary)
-  );
+  background: var(--color-brand-primary);
 
   user-select: none;
 }
@@ -72,7 +61,7 @@
   overflow-x: hidden;
   overflow-y: auto;
 
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
 }
 
 /* Ancho máximo de los formularios */

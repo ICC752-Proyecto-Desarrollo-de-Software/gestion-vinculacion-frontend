@@ -35,63 +35,12 @@
   gap: 1rem;
 }
 
-.page__field {
-  display: flex;
-  flex-direction: column;
-}
-
-.page__label {
-  display: block;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: 1rem;
-  font-weight: 600;
-  margin-bottom: 0.375rem;
-}
-
-.page__input,
-.page__select {
-  width: 100%;
-  padding: 0.625rem 1rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-border);
-  font-size: var(--font-size-base);
-  color: var(--color-text-secondary);
-  outline: none;
-  transition: box-shadow 0.2s, border-color 0.2s;
-  background-color: transparent;
-}
-
-.page__select {
-  cursor: pointer;
-}
-
-.page__input:focus,
-.page__select:focus {
-  border-color: var(--color-accent);
-  border-width: 2px;
-}
-
-/* Modificadores para estado de error */
-.page__input--error,
-.page__select--error {
-  border-color: var(--color-text-danger);
-}
-
-.page__input--error:focus,
-.page__select--error:focus {
-  border-color: var(--color-text-danger);
-  border-width: 2px;
-}
+/* Campo, label, input y select: estilos compartidos en @/styles/shared.module.css */
 
 .page__button {
   width: 100%;
-  padding: 0.75rem 1rem;
   margin-top: 1.5rem;
 
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  
   cursor: pointer;
 }
 
@@ -119,7 +68,7 @@
   background: transparent;
   color: var(--color-text-danger);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 

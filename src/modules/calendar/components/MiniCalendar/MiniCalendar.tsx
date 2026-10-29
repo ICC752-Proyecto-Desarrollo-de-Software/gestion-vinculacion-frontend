@@ -42,7 +42,7 @@ export default function MiniCalendar({
   initialDate,
   onDayClick,
   weekStartsOn = 0,
-  locale = "en-US",
+  locale = "es-CL",
 }: MiniCalendarProps) {
   const now = useNow();
   const [innerDate, setInnerDate] = useState(() => initialDate ?? new Date());
@@ -171,7 +171,7 @@ export default function MiniCalendar({
         <CalendarDetailsModal
           open
           onClose={closeModal}
-          noun="activity"
+          noun="actividad"
           accent={itemModal.item.color}
           focusKey={`t${itemModal.item.id}`}
           heading={itemModal.item.title}
@@ -183,7 +183,7 @@ export default function MiniCalendar({
         <CalendarDetailsModal
           open
           onClose={closeModal}
-          noun="activity"
+          noun="actividad"
           focusKey={`d${dayKey}`}
           heading={fmt.dayLong.format(fromKey(dayKey))}
           items={(byDay[dayKey] ?? []).map((t) => ({

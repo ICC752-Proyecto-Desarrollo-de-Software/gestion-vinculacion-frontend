@@ -5,6 +5,7 @@
   margin: 0;
   padding: 0;
   border: 0;
+  
 }
 
 .deg__legend {
@@ -21,6 +22,7 @@
   width: fit-content;
   font-weight: 500;
   cursor: pointer;
+  font-size: var(--font-size-sm);
 }
 
 .deg__all input {

@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
+@theme {
+  --font-ui: var(--font-roboto);
+  --font-sans: var(--font-montserrat);
+}
+
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f6f8fa;
+  --color-bg: #f6f8fa;
+  --color-surface: #ffffff;
   --color-surface-focus: #eff2f5;
   --color-surface-danger: #fef2f2;
   --color-surface-info: #e4ebf9;
@@ -19,7 +24,7 @@
   --color-border: #0002;
   --color-border-focus: #0003;
 
-  --color-brand-primary: #00407B;
+  --color-brand-primary: #005092; /*Color Institucional Obligatorio*/
   --color-brand-secondary: #0025BC;
   --color-accent: #0285FF;
 
@@ -45,13 +50,16 @@
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
+
+  --font-sans: var(--font-montserrat);
+  --font-ui: var(--font-roboto);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #1f1f1f;
-    --color-surface: #191919;
-    --color-surface-focus: #292f3a;
+    --color-bg: #191919;
+    --color-surface: #1f1f1f;
+    --color-surface-focus: #2e3136;
     --color-surface-danger: #301d20;
     --color-surface-info: #19283a;
     --color-surface-muted: #202020;
@@ -85,7 +93,6 @@
 html {
   box-sizing: border-box; 
   font-size: 16px;
-  font-family: sans-serif;
   line-height: 1.6;
   scroll-behavior: smooth;
   min-height: 100%;
@@ -104,5 +111,15 @@ body {
   flex-direction: column;
   margin: 0;
   min-height: 100%;
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Controles interactivos nativos → tipografía UI (Roboto).
+   No heredan font-family por defecto, se declara global. */
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui), sans-serif;
 }
 

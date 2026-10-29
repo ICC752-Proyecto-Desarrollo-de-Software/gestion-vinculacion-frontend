@@ -94,7 +94,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.625rem 0.875rem;
 }
 
 .request-list__empty {
