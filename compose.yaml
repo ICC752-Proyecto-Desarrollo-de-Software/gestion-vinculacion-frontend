@@ -1,21 +1,17 @@
-# Despliegue del frontend: Nginx estático + proxy /api → backend.
+# SOLO PARA PRUEBAS LOCALES. En producción el sistema completo (redes, proxy
+# /api, backend, Postgres, MinIO) lo levanta el repo de deployment; la imagen de
+# este repo contiene únicamente la SPA estática + Nginx (ver nginx/nginx.conf).
 #
-# Requisitos:
-#   1. Red externa "edge" compartida con el backend (se crea una sola vez):
-#        docker network create edge
-#   2. El servicio del backend en su compose debe:
-#        * llamarse `backend` (así lo resuelve el DNS de Docker desde nginx.conf)
-#        * unirse a la misma red `edge`
-#        * NO publicar puertos hacia el host (su tráfico llega por la red interna)
-#   3. Variables en un archivo .env junto a este compose.yaml (mismos nombres
-#      que .env.local.example); las NEXT_PUBLIC_* se inyectan en BUILD.
+# Requisitos locales:
+#   1. Red externa "edge" (una sola vez):  docker network create edge
+#   2. Backend corriendo y conectado a "edge" con alias `backend`:
+#        docker network connect --alias backend edge gestion-vinculacion-backend
+#      (repetir si el contenedor del backend se recrea)
+#   3. Variables en un .env junto a este compose.yaml (mismos nombres que
+#      .env.local.example); las NEXT_PUBLIC_* se inyectan en BUILD.
 #
 # Levantar:
 #   docker compose up -d --build
-#
-# El nginx del host de la VPS apunta a 127.0.0.1:8080 (ver repo
-# gestion-vinculacion-infrastructure). Publicar "8080:80" sin 127.0.0.1
-# abriría el puerto a Internet sin TLS: no hacerlo.
 
 services:
   frontend:
@@ -35,7 +31,11 @@ services:
         NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID:-}
     image: gestion-vinculacion-frontend
     ports:
+      # Igual que en producción: solo localhost, detrás del nginx del host.
       - "127.0.0.1:8080:80"
+    volumes:
+      # Solo pruebas locales: agrega el proxy /api sobre la config de la imagen.
+      - ./nginx/local-testing.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - edge
     restart: unless-stopped
