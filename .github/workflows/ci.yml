@@ -96,3 +96,27 @@ jobs:
             NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
             NEXT_PUBLIC_FIREBASE_PROJECT_ID=${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
             NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+
+  trigger-deploy:
+    name: Deploy (Trigger deployment)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    # Solo usa el PAT (DEPLOY_REPO_TOKEN); el GITHUB_TOKEN no necesita permisos
+    permissions: {}
+    steps:
+      - name: 🚀 Trigger deployment repository workflow
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          echo "Pipeline completed up to the deploy stage."
+          echo "Sending repository_dispatch to the deployment repository..."
+          echo "Target repo: ${GITHUB_REPOSITORY_OWNER}/gestion-vinculacion-deployment"
+          echo "Event type:  frontend-updated"
+          echo "Image:       ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}"
+          echo "Commit:      ${GITHUB_SHA}"
+          gh api repos/${GITHUB_REPOSITORY_OWNER}/gestion-vinculacion-deployment/dispatches \
+            -f event_type=frontend-updated \
+            -f "client_payload[service]=frontend" \
+            -f "client_payload[tag]=sha-${GITHUB_SHA::7}"
+          echo "Dispatch accepted by GitHub API."
