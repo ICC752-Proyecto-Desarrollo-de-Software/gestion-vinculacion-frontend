@@ -526,6 +526,80 @@ Luego abre:
 http://localhost:3000
 ```
 
+## Despliegue con Docker
+
+El frontend se sirve como **build estático** (`next.config.ts` usa
+`output: "export"` → archivos en `out/`) detrás de un Nginx que además hace de
+proxy de `/api` hacia el backend. Referencias: modelo en
+`gestion-vinculacion-docs/deployment/modelo-despliegue.md` y configuración del
+host en `gestion-vinculacion-infrastructure`.
+
+### Cómo funciona
+
+- `Dockerfile` multi-stage: `node:24-slim` instala con `npm ci` y buildea la
+  SPA; `nginx:1-alpine-slim` sirve `out/` y proxya `/api` → `http://backend:8000`
+  (ver `nginx/nginx.conf`).
+- Las variables `NEXT_PUBLIC_*` se inyectan como `--build-arg` en **build**
+  (Next las inlinea en el JS); en runtime no existen. El build falla si faltan
+  las críticas de Firebase.
+- En producción `NEXT_PUBLIC_API_URL` se deja **vacía**: el navegador llama al
+  mismo origen (`https://<dominio>/api/...`) y el nginx del contenedor resuelve
+  hacia el backend por la red Docker. Así el build no depende del dominio.
+- El nginx de la VPS termina TLS y reenvía a `127.0.0.1:8080`; por eso el
+  `compose.yaml` publica `"127.0.0.1:8080:80"` (nunca `"8080:80"`, que abriría
+  el puerto a Internet sin TLS).
+
+### Levantar local
+
+```bash
+# 1. Red externa compartida con el backend (una sola vez)
+docker network create edge
+
+# 2. Crear un .env junto al compose.yaml con las NEXT_PUBLIC_FIREBASE_*
+#    (mismos nombres que .env.local.example; NEXT_PUBLIC_API_URL puede quedar vacía)
+
+# 3. Build + up
+docker compose up -d --build
+```
+
+App en `http://localhost:8080`. **Usa `localhost`, no `127.0.0.1`**: el login con
+Google falla con "dominio no autorizado" porque Firebase incluye `localhost` en
+Authorized domains por defecto pero no `127.0.0.1` (se puede agregar en la
+consola de Firebase si se prefiere). Sin backend levantado, `/api/*` responde
+**502** — es el comportamiento esperado del proxy.
+
+Si el backend ya está corriente con su propio compose (que no se une a `edge`),
+conéctalo con el alias `backend`:
+
+```bash
+docker network connect --alias backend edge gestion-vinculacion-backend
+```
+
+**Hay que repetirlo cada vez que el contenedor del backend se recrea**
+(`docker compose down/up`, `up -d` tras cambios): la conexión manual no
+sobrevive a la recreación y `/api/*` vuelve a dar 502 con
+`backend could not be resolved`. La solución definitiva es que el compose del
+backend se una a `edge` con ese alias (ver "Nota para el equipo de backend").
+
+### Nota para el equipo de backend
+
+Para que el proxy `/api` funcione en la VPS, el servicio del backend debe:
+
+1. unirse a la red externa `edge` (`docker network create edge` si no existe);
+2. llamarse **`backend`** en su `compose.yaml` (ese nombre resuelve el DNS de
+   Docker desde `nginx/nginx.conf`);
+3. escuchar en el puerto **8000** dentro de la red y **no** publicar puertos
+   hacia el host.
+
+### Checklist de despliegue
+
+- [ ] `docker network create edge` en la VPS
+- [ ] Backend arriba como servicio `backend` en la red `edge`
+- [ ] `.env` con las `NEXT_PUBLIC_FIREBASE_*` reales (se usan en el build)
+- [ ] `docker compose up -d --build` en el repo frontend
+- [ ] Dominio agregado en Firebase Console → Authentication → Settings →
+      Authorized domains
+
 ## Notas de mantenimiento
 
 - El cliente HTTP debe ser la única capa que haga `fetch` al backend.

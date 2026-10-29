@@ -1,0 +1,46 @@
+# Despliegue del frontend: Nginx estático + proxy /api → backend.
+#
+# Requisitos:
+#   1. Red externa "edge" compartida con el backend (se crea una sola vez):
+#        docker network create edge
+#   2. El servicio del backend en su compose debe:
+#        * llamarse `backend` (así lo resuelve el DNS de Docker desde nginx.conf)
+#        * unirse a la misma red `edge`
+#        * NO publicar puertos hacia el host (su tráfico llega por la red interna)
+#   3. Variables en un archivo .env junto a este compose.yaml (mismos nombres
+#      que .env.local.example); las NEXT_PUBLIC_* se inyectan en BUILD.
+#
+# Levantar:
+#   docker compose up -d --build
+#
+# El nginx del host de la VPS apunta a 127.0.0.1:8080 (ver repo
+# gestion-vinculacion-infrastructure). Publicar "8080:80" sin 127.0.0.1
+# abriría el puerto a Internet sin TLS: no hacerlo.
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Vacía = mismo origen: el navegador llama a /api/... y el proxy resuelve.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+        NEXT_PUBLIC_USE_MOCK_API: "false"
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:?Falta NEXT_PUBLIC_FIREBASE_API_KEY en .env}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:?Falta NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN en .env}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:?Falta NEXT_PUBLIC_FIREBASE_PROJECT_ID en .env}
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:-}
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:-}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:?Falta NEXT_PUBLIC_FIREBASE_APP_ID en .env}
+        NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID:-}
+    image: gestion-vinculacion-frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - edge
+    restart: unless-stopped
+
+networks:
+  edge:
+    external: true
+    name: edge
