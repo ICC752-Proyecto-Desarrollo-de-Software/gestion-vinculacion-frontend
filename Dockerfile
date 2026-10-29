@@ -36,7 +36,7 @@ RUN npm run build
 # Etapa 2: servidor Nginx
 FROM nginx:1-alpine-slim
 
-# Copiar configuración de Nginx: estáticos + proxy /api al backend
+# Copiar configuración de Nginx: estáticos
 COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Vaciar el contenido por defecto de la imagen (index.html y 50x.html de Nginx)
