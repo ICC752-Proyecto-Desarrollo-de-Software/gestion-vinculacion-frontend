@@ -20,6 +20,8 @@ export interface CallApplicantsModalProps {
   call: ApplicationCall | null;
   activityTitle?: string;
   activityDate?: string;
+  /** Tras una mutación individual (T2/T3): refresca el listado del padre. */
+  onChanged?: () => void;
   onConfirmedSelection?: () => void;
 }
 
@@ -44,6 +46,7 @@ export default function CallApplicantsModal({
   call,
   activityTitle,
   activityDate,
+  onChanged,
   onConfirmedSelection,
 }: CallApplicantsModalProps) {
   const { user } = useAuth();
@@ -56,6 +59,8 @@ export default function CallApplicantsModal({
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  /** Postulación con una mutación individual en vuelo (deshabilita solo esa fila). */
+  const [busyApplicationId, setBusyApplicationId] = useState<number | null>(null);
 
   // Control nativo de <dialog>
   useEffect(() => {
@@ -104,6 +109,7 @@ export default function CallApplicantsModal({
       setSelectedIds(new Set());
       setError(null);
       setActionError(null);
+      setBusyApplicationId(null);
     }
   }, [open, call, fetchApplicants]);
 
@@ -146,6 +152,41 @@ export default function CallApplicantsModal({
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  /**
+   * Mutación individual (T2/T3): cambia el estado de una postulación con el
+   * PATCH `/applications/{application_id}` — nunca el PATCH masivo (en una
+   * convocatoria cerrada responde 409). Tras el éxito refresca la lista y
+   * notifica al padre para que recargue los conteos.
+   */
+  const handleUpdateStatus = async (
+    idApplication: number,
+    status: "aceptada" | "rechazada" | "seleccionada",
+  ) => {
+    if (!user || busyApplicationId !== null) return;
+
+    setActionError(null);
+    setBusyApplicationId(idApplication);
+    try {
+      await applicationCallsApi.updateApplicationStatus(
+        user,
+        call.idCall,
+        idApplication,
+        status,
+      );
+      await fetchApplicants();
+      onChanged?.();
+    } catch (err: unknown) {
+      console.error("Error al actualizar la postulación:", err);
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo actualizar la postulación.",
+      );
+    } finally {
+      setBusyApplicationId(null);
     }
   };
 
@@ -228,7 +269,8 @@ export default function CallApplicantsModal({
               <CheckCircle2 size={18} />
               <span>
                 Esta convocatoria ya fue cerrada y su selección está confirmada.
-                Los laborantes seleccionados han sido asignados a la actividad.
+                Los laborantes en lista de espera pueden añadirse a la selección
+                desde cada fila.
               </span>
             </div>
           ) : (
@@ -293,13 +335,21 @@ export default function CallApplicantsModal({
                 const isSelected = selectedIds.has(app.idApplication);
                 const isRejected = app.status === "rechazada";
                 const canSelect = !isClosed && !isRejected;
+                const isBusy = busyApplicationId === app.idApplication;
+                // Acciones por fila (T2/T3). `seleccionada` no tiene transición
+                // de salida; `en_espera` solo se promueve en convocatorias cerradas.
+                const canPromote = isClosed && app.status === "en_espera";
+                const canReject = !isClosed && app.status === "aceptada";
+                const canRestore = !isClosed && app.status === "rechazada";
+                const hasAction = canPromote || canReject || canRestore;
+                const dimmed = !canSelect && !hasAction;
 
                 return (
                   <article
                     key={app.idApplication}
                     className={`${styles["applicant-card"]} ${
                       isSelected ? styles["applicant-card--selected"] : ""
-                    } ${!canSelect ? styles["applicant-card--disabled"] : ""}`}
+                    } ${dimmed ? styles["applicant-card--disabled"] : ""}`}
                   >
                     {/* Order badge */}
                     <div
@@ -311,17 +361,19 @@ export default function CallApplicantsModal({
                       #{index + 1}
                     </div>
 
-                    {/* Checkbox */}
-                    {!isClosed && (
-                      <input
-                        type="checkbox"
-                        className={styles["applicant-checkbox"]}
-                        checked={isSelected}
-                        disabled={!canSelect || submitting}
-                        onChange={() => toggleSelect(app.idApplication)}
-                        aria-label={`Seleccionar a ${app.staffName}`}
-                      />
-                    )}
+                    {/* Checkbox (celda vacía en convocatorias cerradas) */}
+                    <div className={styles["applicant-check"]}>
+                      {!isClosed && (
+                        <input
+                          type="checkbox"
+                          className={styles["applicant-checkbox"]}
+                          checked={isSelected}
+                          disabled={!canSelect || submitting || isBusy}
+                          onChange={() => toggleSelect(app.idApplication)}
+                          aria-label={`Seleccionar a ${app.staffName}`}
+                        />
+                      )}
+                    </div>
 
                     {/* Main info */}
                     <div className={styles["applicant-main"]}>
@@ -359,6 +411,46 @@ export default function CallApplicantsModal({
                         {app.status === "en_espera" && "En lista de espera"}
                         {app.status === "rechazada" && "Rechazada"}
                       </span>
+                    </div>
+
+                    {/* Acciones individuales (T2/T3) */}
+                    <div className={styles["applicant-actions"]}>
+                      {canPromote && (
+                        <button
+                          type="button"
+                          className={`${styles.btn} ${styles["btn--secondary"]}`}
+                          disabled={isBusy || loading}
+                          onClick={() =>
+                            void handleUpdateStatus(app.idApplication, "seleccionada")
+                          }
+                        >
+                          {isBusy ? "Añadiendo..." : "Añadir a la convocatoria"}
+                        </button>
+                      )}
+                      {canReject && (
+                        <button
+                          type="button"
+                          className={`${styles.btn} ${styles["btn--secondary"]}`}
+                          disabled={isBusy || loading}
+                          onClick={() =>
+                            void handleUpdateStatus(app.idApplication, "rechazada")
+                          }
+                        >
+                          {isBusy ? "Retirando..." : "Retirar postulación"}
+                        </button>
+                      )}
+                      {canRestore && (
+                        <button
+                          type="button"
+                          className={`${styles.btn} ${styles["btn--secondary"]}`}
+                          disabled={isBusy || loading}
+                          onClick={() =>
+                            void handleUpdateStatus(app.idApplication, "aceptada")
+                          }
+                        >
+                          {isBusy ? "Restaurando..." : "Restaurar"}
+                        </button>
+                      )}
                     </div>
                   </article>
                 );

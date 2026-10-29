@@ -12,6 +12,7 @@ import type { User } from "firebase/auth";
 import type {
   ApplicationCallCreateDTO,
   ApplicationCallDTO,
+  ApplicationStatusUpdateDTO,
   AvailableApplicationCallDTO,
   CallApplicationCreateDTO,
   CallApplicationDTO,
@@ -199,6 +200,28 @@ export const applicationCallsHttpApi: ApplicationCallsApi = {
     );
 
     return toApplicationCall(dto);
+  },
+
+  async updateApplicationStatus(user, idCall, idApplication, status) {
+    const body: ApplicationStatusUpdateDTO = { status };
+
+    const dto = await request<CallApplicationDTO>(
+      `${BASE_PATH}/${idCall}/applications/${idApplication}`,
+      {
+        user,
+        method: "PATCH",
+        body,
+        errorMessages: {
+          400: "La transición de estado no está permitida.",
+          403: "Acceso denegado: solo los coordinadores pueden gestionar postulaciones.",
+          404: "La postulación o la convocatoria ya no existe.",
+          409: "El laborante ya estaba asignado a esta actividad.",
+        },
+        fallbackMessage: "No se pudo actualizar la postulación",
+      },
+    );
+
+    return toCallApplicant(dto);
   },
 };
 

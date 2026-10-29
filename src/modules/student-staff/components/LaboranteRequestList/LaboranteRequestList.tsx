@@ -26,8 +26,8 @@ export default function LaboranteRequestList() {
         // Hacemos la llamada filtrando solo por "pendiente"
         const pendingStaff = await studentStaffHttpApi.getAllStaff(user, ["pendiente"]);
         setItems(pendingStaff);
-      } catch (err: any) {
-        setError(err.message || "Error al cargar las solicitudes");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error al cargar las solicitudes");
       } finally {
         setIsLoading(false);
       }
@@ -48,9 +48,13 @@ export default function LaboranteRequestList() {
       // 2. Si es exitoso, quitamos al laborante de la lista local
       setItems((currentItems) => currentItems.filter((request) => request.id_staff !== id));
       
-    } catch (err: any) {
+    } catch (err) {
       // Idealmente aquí mostrarías un Toast o una alerta de error
-      alert(err.message || "Ocurrió un error al procesar la solicitud.");
+      alert(
+        err instanceof Error
+          ? err.message
+          : "Ocurrió un error al procesar la solicitud.",
+      );
     } finally {
       setProcessingId(null); // Desbloqueamos los botones
     }
@@ -98,6 +102,7 @@ export default function LaboranteRequestList() {
                     <button
                       type="button"
                       onClick={() => handleDecision(id, "aprobado")}
+                      disabled={processingId === id}
                       className={`${styles["request-item__button"]} ${shared["btn-primary"]}`}
                     >
                       Aceptar
@@ -105,6 +110,7 @@ export default function LaboranteRequestList() {
                     <button
                       type="button"
                       onClick={() => handleDecision(id, "rechazado")}
+                      disabled={processingId === id}
                       className={`${styles["request-item__button"]} ${shared["btn-secondary"]}`}
                     >
                       Rechazar

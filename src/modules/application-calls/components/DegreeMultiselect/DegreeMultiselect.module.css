@@ -43,16 +43,55 @@
   gap: 6px;
 }
 
-.deg__group-name {
+/* Cabecera: checkbox tri-estado + toggle de expansión (T6) */
+.deg__group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deg__group-header > input {
+  flex: none;
+  width: 15px;
+  height: 15px;
   margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.deg__group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.deg__group-toggle:hover {
+  color: var(--color-text-primary);
+}
+
+.deg__chevron {
+  flex: none;
+  transform: rotate(-90deg); /* colapsada: chevron apunta a la derecha */
+  transition: transform 0.15s ease;
+}
+
+.deg__chevron--open {
+  transform: rotate(0deg); /* expandida: chevron apunta hacia abajo */
 }
 
 .deg__list {
   display: grid;
   gap: 4px;
+  padding-left: 1.25rem;
 }
 
 .deg__item {

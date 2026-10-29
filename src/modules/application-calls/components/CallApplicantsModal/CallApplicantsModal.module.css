@@ -155,7 +155,7 @@
 
 .applicant-card {
   display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 1rem;
   padding: 0.875rem 1rem;
@@ -199,7 +199,12 @@
   color: #ffffff;
 }
 
-/* Checkbox */
+/* Checkbox (la celda existe también vacía en convocatorias cerradas) */
+.applicant-check {
+  display: flex;
+  align-items: center;
+}
+
 .applicant-checkbox {
   width: 1.15rem;
   height: 1.15rem;
@@ -210,6 +215,20 @@
 .applicant-checkbox:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+/* Acciones individuales por fila (promover / retirar / restaurar) */
+.applicant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.applicant-actions .btn {
+  font-size: 0.8125rem;
+  padding: 0.35rem 0.7rem;
+  white-space: nowrap;
 }
 
 /* Main info */
