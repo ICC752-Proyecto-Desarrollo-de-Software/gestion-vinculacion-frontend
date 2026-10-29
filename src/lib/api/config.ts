@@ -2,12 +2,14 @@
  * Configuración del cliente HTTP.
  *
  * Única fuente de verdad de las variables de entorno de la capa API.
- * Valida al cargar (fail-fast): es preferible que el build falle a desplegar
- * apuntando a `127.0.0.1` o con respuestas simuladas.
+ * Falla al cargar (fail-fast) si se intenta producir con mocks.
  *
  * Variables de entorno (Next.js las reemplaza en build, por eso se leen siempre
  * con acceso literal `process.env.NEXT_PUBLIC_*`):
- *  - NEXT_PUBLIC_API_URL: URL base del backend (obligatoria en producción).
+ *  - NEXT_PUBLIC_API_URL: URL base del backend. En producción, si no existe o
+ *    es vacía ("") se usa el mismo origen (despliegue Docker: el nginx del
+ *    contenedor hace proxy de `/api` al backend). En desarrollo, si falta se
+ *    usa http://127.0.0.1:8000.
  *  - NEXT_PUBLIC_USE_MOCK_API: "true" para usar el modo mock (solo desarrollo).
  */
 
@@ -22,13 +24,15 @@ if (USE_MOCK && IS_PRODUCTION) {
   throw new Error("El modo mock no puede usarse en producción");
 }
 
-// Evita que producción apunte en silencio a localhost.
-if (IS_PRODUCTION && !RAW_API_URL) {
-  throw new Error("Falta la variable de entorno NEXT_PUBLIC_API_URL");
-}
-
-/** URL base del backend, sin barra final. */
-export const API_BASE_URL = (RAW_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+/**
+ * URL base del backend, sin barra final.
+ * - Producción: `""` → peticiones relativas al mismo origen (`/api/...`),
+ *   el proxy del nginx del contenedor resuelve hacia el backend.
+ * - Desarrollo: `NEXT_PUBLIC_API_URL` del `.env.local`, o `127.0.0.1:8000`.
+ */
+export const API_BASE_URL = (
+  RAW_API_URL ?? (IS_PRODUCTION ? "" : "http://127.0.0.1:8000")
+).replace(/\/+$/, "");
 
 /** Prefijo común de todas las rutas del backend. */
 export const API_PREFIX = "/api";
