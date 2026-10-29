@@ -52,26 +52,11 @@
   text-align: center;
 }
 
-.auth__title {
-  margin: 0;
-
-  color: var(--color-text-on-accent);
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  line-height: 2rem;
-  letter-spacing: 0.05em;
-}
-
-/* Texto descriptivo */
-.auth__subtitle {
-  margin: 0;
-
-  color: var(--color-text-on-accent);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  line-height: 1rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.auth__logo {
+  display: block;
+  width: 280px;
+  height: auto;
+  object-fit: contain;
 }
 
 /* Panel derecho: formularios de autenticación */
