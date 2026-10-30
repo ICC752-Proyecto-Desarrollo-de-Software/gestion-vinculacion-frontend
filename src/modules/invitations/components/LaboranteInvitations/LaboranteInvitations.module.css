@@ -15,7 +15,6 @@
   flex-wrap: wrap;
   gap: 1.5rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .invitaciones__header-text {
@@ -25,15 +24,7 @@
 .invitaciones__title {
   font-size: var(--font-size-xl);
   font-weight: 700;
-  margin: 0 0 0.5rem 0;
   letter-spacing: -0.025em;
-}
-
-.invitaciones__subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
-  line-height: 1.4;
 }
 
 .invitaciones__filters {

@@ -114,11 +114,7 @@
 
 .page__button {
   width: 100%;
-  padding: 0.75rem 1rem;
   margin-top: 1.5rem;
-  
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  
+
   cursor: pointer;
 }

@@ -25,7 +25,7 @@ export default function ActivityCard({
       <button
         type="button"
         onClick={onDetailsClick}
-        className={`${shared["btn-secondary"]} ${styles["activity-card__button"]}`}
+        className={`${shared["btn-secondary"]} ${shared["btn--sm"]} ${styles["activity-card__button"]}`}
       >
         Ver detalles
       </button>

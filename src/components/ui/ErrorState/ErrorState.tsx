@@ -33,7 +33,7 @@ export default function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className={`${shared["btn-accent"]} ${styles["error-state__button"]}`}
+          className={`${shared["btn-secondary"]} ${styles["error-state__button"]}`}
         >
           Reintentar
         </button>

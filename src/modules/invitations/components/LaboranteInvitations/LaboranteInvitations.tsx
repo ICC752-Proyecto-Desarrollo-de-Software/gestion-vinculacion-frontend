@@ -80,10 +80,6 @@ export default function LaboranteInvitations() {
       <header className={styles["invitaciones__header"]}>
         <div className={styles["invitaciones__header-text"]}>
           <h1 className={styles.invitaciones__title}>Invitaciones</h1>
-          <p className={styles.invitaciones__subtitle}>
-            Gestiona las solicitudes de participación para laborantías y
-            convocatorias escolares abiertas en los campus UFRO.
-          </p>
         </div>
         {/* Filtros visuales por ahora; la lógica llega en un sprint posterior. */}
         <div className={styles.invitaciones__filters}>

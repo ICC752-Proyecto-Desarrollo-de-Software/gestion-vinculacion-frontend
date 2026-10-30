@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import styles from "./layout.module.css";
 
 export default function AuthLayout({
@@ -10,10 +11,14 @@ export default function AuthLayout({
     <div className={styles.auth}>
       <aside className={styles["auth__sidebar"]}>
         <div className={styles.auth__brand}>
-          <h1 className={styles.auth__title}>UNIVERSIDAD<br></br>DE LA FRONTERA</h1>
-          <p className={styles.auth__subtitle}>
-            Vinculación Temprana
-          </p>
+          <Image
+            src="/logo_vct_lt.png"
+            alt="Company name"
+            width={280}
+            height={280}
+            className={styles.auth__logo}
+            priority
+          />
         </div>
       </aside>
 

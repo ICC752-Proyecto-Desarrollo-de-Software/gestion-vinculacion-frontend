@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -170,10 +171,16 @@ export default function Sidebar() {
       <aside className={`${styles.sidebar} ${isMobileOpen ? styles["sidebar--open"] : styles["sidebar--closed"]}`}>
         <div>
           <div className={styles["sidebar__header"]}>
-            <div>
-              <h1 className={styles["sidebar__brand-title"]}>UFRO</h1>
-              <p className={styles["sidebar__brand-subtitle"]}>Vinculación Temprana</p>
-            </div>
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcSet="/logo_ufro_lt.png" />
+              <Image
+                src="/logo_ufro.png"
+                alt="UFRO Vinculación Temprana"
+                width={1303}
+                height={442}
+                className={styles["sidebar__logo"]}
+              />
+            </picture>
             <button
               type="button"
               onClick={() => setIsMobileOpen(false)}

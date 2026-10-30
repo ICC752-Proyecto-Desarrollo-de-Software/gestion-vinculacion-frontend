@@ -6,7 +6,9 @@ import DegreeMultiselect from "@/modules/application-calls/components/DegreeMult
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
 import { CSSProperties, FormEvent, useState } from "react";
+import { X } from "lucide-react";
 import styles from "./ActivityForm.module.css";
+import shared from "@/styles/shared.module.css";
 
 /** Etiquetas en español de cada `ActivityType` (solo presentación; el backend recibe el valor). */
 const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
@@ -146,27 +148,27 @@ export function ActivityForm({
           Nueva Actividad
         </h2>
         <button type="button" className={styles["activity-form__close"]} onClick={onCancel} aria-label="Close">
-          ×
+          <X />
         </button>
       </header>
 
-      <label className={styles["activity-field"]}>
-        <span className={styles["activity-field__label"]}>Título</span>
+      <label className={shared.field}>
+        <span className={shared["field__label"]}>Título</span>
         <input
           data-autofocus
-          className={styles["activity-input"]}
+          className={shared.input}
           required
           maxLength={120}
-          placeholder="What needs to get done?"
+          placeholder="Ingresa el título de la actividad"
           value={values.title}
           onChange={(e) => update({ title: e.target.value })}
         />
       </label>
 
-      <label className={styles["activity-field"]}>
-        <span className={styles["activity-field__label"]}>Tipo de actividad</span>
+      <label className={shared.field}>
+        <span className={shared["field__label"]}>Tipo de actividad</span>
         <select
-          className={styles["activity-input"]}
+          className={shared.input}
           required
           aria-label="Tipo de actividad"
           value={values.activityType}
@@ -188,12 +190,12 @@ export function ActivityForm({
         Todo el día
       </label>
 
-      <fieldset className={styles["activity-field"]}>
-        <legend className={styles["activity-field__label"]}>Comienza</legend>
+      <fieldset className={shared.field}>
+        <legend className={shared["field__label"]}>Comienza</legend>
         <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
           <input
             type="date"
-            className={styles["activity-input"]}
+            className={shared.input}
             required
             aria-label="Start date"
             value={values.startDate}
@@ -202,7 +204,7 @@ export function ActivityForm({
           {!values.allDay && (
             <input
               type="time"
-              className={styles["activity-input"]}
+              className={shared.input}
               required
               aria-label="Start time"
               value={values.startTime}
@@ -212,12 +214,12 @@ export function ActivityForm({
         </div>
       </fieldset>
 
-      <fieldset className={styles["activity-field"]}>
-        <legend className={styles["activity-field__label"]}>Termina</legend>
+      <fieldset className={shared.field}>
+        <legend className={shared["field__label"]}>Termina</legend>
         <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
           <input
             type="date"
-            className={styles["activity-input"]}
+            className={shared.input}
             required
             aria-label="End date"
             min={values.startDate}
@@ -227,7 +229,7 @@ export function ActivityForm({
           {!values.allDay && (
             <input
               type="time"
-              className={styles["activity-input"]}
+              className={shared.input}
               required
               aria-label="End time"
               value={values.endTime}
@@ -237,10 +239,10 @@ export function ActivityForm({
         </div>
       </fieldset>
 
-      <label className={styles["activity-field"]}>
-        <span className={styles["activity-field__label"]}>Descripción</span>
+      <label className={shared.field}>
+        <span className={shared["field__label"]}>Descripción</span>
         <textarea
-          className={`${styles["activity-input"]} ${styles["activity-input--area"]}`}
+          className={`${shared.input} ${shared["input--area"]}`}
           rows={3}
           placeholder="(Opcional)"
           value={values.description}
@@ -248,8 +250,8 @@ export function ActivityForm({
         />
       </label>
 
-      <fieldset className={styles["activity-field"]}>
-        <legend className={styles["activity-field__label"]}>Color</legend>
+      <fieldset className={shared.field}>
+        <legend className={shared["field__label"]}>Color</legend>
         <div className={styles["activity-colors"]}>
           {EVENT_COLORS.map((c, i) => (
             <label key={c} className={styles["activity-color"]}>
@@ -268,8 +270,8 @@ export function ActivityForm({
       </fieldset>
 
       {showCallSection && (
-        <fieldset className={styles["activity-field"]}>
-          <legend className={styles["activity-field__label"]}>Convocatoria</legend>
+        <fieldset className={shared.field}>
+          <legend className={shared["field__label"]}>Convocatoria</legend>
           <label className={styles["activity-check"]}>
             <input
               type="checkbox"
@@ -307,11 +309,8 @@ export function ActivityForm({
       )}
 
       <footer className={styles["activity-form__actions"]}>
-        <button type="button" className={styles["activity-btn"]} onClick={onCancel}>
-          Cancelar
-        </button>
-        <button type="submit" className={`${styles["activity-btn"]} ${styles["activity-btn--primary"]}`}>
-          Crear
+        <button type="submit" className={`${shared["btn-primary"]} ${styles["activity-btn"]}`}>
+          Guardar
         </button>
       </footer>
     </form>

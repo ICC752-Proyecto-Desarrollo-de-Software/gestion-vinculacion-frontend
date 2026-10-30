@@ -15,6 +15,40 @@ import {
 import styles from "./page.module.css";
 import shared from "@/styles/shared.module.css";
 
+/** Etiquetas de los meses (el value del option sigue siendo 1–12). */
+const MONTH_LABELS = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+];
+
+/** Rango de años de nacimiento ofrecidos (más reciente primero). */
+const MIN_BIRTH_YEAR = 1927;
+const YEAR_OPTIONS = Array.from(
+  { length: new Date().getFullYear() - MIN_BIRTH_YEAR + 1 },
+  (_, i) => new Date().getFullYear() - i,
+);
+
+/**
+ * Días de un mes según el calendario real (28/29, 30 o 31).
+ *
+ * Con mes sin elegir devuelve 31; con mes pero sin año usa 2000
+ * (bisiesto) para mantener disponible el 29 de febrero.
+ */
+function daysInMonth(month: number, year: number): number {
+  if (!month) return 31;
+  return new Date(year || 2000, month, 0).getDate();
+}
+
 /**
  * Paso 1 del onboarding: datos personales.
  *
@@ -26,6 +60,27 @@ export default function Paso1Page() {
   const router = useRouter();
   const { draft, updateDraft } = useOnboarding();
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  // Días ofrecidos por el select, según mes y año elegidos.
+  const maxDay = daysInMonth(
+    Number(draft.birth_month) || 0,
+    Number(draft.birth_year) || 0,
+  );
+
+  /**
+   * Cambia mes o año y descarta el día elegido si ya no existe
+   * (ej. 31 → febrero). El usuario debe reseleccionarlo.
+   */
+  const updateMonthOrYear = (patch: { birth_month?: string; birth_year?: string }) => {
+    const month = Number(patch.birth_month ?? draft.birth_month) || 0;
+    const year = Number(patch.birth_year ?? draft.birth_year) || 0;
+    const day = Number(draft.birth_day) || 0;
+    updateDraft({
+      ...patch,
+      birth_day: day > daysInMonth(month, year) ? "" : draft.birth_day,
+    });
+    clearError("birth_date");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,8 +117,8 @@ export default function Paso1Page() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className={styles.page__form}>
-        <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.rut} className={styles.page__label}>
+        <div className={shared.field}>
+          <label htmlFor={FIELD_IDS.rut} className={shared["field__label"]}>
             Rut
           </label>
           <input
@@ -80,27 +135,23 @@ export default function Paso1Page() {
             aria-describedby={
               errors.rut ? `${FIELD_IDS.rut}-error` : undefined
             }
-            className={`${styles.page__input} ${
-              errors.rut ? styles["page__input--error"] : ""
+            className={`${shared.input} ${
+              errors.rut ? shared["input--error"] : ""
             }`}
           />
           <FieldError fieldId={FIELD_IDS.rut} message={errors.rut}/>
         </div>
 
-        <div className={styles.page__field}>
+        <div className={shared.field}>
           <label
             htmlFor={FIELD_IDS.birth_date}
-            className={styles.page__label}
+            className={shared["field__label"]}
           >
             Fecha de nacimiento
           </label>
           <div className={styles["page__input-group"]}>
-            <input
+            <select
               id={FIELD_IDS.birth_date}
-              type="text"
-              inputMode="numeric"
-              maxLength={2}
-              placeholder="Día"
               required
               value={draft.birth_day ?? ""}
               onChange={(e) => {
@@ -111,48 +162,63 @@ export default function Paso1Page() {
               aria-describedby={
                 errors.birth_date ? `${FIELD_IDS.birth_date}-error` : undefined
               }
-              className={`${styles.page__input} ${styles["page__input--center"]} ${
-                errors.birth_date ? styles["page__input--error"] : ""
-              }`}
-            />
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={2}
-              placeholder="Mes"
+              className={`${shared.input} ${errors.birth_date ? shared["input--error"] : ""}`}
+            >
+              <option value="" disabled>
+                Día
+              </option>
+              {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Mes de nacimiento"
               required
               value={draft.birth_month ?? ""}
-              onChange={(e) => {
-                updateDraft({ birth_month: e.target.value });
-                clearError("birth_date");
-              }}
+              onChange={(e) => updateMonthOrYear({ birth_month: e.target.value })}
               aria-invalid={!!errors.birth_date}
-              className={`${styles.page__input} ${styles["page__input--center"]} ${
-                errors.birth_date ? styles["page__input--error"] : ""
-              }`}
-            />
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="Año"
+              aria-describedby={
+                errors.birth_date ? `${FIELD_IDS.birth_date}-error` : undefined
+              }
+              className={`${shared.input} ${errors.birth_date ? shared["input--error"] : ""}`}
+            >
+              <option value="" disabled>
+                Mes
+              </option>
+              {MONTH_LABELS.map((label, i) => (
+                <option key={label} value={i + 1}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Año de nacimiento"
               required
               value={draft.birth_year ?? ""}
-              onChange={(e) => {
-                updateDraft({ birth_year: e.target.value });
-                clearError("birth_date");
-              }}
+              onChange={(e) => updateMonthOrYear({ birth_year: e.target.value })}
               aria-invalid={!!errors.birth_date}
-              className={`${styles.page__input} ${styles["page__input--center"]} ${
-                errors.birth_date ? styles["page__input--error"] : ""
-              }`}
-            />
+              aria-describedby={
+                errors.birth_date ? `${FIELD_IDS.birth_date}-error` : undefined
+              }
+              className={`${shared.input} ${errors.birth_date ? shared["input--error"] : ""}`}
+            >
+              <option value="" disabled>
+                Año
+              </option>
+              {YEAR_OPTIONS.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
           </div>
           <FieldError fieldId={FIELD_IDS.birth_date} message={errors.birth_date}/>
         </div>
 
-        <div className={styles.page__field}>
-          <label htmlFor={FIELD_IDS.phone} className={styles.page__label}>
+        <div className={shared.field}>
+          <label htmlFor={FIELD_IDS.phone} className={shared["field__label"]}>
             Número de teléfono
           </label>
           <input
@@ -169,8 +235,8 @@ export default function Paso1Page() {
             aria-describedby={
               errors.phone ? `${FIELD_IDS.phone}-error` : undefined
             }
-            className={`${styles.page__input} ${
-              errors.phone ? styles["page__input--error"] : ""
+            className={`${shared.input} ${
+              errors.phone ? shared["input--error"] : ""
             }`}
           />
           <FieldError fieldId={FIELD_IDS.phone} message={errors.phone}/>

@@ -5,8 +5,6 @@ import {
   MapPin,
   Users,
   UserCheck,
-  Plus,
-  FileText,
 } from "lucide-react";
 import Kpi from "@/components/ui/Kpi/Kpi";
 import Activity from "@/components/ui/Activity/Activity";
@@ -49,50 +47,68 @@ export default function CoordinadorDashboard() {
 
   return (
     <div className={styles.dashboard}>
-      {/* Título de la Vista */}
       <h2 className={styles.dashboard__title}>Inicio</h2>
-
-      {/* SECCIÓN SUPERIOR: Métricas (izq) y Accesos Rápidos/Calendario (der) */}
       <div className={styles.dashboard__grid}>
-        {/* Métricas */}
-        <div className={styles["dashboard__metrics-section"]}>
-          <h3 className={styles["dashboard__section-title"]}>Métricas</h3>
-          <div className={styles["dashboard__metrics-grid"]}>
-            {metricsData.map((metric, index) => (
-              <Kpi
-                key={index}
-                title={metric.title}
-                value={metric.value}
-                icon={metric.icon}
-              />
-            ))}
+        {/* Columna izquierda: contenido principal */}
+        <div className={styles["dashboard__main"]}>
+          <div className={styles["dashboard__metrics-section"]}>
+            <h3 className={styles["dashboard__section-title"]}>
+              Métricas
+            </h3>
+
+            <div className={styles["dashboard__metrics-grid"]}>
+              {metricsData.map((metric, index) => (
+                <Kpi
+                  key={index}
+                  title={metric.title}
+                  value={metric.value}
+                  icon={metric.icon}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className={styles["dashboard__activities-section"]}>
+            <h3 className={styles["dashboard__section-title"]}>
+              Próximas actividades
+            </h3>
+
+            <div className={styles["dashboard__activities-list"]}>
+              {activitiesData.map((activity) => (
+                <Activity
+                  key={activity.id}
+                  date={activity.date}
+                  title={activity.title}
+                  onDetailsClick={() =>
+                    console.log(`Ver detalles de actividad ${activity.id}`)
+                  }
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Columna Derecha Superior: Accesos Rápidos y Calendario */}
+        {/* Columna derecha: accesos rápidos y calendario */}
         <div className={styles.dashboard__sidebar}>
           <div className={styles["dashboard__sidebar-block"]}>
             <h3 className={styles["dashboard__section-title"]}>
               Accesos Rápidos
             </h3>
+
             <div className={styles["dashboard__quick-actions"]}>
               {canCreateActivity && (
                 <button
                   type="button"
                   className={`${styles.dashboard__button} ${shared["btn-primary"]}`}
                 >
-                  <Plus size={16} />
                   Crear Actividad
                 </button>
               )}
+
               <button
                 type="button"
                 className={`${styles.dashboard__button} ${shared["btn-secondary"]}`}
               >
-                <FileText
-                  size={16}
-                  className={styles["dashboard__button-icon"]}
-                />
                 Obtener Informes
               </button>
             </div>
@@ -102,31 +118,13 @@ export default function CoordinadorDashboard() {
             <h3 className={styles["dashboard__section-title"]}>
               Calendario
             </h3>
+
             <MiniCalendar
               events={events}
               date={date}
               onDateChange={setDate}
             />
           </div>
-        </div>
-      </div>
-
-      {/* SECCIÓN INFERIOR: Próximas Actividades */}
-      <div className={styles["dashboard__activities-section"]}>
-        <h3 className={styles["dashboard__section-title"]}>
-          Próximas actividades
-        </h3>
-        <div className={styles["dashboard__activities-list"]}>
-          {activitiesData.map((activity) => (
-            <Activity
-              key={activity.id}
-              date={activity.date}
-              title={activity.title}
-              onDetailsClick={() =>
-                console.log(`Ver detalles de actividad ${activity.id}`)
-              }
-            />
-          ))}
         </div>
       </div>
     </div>
