@@ -526,6 +526,64 @@ Luego abre:
 http://localhost:3000
 ```
 
+## Despliegue con Docker
+
+El frontend se sirve como **build estático** (`next.config.ts` usa
+`output: "export"` → archivos en `out/`) en un contenedor Nginx que **solo sirve
+archivos estáticos**. El proxy `/api`, las redes Docker y el stack completo los
+gestiona el **repo de deployment**, que levanta el sistema en la VPS. Referencias:
+modelo en `gestion-vinculacion-docs/deployment/modelo-despliegue.md` y nginx del
+host en `gestion-vinculacion-infrastructure`.
+
+### Qué aporta este repo
+
+- `Dockerfile` multi-stage: `node:24-slim` instala con `npm ci` y buildea la
+  SPA; `nginx:1-alpine-slim` sirve `out/` con `nginx/nginx.conf` (estáticos).
+- Las variables `NEXT_PUBLIC_*` se inyectan como `--build-arg` en **build**
+  (Next las inlinea en el JS); en runtime no existen. El build falla si faltan
+  las críticas de Firebase.
+- En producción `NEXT_PUBLIC_API_URL` se deja **vacía**: el navegador llama al
+  mismo origen (`https://<dominio>/api/...`) y el proxy del repo de deployment
+  reenvía al backend. Así el build no depende del dominio.
+- `compose.yaml` y `nginx/local-testing.conf` son **solo para pruebas locales**
+  (agregan el proxy `/api` sobre la imagen); no forman parte del despliegue.
+
+### Levantar local (pruebas)
+
+```bash
+# 1. Red externa compartida con el backend
+docker network create edge
+
+# 2. Crear un .env junto al compose.yaml con las NEXT_PUBLIC_FIREBASE_*
+#    (mismos nombres que .env.local.example; NEXT_PUBLIC_API_URL puede quedar vacía)
+
+# 3. Build + up
+docker compose up -d --build
+```
+
+App en `http://localhost:8080`. **Usa `localhost`, no `127.0.0.1`**: el login con
+Google falla con "dominio no autorizado" porque Firebase incluye `localhost` en
+Authorized domains por defecto pero no `127.0.0.1` (se puede agregar en la
+consola de Firebase si se prefiere).
+
+Para que el proxy local alcance el backend, conéctalo con el alias `backend`:
+
+```bash
+docker network connect --alias backend edge gestion-vinculacion-backend
+```
+
+**Hay que repetirlo cada vez que el contenedor del backend se recrea**
+(`docker compose down/up`): la conexión manual no sobrevive a la recreación y
+`/api/*` responde 502 con `backend could not be resolved`.
+
+### Checklist de despliegue (imagen)
+
+- [ ] `.env` con las `NEXT_PUBLIC_FIREBASE_*` reales (se usan en el build)
+- [ ] Imagen construida con esas variables (local o CI) y desplegada por el
+      repo de deployment
+- [ ] Dominio agregado en Firebase Console → Authentication → Settings →
+      Authorized domains
+
 ## Notas de mantenimiento
 
 - El cliente HTTP debe ser la única capa que haga `fetch` al backend.
