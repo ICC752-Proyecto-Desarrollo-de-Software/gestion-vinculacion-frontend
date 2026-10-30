@@ -63,6 +63,7 @@
 
   color: var(--color-text-danger);
   font-size: var(--font-size-sm);
+  font-family: var(--font-roboto);
   line-height: 1rem;
   
   overflow-wrap: anywhere;

@@ -21,7 +21,7 @@ export default function NotFound({ code = "404" }: NotFoundProps) {
       <p className={styles["not-found__message"]}>
         La dirección que buscas no existe o fue movida.
       </p>
-      <Link href="/" className={`${shared["btn-accent"]} ${styles["not-found__link"]}`}>
+      <Link href="/" className={`${shared["btn-secondary"]} ${styles["not-found__link"]}`}>
         Volver al inicio
       </Link>
     </div>
