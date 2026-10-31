@@ -3,6 +3,11 @@
   display: grid;
   gap: 16px;
   padding: 22px;
+
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .activity-form__head {
@@ -41,49 +46,6 @@
   color: var(--color-text-primary);
 }
 
-.activity-field {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.activity-field__label {
-  padding: 0;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.activity-input {
-  width: 100%;
-  min-height: 36px;
-  padding: 7px 10px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.activity-input::placeholder {
-  color: var(--color-text-muted);
-}
-
-.activity-input:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -1px;
-  border-color: transparent;
-}
-
-.activity-input--area {
-  resize: vertical;
-  min-height: 76px;
-  line-height: 1.45;
-}
-
 .activity-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 128px;
@@ -101,6 +63,8 @@
   width: fit-content;
   font-weight: 500;
   cursor: pointer;
+  font-size: var(--font-size-sm);
+  padding: .5rem .2rem;
 }
 
 .activity-check input {
@@ -113,6 +77,7 @@
 /* color swatches: real radio inputs, visually replaced by a dot */
 .activity-colors {
   display: flex;
+  padding: .5rem .2rem;
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -132,8 +97,8 @@
 }
 
 .activity-color span {
-  width: 24px;
-  height: 24px;
+  width: 1.2rem;
+  height: 1.2rem;
   border-radius: 50%;
   transition: box-shadow 120ms;
 }
@@ -168,28 +133,6 @@
 }
 
 .activity-btn {
-  padding: 8px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 120ms, filter 120ms;
-}
-
-.activity-btn:hover {
-  background: var(--color-hover);
-}
-
-.activity-btn--primary {
-  border-color: transparent;
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
-}
-
-.activity-btn--primary:hover {
-  background: var(--color-accent);
-  filter: brightness(1.08);
+  display: inline-flex;
+  gap: 6px;
 }

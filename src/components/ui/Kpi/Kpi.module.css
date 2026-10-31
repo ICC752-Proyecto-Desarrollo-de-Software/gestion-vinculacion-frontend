@@ -5,6 +5,16 @@
   justify-content: space-between;
 
   padding: 1.25rem;
+
+  background-color: var(--color-surface);
+
+  /* Datos de UI → tipografía UI */
+  font-family: var(--font-ui);
+}
+
+.kpi:hover {
+  background-color: var(--color-surface-focus);
+  cursor: pointer;
 }
 
 /* Encabezado: título e icono */
@@ -54,8 +64,8 @@
 /* Valor numérico o textual destacado */
 .kpi__value {
   color: var(--color-accent);
-  font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-size: 2.5rem;
+  font-weight: 500;
   line-height: 2.25rem;
 
   overflow-wrap: anywhere;

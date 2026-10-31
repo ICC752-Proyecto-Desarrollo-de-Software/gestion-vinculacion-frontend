@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { X } from "lucide-react";
 import styles from "./Modal.module.css";
 
 /**
@@ -75,7 +76,7 @@ export default function Modal({
             onClick={onClose}
             aria-label="Close"
           >
-            ×
+            <X size={16}></X>
           </button>
           {children}
         </div>

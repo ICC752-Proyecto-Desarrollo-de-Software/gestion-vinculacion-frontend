@@ -14,7 +14,9 @@
   background: var(--color-bg);
   color: var(--color-text-primary);
   box-shadow: 0 24px 60px var(--color-shadow);
-  overflow-y: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .activity-dialog::backdrop {

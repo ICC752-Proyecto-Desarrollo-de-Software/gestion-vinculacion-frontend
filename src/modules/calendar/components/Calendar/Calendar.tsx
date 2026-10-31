@@ -63,7 +63,7 @@ export default function Calendar({
   date: dateProp,
   onDateChange,
   weekStartsOn = 0,
-  locale = "en-US",
+  locale = "es-CL",
   height = "100%",
   eventActions,
 }: CalendarProps) {
@@ -222,7 +222,7 @@ export default function Calendar({
         <CalendarDetailsModal
           open
           onClose={closeModal}
-          noun="event"
+          noun="actividad"
           accent={eventModal.ev.color}
           focusKey={`e${eventModal.ev.id}`}
           heading={eventModal.ev.title}
@@ -242,14 +242,14 @@ export default function Calendar({
         <CalendarDetailsModal
           open
           onClose={closeModal}
-          noun="event"
+          noun="actividad"
           focusKey={`d${dayKey}`}
           heading={fmt.dayLong.format(fromKey(dayKey))}
           items={eventsOnDay(evs, dayKey).map((e) => ({
             id: e.id,
             title: e.title,
             color: e.color,
-            extra: e.allDay ? "All day" : fmt.time(e.start),
+            extra: e.allDay ? "Todo el día" : fmt.time(e.start),
             payload: e,
           }))}
           onOpenItem={(item) => setModal({ type: "event", ev: item.payload, dayKey })}

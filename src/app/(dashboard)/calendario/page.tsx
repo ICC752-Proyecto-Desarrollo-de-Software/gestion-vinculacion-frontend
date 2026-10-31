@@ -191,7 +191,7 @@ export default function CalendarioPage() {
       )}
 
       {canCreateActivity && (
-        <div className="mt-4">
+        <div className={styles["create__button"]}>
           <NewActivityButton onClick={() => openForm()} />
         </div>
       )}

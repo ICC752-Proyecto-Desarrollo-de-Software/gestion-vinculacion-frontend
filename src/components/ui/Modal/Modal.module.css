@@ -17,7 +17,6 @@
   border-radius: 14px;
   background: var(--color-bg);
   color: var(--color-text-primary);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: var(--font-size-sm);
   line-height: 1.3;
   box-shadow: 0 24px 60px var(--color-shadow);

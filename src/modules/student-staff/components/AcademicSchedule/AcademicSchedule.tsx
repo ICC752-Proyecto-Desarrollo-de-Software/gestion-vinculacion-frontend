@@ -143,7 +143,7 @@ export default function AcademicSchedule() {
         <h3 className={styles["academic-schedule__title"]}>Horario académico</h3>
         <button 
           type="button" 
-          className={`${shared["btn-primary"]} ${styles["academic-schedule__button"]}`}
+          className={`${shared["btn-primary"]} ${shared["btn--sm"]} ${styles["academic-schedule__button"]}`}
         >
           Actualizar
         </button>
