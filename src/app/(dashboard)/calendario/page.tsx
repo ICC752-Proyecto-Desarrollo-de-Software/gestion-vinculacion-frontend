@@ -31,7 +31,7 @@ const CALL_LIST_ERROR_TEXT =
 export default function CalendarioPage() {
   // Vista: solo la fecha visible; los datos salen del dominio.
   const { date, setDate } = useCalendarState();
-  const { events, loading, error, createActivity } = useActivities(monthWindow(date));
+  const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
 
   // El rol se consulta en la página (capa app), no dentro de la vista.
   const { session, user } = useAuth();
@@ -198,11 +198,11 @@ export default function CalendarioPage() {
 
       <div className={styles["page__content"]}>
         <div className={styles["page__side"]}>
-          <MiniCalendar events={events} date={date} onDateChange={setDate} />
+          <MiniCalendar events={activities} date={date} onDateChange={setDate} />
         </div>
         <div className={styles["page__main"]}>
           <Calendar
-            events={events}
+            events={activities}
             date={date}
             onDateChange={setDate}
             onSlotClick={canCreateActivity ? openForm : undefined}

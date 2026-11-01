@@ -36,7 +36,7 @@ type FilterType = "todas" | "abiertas" | "cerradas";
 
 export default function CoordinadorInvitations() {
   const { calls, loading, error, refresh } = useApplicationCalls("coordinador");
-  const { events: activities } = useActivities();
+  const { activities } = useActivities();
 
   const [filter, setFilter] = useState<FilterType>("todas");
   // Se guarda solo el id: el objeto se deriva de `calls` en cada render, de modo

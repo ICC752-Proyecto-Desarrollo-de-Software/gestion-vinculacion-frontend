@@ -11,7 +11,7 @@
  * que ya tenía el store; `auth` no importa a este módulo, así que no hay ciclo).
  *
  * @example
- * const { events, loading, error, createActivity } = useActivities(monthWindow(date));
+ * const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
  */
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";

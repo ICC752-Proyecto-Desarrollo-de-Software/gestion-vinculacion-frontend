@@ -12,7 +12,7 @@
  * que el `MiniCalendar` tenga eventos de los meses vecinos).
  *
  * @example
- * const { events } = useActivities(monthWindow(date));
+ * const { activities } = useActivities(monthWindow(date));
  */
 export function monthWindow(date: Date): { timeMin: Date; timeMax: Date } {
   const year = date.getFullYear();

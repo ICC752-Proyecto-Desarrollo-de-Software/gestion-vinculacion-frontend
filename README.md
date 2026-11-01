@@ -326,10 +326,11 @@ paso-3 ── POST /student-staff/profile ──► { status: "pendiente" }
 ### Mock del laborante
 
 Con `NEXT_PUBLIC_USE_MOCK_API=true`, `student-staff.mock.ts` mantiene el estado
-del perfil en memoria (`sin_perfil` → `pendiente` al crear el perfil), así se
-puede recorrer el flujo completo (formulario → `/status`) sin backend. Para
-simular aprobación o rechazo, cambia el `status` devuelto por
-`getMyStaffProfile`.
+del perfil en memoria (`sin_perfil` → `aprobado` al crear el perfil): al
+finalizar el onboarding, `paso-3` salta **directo al dashboard** sin pasar por
+`/status` ni requerir que un coordinador apruebe. Para recorrer a mano el flujo
+de aprobación (formulario → `/status` → decisión), cambia el `status` del mock
+(`createStaffProfile` y/o `getMyStaffProfile`) a `pendiente`.
 
 ## Módulos principales
 
@@ -508,7 +509,7 @@ Esto es útil para:
 - evitar fallos en entornos no preparados
 
 El módulo `student-staff` además mantiene el estado del perfil del laborante en memoria
-(`sin_perfil` → `pendiente` al registrar), ver
+(`sin_perfil` → `aprobado` al registrar), ver
 [Mock del laborante](#mock-del-laborante).
 
 Si se activa en producción, la app lanza un error al iniciar para evitar despliegues con mocks activos.
