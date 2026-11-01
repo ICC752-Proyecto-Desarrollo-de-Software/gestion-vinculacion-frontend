@@ -26,7 +26,7 @@ export function createAuthMockApi(): AuthApi {
       return {
         email: "ana.perez@ufromail.cl",
         name: "Ana Perez",
-        role: "laborante",
+        role: "coordinador",
       };
     },
   };

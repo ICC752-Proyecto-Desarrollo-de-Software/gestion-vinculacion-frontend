@@ -1,0 +1,137 @@
+/* Tarjeta principal de actividad */
+.activity {
+  font-family: var(--font-sans);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.activity:hover {
+  background-color: var(--color-hover);
+}
+
+/* Contenido: título y detalles */
+.content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem 1rem;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--color-border);
+  padding-right: 1rem;
+  flex-shrink: 0;
+}
+
+.day {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.week-day {
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+  min-width: 3.5rem;
+}
+
+/* Título de la actividad */
+.title {
+  text-align: start;
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.25rem;
+
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  min-width: 0;
+  flex: 1;
+}
+
+/* Etiquetas */
+.tags {
+  display: flex;
+  gap: .5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Etiqueta */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  padding: 0.25rem 0.625rem;
+
+  min-width: 0;
+  max-width: 100%;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-muted);
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* Evita que el icono se comprima */
+.tag svg {
+  flex-shrink: 0;
+}
+
+.tag:not(.location) {
+  flex-shrink: 0;
+}
+
+.type {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-weight: 600;
+}
+
+.location {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+
+.location span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 480px) {
+  .activity-card {
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem;
+  }
+}

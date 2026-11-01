@@ -25,7 +25,7 @@ export type ActivitiesRange = {
 
 type UseActivitiesResult = {
   /** Actividades del rango consultado (vacío mientras no haya sesión). */
-  events: Activity[];
+  activities: Activity[];
   /** `true` mientras la consulta está en vuelo. */
   loading: boolean;
   /** Mensaje de fallo; `null` si no hubo errores. */
@@ -47,7 +47,7 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
   const timeMin = toKey(range?.timeMin);
   const timeMax = toKey(range?.timeMax);
 
-  const [events, setEvents] = useState<Activity[]>([]);
+  const [activities, setEvents] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,10 +73,10 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
   }, [fetchActivities]);
 
   const createActivity = useCallback(
-    async (event: Activity): Promise<Activity> => {
+    async (activity: Activity): Promise<Activity> => {
       if (!user) throw new Error("Sesión requerida para crear una actividad.");
       setError(null);
-      const created = await activitiesApi.create(user, event, {
+      const created = await activitiesApi.create(user, activity, {
         currentUserEmail: user.email || undefined,
       });
       setEvents((prev) => [...prev, created]);
@@ -89,5 +89,5 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     await fetchActivities();
   }, [fetchActivities]);
 
-  return { events, loading, error, createActivity, refresh };
+  return { activities, loading, error, createActivity, refresh };
 }

@@ -42,7 +42,7 @@
   font-size: var(--font-size-base);
   line-height: 1.25rem;
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   margin-top: 0;
   margin-bottom: 0.75rem;
 }
@@ -81,6 +81,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
+  padding: 1.25rem;
 }
 
 .dashboard__button {
@@ -104,14 +105,4 @@
 
 .dashboard__button-icon {
   color: var(--color-brand-primary);
-}
-
-.dashboard__activities-section {
-  width: 100%;
-}
-
-.dashboard__activities-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
 }

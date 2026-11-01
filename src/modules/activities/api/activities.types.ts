@@ -29,7 +29,7 @@ export interface ActivitiesApi {
   /** POST /activities/. Requiere rol de Coordinador. */
   create(
     user: User,
-    event: NewActivity,
+    activity: NewActivity,
     options?: CreateActivityOptions,
   ): Promise<Activity>;
 

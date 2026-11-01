@@ -54,23 +54,23 @@ export function toActivity(dto: ActivityDTO): Activity {
 /**
  * Calcula el rango ISO (UTC) que se envía al backend.
  *
- * TODO: en Google Calendar la fecha final de un evento de día completo es
+ * TODO: en Google Calendar la fecha final de una actividad de día completo es
  * *exclusiva*. Hoy se envía `T23:59:59` del último día, lo que al volver a leerlo
  * no se detecta como "todo el día". Revisar con casos reales.
  */
-function toIsoRange(event: NewActivity): { start: string; end: string } {
-  const isAllDay = !event.start.includes("T");
+function toIsoRange(activity: NewActivity): { start: string; end: string } {
+  const isAllDay = !activity.start.includes("T");
 
   if (isAllDay) {
-    const lastDay = event.end || event.start;
+    const lastDay = activity.end || activity.start;
     return {
-      start: new Date(`${event.start}T00:00:00`).toISOString(),
+      start: new Date(`${activity.start}T00:00:00`).toISOString(),
       end: new Date(`${lastDay}T23:59:59`).toISOString(),
     };
   }
 
-  const start = new Date(event.start);
-  const end = event.end ? new Date(event.end) : new Date(start.getTime() + ONE_HOUR_MS);
+  const start = new Date(activity.start);
+  const end = activity.end ? new Date(activity.end) : new Date(start.getTime() + ONE_HOUR_MS);
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
@@ -80,23 +80,23 @@ function toIsoRange(event: NewActivity): { start: string; end: string } {
  * `activityType` es obligatorio en el backend; si la UI no lo envía se usa "otros".
  */
 export function toCreateDto(
-  event: NewActivity,
+  activity: NewActivity,
   currentUserEmail?: string,
 ): ActivityCreateDTO {
-  const { start, end } = toIsoRange(event);
+  const { start, end } = toIsoRange(activity);
 
-  const attendees = [...(event.attendees ?? [])];
+  const attendees = [...(activity.attendees ?? [])];
   if (currentUserEmail && !attendees.includes(currentUserEmail)) {
     attendees.push(currentUserEmail);
   }
 
   return {
-    title: event.title,
-    description: event.description || null,
-    location: event.location || null,
+    title: activity.title,
+    description: activity.description || null,
+    location: activity.location || null,
     start_datetime: start,
     end_datetime: end,
-    activity_type: event.activityType ?? "otros",
+    activity_type: activity.activityType ?? "otros",
     attendees,
   };
 }

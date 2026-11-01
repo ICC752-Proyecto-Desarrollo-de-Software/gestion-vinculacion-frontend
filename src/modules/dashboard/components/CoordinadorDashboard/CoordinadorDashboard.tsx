@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   Building2,
   MapPin,
@@ -7,7 +8,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import Kpi from "@/components/ui/Kpi/Kpi";
-import Activity from "@/components/ui/Activity/Activity";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
@@ -16,6 +16,7 @@ import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
 import shared from "@/styles/shared.module.css";
+import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 
 const metricsData = [
   { title: "Cantidad de colegios visitados", value: 24, icon: Building2 },
@@ -24,26 +25,21 @@ const metricsData = [
   { title: "Cantidad de laborantes activos", value: 300, icon: UserCheck },
 ];
 
-const activitiesData = [
-  {
-    id: 1,
-    date: "18 Jun 2026 • 10:30 hrs",
-    title: "Laborantía de Química y Biología Molecular (Sesión 2)",
-  },
-  {
-    id: 2,
-    date: "18 Jun 2026 • 10:30 hrs",
-    title: "Laborantía de Química y Biología Molecular (Sesión 2)",
-  },
-];
-
 export default function CoordinadorDashboard() {
   const { date, setDate } = useCalendarState();
   // Datos de actividades en el dominio; la fecha de navegación, en la vista.
-  const { events } = useActivities(monthWindow(date));
+  const { activities } = useActivities(monthWindow(date));
   // El rol se consulta aquí (dónde se decide la UI), no dentro de la vista.
   const { session } = useAuth();
   const canCreateActivity = session?.role === "coordinador";
+
+  // "Próximas": las del rango del mes que aún no empezaron, en orden ascendente.
+  const proximas = useMemo(() => {
+    const ahora = Date.now();
+    return activities
+      .filter((activity) => new Date(activity.start).getTime() >= ahora)
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  }, [activities]);
 
   return (
     <div className={styles.dashboard}>
@@ -52,10 +48,6 @@ export default function CoordinadorDashboard() {
         {/* Columna izquierda: contenido principal */}
         <div className={styles["dashboard__main"]}>
           <div className={styles["dashboard__metrics-section"]}>
-            <h3 className={styles["dashboard__section-title"]}>
-              Métricas
-            </h3>
-
             <div className={styles["dashboard__metrics-grid"]}>
               {metricsData.map((metric, index) => (
                 <Kpi
@@ -68,34 +60,22 @@ export default function CoordinadorDashboard() {
             </div>
           </div>
 
-          <div className={styles["dashboard__activities-section"]}>
-            <h3 className={styles["dashboard__section-title"]}>
-              Próximas actividades
-            </h3>
-
-            <div className={styles["dashboard__activities-list"]}>
-              {activitiesData.map((activity) => (
-                <Activity
-                  key={activity.id}
-                  date={activity.date}
-                  title={activity.title}
-                  onDetailsClick={() =>
-                    console.log(`Ver detalles de actividad ${activity.id}`)
-                  }
-                />
-              ))}
-            </div>
-          </div>
+          <ActivityList
+            title={"Próximas actividades"}
+            activities={proximas}
+            onDetailsClick={(activity) =>
+              console.log("Ver detalles:", activity)
+            }
+          />
         </div>
 
         {/* Columna derecha: accesos rápidos y calendario */}
         <div className={styles.dashboard__sidebar}>
           <div className={styles["dashboard__sidebar-block"]}>
-            <h3 className={styles["dashboard__section-title"]}>
-              Accesos Rápidos
-            </h3>
-
-            <div className={styles["dashboard__quick-actions"]}>
+            <div className={`${shared.card} ${styles["dashboard__quick-actions"]}`}>
+              <h3 className={styles["dashboard__section-title"]}>
+                Accesos Rápidos
+              </h3>
               {canCreateActivity && (
                 <button
                   type="button"
@@ -115,12 +95,8 @@ export default function CoordinadorDashboard() {
           </div>
 
           <div className={styles["dashboard__sidebar-block"]}>
-            <h3 className={styles["dashboard__section-title"]}>
-              Calendario
-            </h3>
-
             <MiniCalendar
-              events={events}
+              events={activities}
               date={date}
               onDateChange={setDate}
             />

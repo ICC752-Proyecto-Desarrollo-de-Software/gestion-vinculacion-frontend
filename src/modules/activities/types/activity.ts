@@ -25,6 +25,16 @@ export const ACTIVITY_TYPES: readonly ActivityType[] = [
   "otros",
 ];
 
+/** Etiquetas en español de cada `ActivityType` (solo presentación; el backend recibe el valor). */
+export const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
+  charla: "Charla",
+  feria: "Feria",
+  taller_vocacional: "Taller Vocacional",
+  conversatorio: "Conversatorio",
+  pasantia: "Pasantía",
+  otros: "Otros",
+};
+
 /** Estado de la actividad. Valores del enum `ActivityStatus` del backend. */
 export type ActivityStatus = "programada" | "finalizada" | "cancelada";
 

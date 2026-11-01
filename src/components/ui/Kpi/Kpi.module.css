@@ -13,7 +13,7 @@
 }
 
 .kpi:hover {
-  background-color: var(--color-surface-focus);
+  background-color: var(--color-hover);
   cursor: pointer;
 }
 
