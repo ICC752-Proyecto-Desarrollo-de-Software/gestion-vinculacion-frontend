@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-@theme {
-  --font-ui: var(--font-roboto);
-  --font-sans: var(--font-montserrat);
-}
-
 :root {
   --color-bg: #f6f8fa;
   --color-surface: #ffffff;
@@ -62,7 +57,7 @@
     --color-surface-focus: #2e3136;
     --color-surface-danger: #301d20;
     --color-surface-info: #19283a;
-    --color-surface-muted: #202020;
+    --color-surface-muted: #2e2e2e;
 
     --color-text-primary: #f0f0f0;
     --color-text-secondary: #b8b8b8;

@@ -47,17 +47,22 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
   const timeMin = toKey(range?.timeMin);
   const timeMax = toKey(range?.timeMax);
 
-  const [activities, setEvents] = useState<Activity[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  // Arranca en `true`: la primera consulta corre en el effect (post-paint), y
+  // sin esto la UI de "vacío" se parpadearía antes de "Cargando…".
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchActivities = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const backendEvents = await activitiesApi.list(user, { timeMin, timeMax });
-      setEvents(backendEvents);
+      setActivities(backendEvents);
     } catch (err: unknown) {
       console.error("Error al cargar actividades:", err);
       const msg =
@@ -79,7 +84,7 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
       const created = await activitiesApi.create(user, activity, {
         currentUserEmail: user.email || undefined,
       });
-      setEvents((prev) => [...prev, created]);
+      setActivities((prev) => [...prev, created]);
       return created;
     },
     [user]

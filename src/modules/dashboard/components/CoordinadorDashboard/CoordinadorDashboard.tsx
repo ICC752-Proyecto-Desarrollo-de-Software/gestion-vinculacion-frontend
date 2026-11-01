@@ -28,7 +28,7 @@ const metricsData = [
 export default function CoordinadorDashboard() {
   const { date, setDate } = useCalendarState();
   // Datos de actividades en el dominio; la fecha de navegación, en la vista.
-  const { activities } = useActivities(monthWindow(date));
+  const { activities, loading, error } = useActivities(monthWindow(date));
   // El rol se consulta aquí (dónde se decide la UI), no dentro de la vista.
   const { session } = useAuth();
   const canCreateActivity = session?.role === "coordinador";
@@ -63,6 +63,8 @@ export default function CoordinadorDashboard() {
           <ActivityList
             title={"Próximas actividades"}
             activities={proximas}
+            loading={loading}
+            error={error}
             onDetailsClick={(activity) =>
               console.log("Ver detalles:", activity)
             }

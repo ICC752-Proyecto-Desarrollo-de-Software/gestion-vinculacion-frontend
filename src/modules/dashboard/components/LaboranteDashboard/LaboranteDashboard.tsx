@@ -23,7 +23,7 @@ export default function LaboranteDashboard() {
   const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
   const { date, setDate } = useCalendarState();
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
-  const { activities } = useActivities(monthWindow(date));
+  const { activities, loading, error } = useActivities(monthWindow(date));
 
   const eliminarAnotacion = (id: number) => {
     setAnotaciones(anotaciones.filter((nota) => nota.id !== id));
@@ -56,6 +56,8 @@ export default function LaboranteDashboard() {
           <ActivityList
             title={"Próximas actividades"}
             activities={proximas}
+            loading={loading}
+            error={error}
             onDetailsClick={(activity) =>
               console.log("Ver detalles:", activity)
             }
