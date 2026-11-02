@@ -58,7 +58,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
-  width: 240px;
+  width: 300px;
   overflow-y: auto;
 }
 

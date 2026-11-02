@@ -27,6 +27,8 @@ export function makeFormats(locale: string) {
     dayTitle: f({ month: "long", day: "numeric", year: "numeric" }),
     weekdayShort: f({ weekday: "short" }),
     dayLong: f({ weekday: "long", month: "long", day: "numeric", year: "numeric" }),
+    /** Igual que dayLong pero con mayúscula inicial: títulos de la lista por día. */
+    dayLongTitle: titleCase(f({ weekday: "long", month: "long", day: "numeric", year: "numeric" })),
     monthDay: f({ month: "short", day: "numeric" }),
     dateTime: f({ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
     dateShort,

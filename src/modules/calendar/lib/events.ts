@@ -210,3 +210,19 @@ export function whenText(
   }
   return { date: `${f.dateTime.format(ev.start)} – ${f.dateTime.format(ev.end)}`, time: "" };
 }
+
+/** Meta líneas del modo detalle del modal: fecha + ubicación + asistentes. */
+export function detailMeta(ev: NormalizedEvent, f: Formats): string[] {
+  const { date } = whenText(ev, f);
+  return [
+    date,
+    ev.location ? `📍 ${ev.location}` : undefined,
+    ev.attendees && ev.attendees.length > 0 ? `👥 ${ev.attendees.join(", ")}` : undefined,
+  ].filter(Boolean) as string[];
+}
+
+/** Texto derecho de una fila en la lista por día (hora / rango / todo el día). */
+export function dayItemExtra(ev: NormalizedEvent, f: Formats): string {
+  if (ev.startKey !== ev.endKey) return f.range(ev.start, ev.end);
+  return ev.allDay ? "Todo el día" : f.time(ev.start);
+}

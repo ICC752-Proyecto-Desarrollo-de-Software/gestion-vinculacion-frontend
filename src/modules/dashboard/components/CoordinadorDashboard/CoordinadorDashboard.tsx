@@ -21,10 +21,10 @@ import shared from "@/styles/shared.module.css";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 
 const metricsData = [
-  { title: "Cantidad de colegios visitados", value: 24, icon: Building2 },
-  { title: "Cantidad de comunas visitadas", value: 10, icon: MapPin },
-  { title: "Cantidad de laborantes mensuales", value: 300, icon: Users },
-  { title: "Cantidad de laborantes activos", value: 300, icon: UserCheck },
+  { title: "Colegios visitados", value: 24, icon: Building2 },
+  { title: "Comunas visitadas", value: 10, icon: MapPin },
+  { title: "Laborantes mensuales", value: 300, icon: Users },
+  { title: "Laborantes activos", value: 300, icon: UserCheck },
 ];
 
 export default function CoordinadorDashboard() {
@@ -106,6 +106,7 @@ export default function CoordinadorDashboard() {
               events={activities}
               date={date}
               onDateChange={setDate}
+              onOpenDetails={(ev) => router.push(activityDetailPath(ev.id))}
             />
           </div>
         </div>

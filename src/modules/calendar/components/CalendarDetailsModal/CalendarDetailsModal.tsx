@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { colorVars } from "@/modules/calendar/lib/colors";
 import Modal from "@/components/ui/Modal/Modal";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Clock } from "lucide-react";
 import styles from "./CalendarDetailsModal.module.css";
 
 /** One row of the day-list mode. `payload` is whatever the caller needs to
@@ -28,6 +28,11 @@ export interface CalendarDetailsModalProps<T = unknown> {
 
   /** Detail mode: title + meta lines + description. */
   heading?: string;
+  /**
+   * Detail mode: texto del tag al lado del título (p. ej. la hora del
+   * evento), con estilo de pill como los tags de `ActivityCard`.
+   */
+  headingTag?: string;
   meta?: string[];
   description?: string | null;
   onBack?: () => void;
@@ -61,6 +66,7 @@ export default function CalendarDetailsModal<T = unknown>({
   focusKey,
   accent,
   heading,
+  headingTag,
   meta,
   description,
   onBack,
@@ -116,16 +122,24 @@ export default function CalendarDetailsModal<T = unknown>({
               Todas las {noun}es este día
             </button>
           )}
-          <h3 id={titleId} className={styles["cal-dialog__title"]}>
-            {heading}
-          </h3>
+          <div className={styles["cal-dialog__heading"]}>
+            <h3 id={titleId} className={styles["cal-dialog__title"]}>
+              {heading}
+            </h3>
+            {headingTag && (
+              <span className={styles["cal-dialog__tag"]}>
+                <Clock size={13} aria-hidden="true" />
+                <span>{headingTag}</span>
+              </span>
+            )}
+          </div>
           {meta?.map((line, i) => (
             <p key={i} className={styles["cal-dialog__meta"]}>
               {line}
             </p>
           ))}
           {description ? (
-            <p className={styles["cal-dialog__body"]}>{description}</p>
+            <p className={styles["cal-dialog__body"]}>{description.trim()}</p>
           ) : (
             <p className={`${styles["cal-dialog__body"]} ${styles["cal-dialog__body--empty"]}`}>
               Sin descripción

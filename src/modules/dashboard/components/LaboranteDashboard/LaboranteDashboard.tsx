@@ -77,6 +77,7 @@ export default function LaboranteDashboard() {
             events={activities}
             date={date}
             onDateChange={setDate}
+            onOpenDetails={(ev) => router.push(activityDetailPath(ev.id))}
           />
           <AnotacionesSection
             anotaciones={anotaciones}

@@ -5,6 +5,7 @@
   justify-content: space-between;
 
   padding: 1.25rem;
+  gap: .5rem;
 
   background-color: var(--color-surface);
 
@@ -20,23 +21,23 @@
 /* Encabezado: título e icono */
 .kpi__header {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
 /* Título de la métrica */
 .kpi__title {
+  flex: 1;
   display: block;
 
-  max-width: 140px;
+  font-family: var(--font-sans);
 
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   line-height: 1rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.05em;  
 
   overflow-wrap: anywhere;
 }
@@ -45,10 +46,12 @@
 .kpi__icon {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: end;
   flex-shrink: 0;
 
-  padding: 0.5rem;
+  margin-left: auto;
+
+  padding: 0.75rem;
 
   border-radius: 0.75rem;
   background-color: var(--color-surface-info);
@@ -57,14 +60,13 @@
 
 /* Contenedor del valor */
 .kpi__value-wrap {
-  margin-top: 1rem;
   min-width: 0;
 }
 
 /* Valor numérico o textual destacado */
 .kpi__value {
-  color: var(--color-accent);
-  font-size: 2.5rem;
+  color: var(--color-text-primary);
+  font-size: 2.75rem;
   font-weight: 500;
   line-height: 2.25rem;
 
