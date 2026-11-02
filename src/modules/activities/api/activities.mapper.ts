@@ -48,6 +48,10 @@ export function toActivity(dto: ActivityDTO): Activity {
     attendees: dto.attendees ?? [],
     htmlLink: dto.html_link ?? undefined,
     activityType: dto.activity_type,
+    status: dto.activity_status,
+    coordinatorName: dto.coordinator_name ?? undefined,
+    coordinatorEmail: dto.coordinator_email ?? undefined,
+    payment: dto.activity_payment ?? undefined,
   };
 }
 

@@ -26,6 +26,9 @@ export interface ActivitiesApi {
   /** GET /activities/ */
   list(user: User, options?: ListActivitiesOptions): Promise<Activity[]>;
 
+  /** GET /activities/{id_activity}. Detalle completo (estado, responsable, etc.). */
+  get(user: User, activityId: string): Promise<Activity>;
+
   /** POST /activities/. Requiere rol de Coordinador. */
   create(
     user: User,

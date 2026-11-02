@@ -29,6 +29,18 @@ export const activitiesHttpApi: ActivitiesApi = {
       .map(toActivity);
   },
 
+  async get(user, activityId) {
+    const dto = await request<ActivityDTO>(`${BASE_PATH}/${encodeURIComponent(activityId)}`, {
+      user,
+      errorMessages: {
+        404: "Actividad no encontrada.",
+      },
+      fallbackMessage: "Error al obtener la actividad",
+    });
+
+    return toActivity(dto);
+  },
+
   async create(user, activity, { currentUserEmail } = {}) {
     const dto = await request<ActivityDTO>(`${BASE_PATH}/`, {
       user,

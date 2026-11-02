@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { NormalizedEvent } from "@/modules/calendar/lib/events";
 import type { Activity } from "@/modules/activities/types/activity";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
+import { activityDetailPath } from "@/modules/activities/lib/links";
 import { parseLocal } from "@/modules/calendar/lib/date";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { hasStatus } from "@/lib/api";
@@ -29,6 +31,7 @@ const CALL_LIST_ERROR_TEXT =
   "No se pudo cargar el estado de convocatorias del calendario.";
 
 export default function CalendarioPage() {
+  const router = useRouter();
   // Vista: solo la fecha visible; los datos salen del dominio.
   const { date, setDate } = useCalendarState();
   const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
@@ -62,6 +65,11 @@ export default function CalendarioPage() {
   };
 
   const closeForm = () => setForm({ open: false });
+
+  /** Navega al detalle completo de la actividad. */
+  const openDetails = (ev: NormalizedEvent) => {
+    router.push(activityDetailPath(ev.id));
+  };
 
   /**
    * Secuencia obligatoria: primero la actividad (necesita existir en el
@@ -198,7 +206,12 @@ export default function CalendarioPage() {
 
       <div className={styles["page__content"]}>
         <div className={styles["page__side"]}>
-          <MiniCalendar events={activities} date={date} onDateChange={setDate} />
+          <MiniCalendar
+            events={activities}
+            date={date}
+            onDateChange={setDate}
+            onOpenDetails={openDetails}
+          />
         </div>
         <div className={styles["page__main"]}>
           <Calendar
@@ -207,6 +220,7 @@ export default function CalendarioPage() {
             onDateChange={setDate}
             onSlotClick={canCreateActivity ? openForm : undefined}
             eventActions={canCreateActivity ? renderEventActions : undefined}
+            onOpenDetails={openDetails}
           />
         </div>
       </div>

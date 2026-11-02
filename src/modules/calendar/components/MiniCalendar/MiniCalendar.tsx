@@ -20,6 +20,11 @@ export interface MiniCalendarProps {
   initialDate?: Date;
   /** Called when the user clicks a day (in addition to the day-list modal). */
   onDayClick?: (date: Date) => void;
+  /**
+   * Navega al detalle completo de una actividad (`/actividades/[id]`). Si se
+   * pasa, el modal de detalle muestra el botón «Ver detalle completo».
+   */
+  onOpenDetails?: (ev: NormalizedEvent) => void;
   /** 0 = Sunday (default), 1 = Monday, ... */
   weekStartsOn?: number;
   locale?: string;
@@ -41,6 +46,7 @@ export default function MiniCalendar({
   onDateChange,
   initialDate,
   onDayClick,
+  onOpenDetails,
   weekStartsOn = 0,
   locale = "es-CL",
 }: MiniCalendarProps) {
@@ -177,6 +183,9 @@ export default function MiniCalendar({
           heading={itemModal.item.title}
           meta={[formatRange(itemModal.item)]}
           description={itemModal.item.description}
+          onOpenDetails={
+            onOpenDetails ? () => onOpenDetails(itemModal.item) : undefined
+          }
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (

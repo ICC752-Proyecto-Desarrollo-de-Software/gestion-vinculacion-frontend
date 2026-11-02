@@ -39,6 +39,11 @@ export interface CalendarProps {
    * Se ignora en la vista de lista por día.
    */
   eventActions?: (ev: NormalizedEvent) => ReactNode;
+  /**
+   * Navega al detalle completo de un evento (`/actividades/[id]`). Si se
+   * pasa, el modal del evento muestra el botón «Ver detalle completo».
+   */
+  onOpenDetails?: (ev: NormalizedEvent) => void;
 }
 
 type ModalState =
@@ -66,6 +71,7 @@ export default function Calendar({
   locale = "es-CL",
   height = "100%",
   eventActions,
+  onOpenDetails,
 }: CalendarProps) {
   const now = useNow();
   const [innerDate, setInnerDate] = useState<Date>(() => initialDate ?? new Date());
@@ -236,6 +242,9 @@ export default function Calendar({
           ].filter(Boolean) as string[]}
           description={eventModal.ev.description}
           actions={eventActions ? eventActions(eventModal.ev) : undefined}
+          onOpenDetails={
+            onOpenDetails ? () => onOpenDetails(eventModal.ev) : undefined
+          }
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (

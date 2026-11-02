@@ -103,6 +103,25 @@
   color: var(--color-text-muted);
 }
 
+/* Botón «Ver detalle completo»: ancla a /actividades/[id] */
+.cal-dialog__details {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__details:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-focus);
+}
+
 .cal-dialog__list {
   display: grid;
   gap: 4px;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   MapPin,
@@ -12,6 +13,7 @@ import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
+import { activityDetailPath } from "@/modules/activities/lib/links";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
@@ -26,6 +28,7 @@ const metricsData = [
 ];
 
 export default function CoordinadorDashboard() {
+  const router = useRouter();
   const { date, setDate } = useCalendarState();
   // Datos de actividades en el dominio; la fecha de navegación, en la vista.
   const { activities, loading, error } = useActivities(monthWindow(date));
@@ -65,9 +68,11 @@ export default function CoordinadorDashboard() {
             activities={proximas}
             loading={loading}
             error={error}
-            onDetailsClick={(activity) =>
-              console.log("Ver detalles:", activity)
-            }
+            onDetailsClick={(activity) => {
+              if (activity.id !== undefined) {
+                router.push(activityDetailPath(activity.id));
+              }
+            }}
           />
         </div>
 

@@ -38,6 +38,13 @@ export interface CalendarDetailsModalProps<T = unknown> {
    */
   actions?: ReactNode;
 
+  /**
+   * Detail mode: navega a la página completa de la actividad
+   * (`/actividades/[id]`). Si se pasa, se muestra un botón «Ver detalle»
+   * bajo la descripción.
+   */
+  onOpenDetails?: () => void;
+
   /** Day-list mode: everything scheduled on one day. */
   items?: DetailItem<T>[];
   onOpenItem?: (item: DetailItem<T>) => void;
@@ -60,6 +67,7 @@ export default function CalendarDetailsModal<T = unknown>({
   actions,
   items,
   onOpenItem,
+  onOpenDetails,
 }: CalendarDetailsModalProps<T>) {
   const titleId = useId();
 
@@ -122,6 +130,15 @@ export default function CalendarDetailsModal<T = unknown>({
             <p className={`${styles["cal-dialog__body"]} ${styles["cal-dialog__body--empty"]}`}>
               Sin descripción
             </p>
+          )}
+          {onOpenDetails && (
+            <button
+              type="button"
+              className={styles["cal-dialog__details"]}
+              onClick={onOpenDetails}
+            >
+              Ver detalle completo
+            </button>
           )}
           {actions}
         </>

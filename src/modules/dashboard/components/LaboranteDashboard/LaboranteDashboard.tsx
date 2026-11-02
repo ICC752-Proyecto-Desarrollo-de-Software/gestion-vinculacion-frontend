@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
+import { activityDetailPath } from "@/modules/activities/lib/links";
 
 import styles from "./LaboranteDashboard.module.css";
 import AnotacionesSection from "@/modules/student-staff/components/AnotationsSection/AnotationsSection";
@@ -20,6 +22,7 @@ const anotacionesIniciales = [
 ];
 
 export default function LaboranteDashboard() {
+  const router = useRouter();
   const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
   const { date, setDate } = useCalendarState();
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
@@ -58,9 +61,11 @@ export default function LaboranteDashboard() {
             activities={proximas}
             loading={loading}
             error={error}
-            onDetailsClick={(activity) =>
-              console.log("Ver detalles:", activity)
-            }
+            onDetailsClick={(activity) => {
+              if (activity.id !== undefined) {
+                router.push(activityDetailPath(activity.id));
+              }
+            }}
           />
           
           <HorarioAcademico />

@@ -10,6 +10,7 @@
 
 
 import { simulateLatency } from "@/lib/api/mock";
+import { ApiError } from "@/lib/api/errors";
 
 import type { ActivityDTO } from "./activities.dto";
 import { toActivity, toCreateDto } from "./activities.mapper";
@@ -184,6 +185,17 @@ export function createActivitiesMockApi(): ActivitiesApi {
       return items
         .filter((e) => e.activity_status !== "cancelada")
         .map(toActivity);
+    },
+
+    async get(_user, activityId) {
+      logger.debug("GET /activities/", activityId);
+      await simulateLatency(300);
+
+      const dto = store.find((e) => e.id_activity === activityId);
+      if (!dto) {
+        throw new ApiError(404, "Actividad no encontrada.");
+      }
+      return toActivity(dto);
     },
 
     async create(_user, event, { currentUserEmail } = {}) {
