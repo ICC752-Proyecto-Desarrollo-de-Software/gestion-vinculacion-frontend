@@ -1,28 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import ActivityCard from "@/components/ui/Activity/Activity";
+import { useMemo, useState } from "react";
+import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
-import AnotacionesSection from "@/modules/student-staff/components/AnotationsSection/AnotationsSection";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
+import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 
 import styles from "./LaboranteDashboard.module.css";
-
-const actividadesLaborante = [
-  {
-    id: 1,
-    date: "18 Jun 2026 • 10:30 hrs",
-    title: "Laborantía de Química y Biología Molecular (Sesión 2)",
-  },
-  {
-    id: 2,
-    date: "18 Jun 2026 • 10:30 hrs",
-    title: "Laborantía de Química y Biología Molecular (Sesión 2)",
-  },
-];
+import AnotacionesSection from "@/modules/student-staff/components/AnotationsSection/AnotationsSection";
 
 const anotacionesIniciales = [
   { id: 1, texto: "En noviembre tengo disponibilidad adicional los viernes." },
@@ -33,10 +21,12 @@ const anotacionesIniciales = [
 ];
 
 export default function LaboranteDashboard() {
+  // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
+  const { openActivityDetail } = useActivityDetail();
   const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
   const { date, setDate } = useCalendarState();
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
-  const { events } = useActivities(monthWindow(date));
+  const { activities, loading, error } = useActivities(monthWindow(date));
 
   const eliminarAnotacion = (id: number) => {
     setAnotaciones(anotaciones.filter((nota) => nota.id !== id));
@@ -50,53 +40,45 @@ export default function LaboranteDashboard() {
     setAnotaciones([...anotaciones, nuevaNota]);
   };
 
+  // "Próximas": las del rango del mes que aún no empezaron, en orden ascendente.
+  const proximas = useMemo(() => {
+    const ahora = Date.now();
+    return activities
+      .filter((activity) => new Date(activity.start).getTime() >= ahora)
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  }, [activities]);
+
+
   return (
      <div className={styles.dashboard}>
-      {/* Título de la Vista */}
       <h2 className={styles.dashboard__title}>Inicio</h2>
 
-      {/* Grilla principal de 2 columnas (Izquierda: Actividades y Horario | Derecha: Calendario y Anotaciones) */}
       <div className={styles.dashboard__grid}>
         {/* Columna Izquierda (Ocupa 2 columnas) */}
         <div className={styles["dashboard__main-content"]}>
-          {/* Próximas Actividades */}
-          <div className={styles.dashboard__section}>
-            <h3 className={styles["dashboard__section-title"]}>
-              Próximas actividades
-            </h3>
-            <div className={styles["dashboard__activities-list"]}>
-              {actividadesLaborante.map((activity) => (
-                <ActivityCard
-                  key={activity.id}
-                  date={activity.date}
-                  title={activity.title}
-                  onDetailsClick={() =>
-                    console.log(`Ver detalles ${activity.id}`)
-                  }
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Horario Académico */}
+          <ActivityList
+            title={"Próximas actividades"}
+            activities={proximas}
+            loading={loading}
+            error={error}
+            onDetailsClick={(activity) => {
+              if (activity.id !== undefined) {
+                openActivityDetail(activity.id);
+              }
+            }}
+          />
+          
           <HorarioAcademico />
         </div>
 
         {/* Columna Derecha (Ocupa 1 columna) */}
         <div className={styles.dashboard__sidebar}>
-          {/* Calendario */}
-          <div className={styles.dashboard__section}>
-            <h3 className={styles["dashboard__section-title"]}>
-              Calendario
-            </h3>
-            <MiniCalendar
-              events={events}
-              date={date}
-              onDateChange={setDate}
-            />
-          </div>
-
-          {/* Sección Anotaciones */}
+          <MiniCalendar
+            events={activities}
+            date={date}
+            onDateChange={setDate}
+            onOpenDetails={(ev) => openActivityDetail(ev.id)}
+          />
           <AnotacionesSection
             anotaciones={anotaciones}
             onDelete={eliminarAnotacion}

@@ -4,7 +4,14 @@ import { useCallback, useMemo, useState } from "react";
 import type { Activity } from "@/modules/activities/types/activity";
 import { fromKey, monthGrid, toKey } from "@/modules/calendar/lib/date";
 import { makeFormats, weekdayLabels } from "@/modules/calendar/lib/formats";
-import { eventsOnDay, normalizeEvents, type NormalizedEvent } from "@/modules/calendar/lib/events";
+import {
+  dayItemExtra,
+  detailMeta,
+  eventsOnDay,
+  normalizeEvents,
+  whenText,
+  type NormalizedEvent,
+} from "@/modules/calendar/lib/events";
 import { colorVars } from "@/modules/calendar/lib/colors";
 import { useNow } from "@/modules/calendar/hooks/useNow";
 import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
@@ -20,6 +27,11 @@ export interface MiniCalendarProps {
   initialDate?: Date;
   /** Called when the user clicks a day (in addition to the day-list modal). */
   onDayClick?: (date: Date) => void;
+  /**
+   * Abre el detalle completo de una actividad en el side sheet. Si se pasa,
+   * el modal de detalle muestra el botón «Ver detalle completo».
+   */
+  onOpenDetails?: (ev: NormalizedEvent) => void;
   /** 0 = Sunday (default), 1 = Monday, ... */
   weekStartsOn?: number;
   locale?: string;
@@ -41,6 +53,7 @@ export default function MiniCalendar({
   onDateChange,
   initialDate,
   onDayClick,
+  onOpenDetails,
   weekStartsOn = 0,
   locale = "es-CL",
 }: MiniCalendarProps) {
@@ -74,11 +87,6 @@ export default function MiniCalendar({
     onDateChange?.(d);
   };
   const shiftMonth = (delta: number) => setDate(new Date(year, month + delta, 1));
-
-  const formatRange = (e: NormalizedEvent) =>
-    e.startKey === e.endKey
-      ? fmt.dateShort.format(fromKey(e.startKey))
-      : `${fmt.dateShort.format(fromKey(e.startKey))} – ${fmt.dateShort.format(fromKey(e.endKey))}`;
 
   const renderDay = (date: Date) => {
     const key = toKey(date);
@@ -175,8 +183,18 @@ export default function MiniCalendar({
           accent={itemModal.item.color}
           focusKey={`t${itemModal.item.id}`}
           heading={itemModal.item.title}
-          meta={[formatRange(itemModal.item)]}
+          headingTag={whenText(itemModal.item, fmt).time || undefined}
+          meta={detailMeta(itemModal.item, fmt)}
           description={itemModal.item.description}
+          onOpenDetails={
+            onOpenDetails
+              ? () => {
+                  // Cierra este modal antes de montar el side sheet encima.
+                  closeModal();
+                  onOpenDetails(itemModal.item);
+                }
+              : undefined
+          }
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (
@@ -185,15 +203,22 @@ export default function MiniCalendar({
           onClose={closeModal}
           noun="actividad"
           focusKey={`d${dayKey}`}
-          heading={fmt.dayLong.format(fromKey(dayKey))}
+          heading={fmt.dayLongTitle.format(fromKey(dayKey))}
           items={(byDay[dayKey] ?? []).map((t) => ({
             id: t.id,
             title: t.title,
             color: t.color,
-            extra: t.startKey !== t.endKey ? formatRange(t) : undefined,
+            extra: dayItemExtra(t, fmt),
             payload: t,
           }))}
-          onOpenItem={(item) => setModal({ type: "item", item: item.payload, dayKey })}
+          onOpenItem={(item) => {
+            if (onOpenDetails) {
+              closeModal();
+              onOpenDetails(item.payload);
+            } else {
+              setModal({ type: "item", item: item.payload, dayKey });
+            }
+          }}
         />
       ) : null}
     </div>

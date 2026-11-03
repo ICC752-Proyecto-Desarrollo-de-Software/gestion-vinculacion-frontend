@@ -12,7 +12,6 @@ export default function Kpi({ title, value, icon: Icon }: MetricCardProps) {
   return (
     <div className={`${shared["card"]} ${styles["kpi"]}`}>
       <div className={styles["kpi__header"]}>
-        <span className={styles["kpi__title"]}>{title}</span>
         <div className={styles["kpi__icon"]}>
           <Icon size={20} />
         </div>
@@ -20,6 +19,7 @@ export default function Kpi({ title, value, icon: Icon }: MetricCardProps) {
       <div className={styles["kpi__value-wrap"]}>
         <span className={styles["kpi__value"]}>{value}</span>
       </div>
+      <span className={styles["kpi__title"]}>{title}</span>
     </div>
   );
 }

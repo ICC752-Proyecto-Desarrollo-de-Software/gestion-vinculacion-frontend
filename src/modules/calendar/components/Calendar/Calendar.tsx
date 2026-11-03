@@ -3,7 +3,14 @@ import type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types"
 import type { Activity } from "@/modules/activities/types/activity";
 import { addDays, fromKey, startOfWeek, toKey } from "@/modules/calendar/lib/date";
 import { makeFormats } from "@/modules/calendar/lib/formats";
-import { eventsOnDay, normalizeEvents, whenText, type NormalizedEvent } from "@/modules/calendar/lib/events";
+import {
+  dayItemExtra,
+  detailMeta,
+  eventsOnDay,
+  normalizeEvents,
+  whenText,
+  type NormalizedEvent,
+} from "@/modules/calendar/lib/events";
 import { useNow } from "@/modules/calendar/hooks/useNow";
 import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/modules/calendar/lib/metrics";
 import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
@@ -39,6 +46,11 @@ export interface CalendarProps {
    * Se ignora en la vista de lista por día.
    */
   eventActions?: (ev: NormalizedEvent) => ReactNode;
+  /**
+   * Abre el detalle completo de un evento en el side sheet. Si se pasa, el
+   * modal del evento muestra el botón «Ver detalle completo».
+   */
+  onOpenDetails?: (ev: NormalizedEvent) => void;
 }
 
 type ModalState =
@@ -66,6 +78,7 @@ export default function Calendar({
   locale = "es-CL",
   height = "100%",
   eventActions,
+  onOpenDetails,
 }: CalendarProps) {
   const now = useNow();
   const [innerDate, setInnerDate] = useState<Date>(() => initialDate ?? new Date());
@@ -226,16 +239,19 @@ export default function Calendar({
           accent={eventModal.ev.color}
           focusKey={`e${eventModal.ev.id}`}
           heading={eventModal.ev.title}
-          meta={[
-            when.date,
-            when.time,
-            eventModal.ev.location ? `📍 ${eventModal.ev.location}` : undefined,
-            eventModal.ev.attendees && eventModal.ev.attendees.length > 0
-              ? `👥 ${eventModal.ev.attendees.join(", ")}`
-              : undefined,
-          ].filter(Boolean) as string[]}
+          headingTag={when.time || undefined}
+          meta={detailMeta(eventModal.ev, fmt)}
           description={eventModal.ev.description}
           actions={eventActions ? eventActions(eventModal.ev) : undefined}
+          onOpenDetails={
+            onOpenDetails
+              ? () => {
+                  // Cierra este modal antes de montar el side sheet encima.
+                  closeModal();
+                  onOpenDetails(eventModal.ev);
+                }
+              : undefined
+          }
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />
       ) : dayKey !== undefined ? (
@@ -244,15 +260,22 @@ export default function Calendar({
           onClose={closeModal}
           noun="actividad"
           focusKey={`d${dayKey}`}
-          heading={fmt.dayLong.format(fromKey(dayKey))}
+          heading={fmt.dayLongTitle.format(fromKey(dayKey))}
           items={eventsOnDay(evs, dayKey).map((e) => ({
             id: e.id,
             title: e.title,
             color: e.color,
-            extra: e.allDay ? "Todo el día" : fmt.time(e.start),
+            extra: dayItemExtra(e, fmt),
             payload: e,
           }))}
-          onOpenItem={(item) => setModal({ type: "event", ev: item.payload, dayKey })}
+          onOpenItem={(item) => {
+            if (onOpenDetails) {
+              closeModal();
+              onOpenDetails(item.payload);
+            } else {
+              setModal({ type: "event", ev: item.payload, dayKey });
+            }
+          }}
         />
       ) : null}
     </section>

@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-@theme {
-  --font-ui: var(--font-roboto);
-  --font-sans: var(--font-montserrat);
-}
-
 :root {
   --color-bg: #f6f8fa;
   --color-surface: #ffffff;
@@ -46,7 +41,7 @@
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.75rem;
   --font-size-base: 0.875rem;
-  --font-size-md: 0.8125rem;
+  --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
@@ -62,7 +57,7 @@
     --color-surface-focus: #2e3136;
     --color-surface-danger: #301d20;
     --color-surface-info: #19283a;
-    --color-surface-muted: #202020;
+    --color-surface-muted: #2e2e2e;
 
     --color-text-primary: #f0f0f0;
     --color-text-secondary: #b8b8b8;
@@ -112,6 +107,7 @@ body {
   margin: 0;
   min-height: 100%;
   font-family: var(--font-sans), sans-serif;
+  background-color: var(--color-bg);
 }
 
 /* Controles interactivos nativos → tipografía UI (Roboto).

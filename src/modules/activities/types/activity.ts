@@ -25,8 +25,25 @@ export const ACTIVITY_TYPES: readonly ActivityType[] = [
   "otros",
 ];
 
+/** Etiquetas en español de cada `ActivityType` (solo presentación; el backend recibe el valor). */
+export const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
+  charla: "Charla",
+  feria: "Feria",
+  taller_vocacional: "Taller Vocacional",
+  conversatorio: "Conversatorio",
+  pasantia: "Pasantía",
+  otros: "Otros",
+};
+
 /** Estado de la actividad. Valores del enum `ActivityStatus` del backend. */
 export type ActivityStatus = "programada" | "finalizada" | "cancelada";
+
+/** Etiquetas en español de cada `ActivityStatus` (solo presentación). */
+export const ACTIVITY_STATUS_LABELS: Record<ActivityStatus, string> = {
+  programada: "Programada",
+  finalizada: "Finalizada",
+  cancelada: "Cancelada",
+};
 
 /** Actividad tal como la consume la UI (tras el mapper desde los DTOs). */
 export interface Activity {
@@ -44,5 +61,12 @@ export interface Activity {
   htmlLink?: string;
   /** Requerido por el backend al crear (`POST /activities/`). */
   activityType?: ActivityType;
+  /** Estado actual de la actividad (baja lógica: el listado excluye canceladas). */
+  status?: ActivityStatus;
+  /** Responsable de la actividad (solo lectura; lo entrega el backend). */
+  coordinatorName?: string;
+  coordinatorEmail?: string;
+  /** Monto a pagar por la actividad, si corresponde. */
+  payment?: number;
 }
 

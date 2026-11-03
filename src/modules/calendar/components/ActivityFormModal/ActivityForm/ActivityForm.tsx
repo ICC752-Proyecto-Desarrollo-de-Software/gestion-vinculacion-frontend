@@ -1,5 +1,5 @@
 import { CalendarSlot } from "@/modules/calendar/types/types";
-import { ACTIVITY_TYPES, type ActivityType } from "@/modules/activities/types/activity";
+import { ACTIVITY_TYPES, ACTIVITY_TYPE_LABELS, type ActivityType } from "@/modules/activities/types/activity";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import DegreeMultiselect from "@/modules/application-calls/components/DegreeMultiselect/DegreeMultiselect";
@@ -9,16 +9,6 @@ import { CSSProperties, FormEvent, useState } from "react";
 import { X } from "lucide-react";
 import styles from "./ActivityForm.module.css";
 import shared from "@/styles/shared.module.css";
-
-/** Etiquetas en español de cada `ActivityType` (solo presentación; el backend recibe el valor). */
-const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
-  charla: "Charla",
-  feria: "Feria",
-  taller_vocacional: "Taller vocacional",
-  conversatorio: "Conversatorio",
-  pasantia: "Pasantía",
-  otros: "Otros",
-};
 
 interface FormValues {
   title: string;

@@ -10,6 +10,7 @@
 
 
 import { simulateLatency } from "@/lib/api/mock";
+import { ApiError } from "@/lib/api/errors";
 
 import type { ActivityDTO } from "./activities.dto";
 import { toActivity, toCreateDto } from "./activities.mapper";
@@ -104,6 +105,28 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       activity_payment: 18000,
       attendees: ["ana.perez@ufromail.cl", "laborante3@ufromail.cl"],
     },
+    {
+      ...base,
+      id_activity: "mock-6",
+      title: "Laborantía de Química y Biología Molecular (Sesión 2)",
+      description: "Sesión de laborantía para estudiantes de Química y Biología Molecular.",
+      location: "Laboratorio de Química, Campus Los Niches",
+      start_datetime: todayAt(10, 30),
+      end_datetime: todayAt(12, 30),
+      activity_type: "pasantia",
+      attendees: ["laborante1@ufromail.cl"],
+    },
+    {
+      ...base,
+      id_activity: "mock-7",
+      title: "Laborantía de Química y Biología Molecular (Sesión 2)",
+      description: "Sesión de laborantía para estudiantes de Química y Biología Molecular.",
+      location: "Laboratorio de Química, Campus Los Niches",
+      start_datetime: fromNow(DAY_MS + 10 * HOUR_MS + 30 * MINUTE_MS),
+      end_datetime: fromNow(DAY_MS + 12 * HOUR_MS + 30 * MINUTE_MS),
+      activity_type: "pasantia",
+      attendees: ["laborante2@ufromail.cl"],
+    },
   ];
 }
 
@@ -162,6 +185,17 @@ export function createActivitiesMockApi(): ActivitiesApi {
       return items
         .filter((e) => e.activity_status !== "cancelada")
         .map(toActivity);
+    },
+
+    async get(_user, activityId) {
+      logger.debug("GET /activities/", activityId);
+      await simulateLatency(300);
+
+      const dto = store.find((e) => e.id_activity === activityId);
+      if (!dto) {
+        throw new ApiError(404, "Actividad no encontrada.");
+      }
+      return toActivity(dto);
     },
 
     async create(_user, event, { currentUserEmail } = {}) {

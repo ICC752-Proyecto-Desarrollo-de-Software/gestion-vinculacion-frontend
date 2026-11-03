@@ -7,6 +7,7 @@ import type { NormalizedEvent } from "@/modules/calendar/lib/events";
 import type { Activity } from "@/modules/activities/types/activity";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
+import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { parseLocal } from "@/modules/calendar/lib/date";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { hasStatus } from "@/lib/api";
@@ -29,9 +30,11 @@ const CALL_LIST_ERROR_TEXT =
   "No se pudo cargar el estado de convocatorias del calendario.";
 
 export default function CalendarioPage() {
+  // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
+  const { openActivityDetail } = useActivityDetail();
   // Vista: solo la fecha visible; los datos salen del dominio.
   const { date, setDate } = useCalendarState();
-  const { events, loading, error, createActivity } = useActivities(monthWindow(date));
+  const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
 
   // El rol se consulta en la página (capa app), no dentro de la vista.
   const { session, user } = useAuth();
@@ -62,6 +65,11 @@ export default function CalendarioPage() {
   };
 
   const closeForm = () => setForm({ open: false });
+
+  /** Abre el detalle completo de la actividad en el side sheet. */
+  const openDetails = (ev: NormalizedEvent) => {
+    openActivityDetail(ev.id);
+  };
 
   /**
    * Secuencia obligatoria: primero la actividad (necesita existir en el
@@ -198,15 +206,21 @@ export default function CalendarioPage() {
 
       <div className={styles["page__content"]}>
         <div className={styles["page__side"]}>
-          <MiniCalendar events={events} date={date} onDateChange={setDate} />
+          <MiniCalendar
+            events={activities}
+            date={date}
+            onDateChange={setDate}
+            onOpenDetails={openDetails}
+          />
         </div>
         <div className={styles["page__main"]}>
           <Calendar
-            events={events}
+            events={activities}
             date={date}
             onDateChange={setDate}
             onSlotClick={canCreateActivity ? openForm : undefined}
             eventActions={canCreateActivity ? renderEventActions : undefined}
+            onOpenDetails={openDetails}
           />
         </div>
       </div>

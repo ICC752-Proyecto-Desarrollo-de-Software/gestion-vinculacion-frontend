@@ -78,12 +78,43 @@
   color: var(--color-text-primary);
 }
 
+.cal-dialog__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 28px 6px 0;
+}
+
 .cal-dialog__title {
   margin: 0 28px 6px 0;
   font-size: var(--font-size-lg);
   font-weight: 650;
   letter-spacing: -0.01em;
   line-height: 1.25;
+}
+
+/* En modo detalle el margen lo pone el wrapper (reserva el botón de cierre). */
+.cal-dialog__heading .cal-dialog__title {
+  margin: 0;
+}
+
+/* Tag de hora junto al título (pill estilo ActivityCard). */
+.cal-dialog__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.cal-dialog__tag svg {
+  flex-shrink: 0;
 }
 
 .cal-dialog__meta {
@@ -101,6 +132,25 @@
 
 .cal-dialog__body--empty {
   color: var(--color-text-muted);
+}
+
+/* Botón «Ver detalle completo»: abre el side sheet con la ficha */
+.cal-dialog__details {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__details:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-focus);
 }
 
 .cal-dialog__list {

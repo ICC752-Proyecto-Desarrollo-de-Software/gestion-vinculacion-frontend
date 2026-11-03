@@ -1,0 +1,188 @@
+"use client";
+
+/**
+ * Ficha de detalle de una actividad.
+ *
+ * Se monta dentro del side sheet de detalle (`ActivityDetailSheet`), que
+ * reemplazó a la antigua página `/actividades/detalle?id=…`.
+ *
+ * Es **presentacional**: los datos llegan en `result` (el sheet los carga con
+ * `useActivity`, una sola consulta que también alimenta el footer). Distingue
+ * los tres estados: cargando (skeleton), 404 (`NotFound`) y fallo
+ * (`ErrorState` con reintento).
+ *
+ * Con `embedded` va "al ras" dentro del panel: sin card, borde ni padding
+ * propios (los aporta el shell del sheet).
+ *
+ * TODO(coordinador): las acciones sobre la actividad (estado/apertura de
+ * convocatoria y cancelación lógica) quedan pendientes; por ahora solo se
+ * muestra un aviso en la sección de coordinación.
+ */
+import {
+  CalendarIcon,
+  TagIcon,
+  InfoIcon
+} from "lucide-react";
+
+import Skeleton from "@/components/ui/Skeleton/Skeleton";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import NotFound from "@/components/ui/NotFound/NotFound";
+import type { UseActivityResult } from "@/modules/activities/hooks/useActivity";
+import {
+  ACTIVITY_STATUS_LABELS,
+  ACTIVITY_TYPE_LABELS,
+} from "@/modules/activities/types/activity";
+import { formatActivityDate } from "@/modules/activities/lib/date";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+
+import styles from "./ActivityDetail.module.css";
+import shared from "@/styles/shared.module.css";
+
+interface ActivityDetailProps {
+  /** Datos ya cargados por el sheet (hook `useActivity`). */
+  result: UseActivityResult;
+  /** Renderiza sin card/padding propios (dentro de un panel/sheet). */
+  embedded?: boolean;
+}
+
+export default function ActivityDetail({
+  result,
+  embedded = false,
+}: ActivityDetailProps) {
+  const { activity, loading, error, notFound, refresh } = result;
+  const { session } = useAuth();
+  const isCoordinator = session?.role === "coordinador";
+
+  if (loading) {
+    return (
+      <div
+        className={`${styles.detail}${embedded ? ` ${styles["detail--embedded"]}` : ""}`}
+        role="status"
+        aria-label="Cargando actividad"
+      >
+        <Skeleton width="40%" height="1.75rem" />
+        <Skeleton width="25%" height="1rem" />
+        <Skeleton width="100%" height="9rem" radius="1rem" />
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return <NotFound code="404" />;
+  }
+
+  if (error || !activity) {
+    return (
+      <ErrorState
+        title="No se pudo cargar la actividad"
+        message={error ?? "Intenta de nuevo en unos segundos."}
+        onRetry={() => void refresh()}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`${shared.card} ${styles.detail}${
+        embedded ? ` ${styles["detail--embedded"]}` : ""
+      }`}
+    >
+      <header className={styles.header}>
+        <h1 className={styles.title}>{activity.title}</h1>
+        {activity.status && (
+          <div className={styles["detail__row"]}>
+            <span className={styles["detail__label"]}>
+              <InfoIcon size={16} />
+              Estado
+            </span>
+            <div className={styles.status}>
+              <span className={styles["status-dot"]}></span>
+              <span
+                className={`${styles["status__value"]} ${styles[`status-value--${activity.status}`] ?? ""}`}
+              >
+                {ACTIVITY_STATUS_LABELS[activity.status]}
+              </span>
+            </div>
+          </div>
+        )}
+        {activity.activityType && (
+          <div className={styles["detail__row"]}>
+            <span className={styles["detail__label"]}>
+              <TagIcon size={16} />
+              Tipo
+            </span>
+            <span className={`${styles.tag} ${styles["tag--type"]}`}>
+              {ACTIVITY_TYPE_LABELS[activity.activityType]}
+            </span>
+          </div>
+        )}
+        {activity.start && (
+          <div className={styles["detail__row"]}>
+            <span className={styles["detail__label"]}>
+              <CalendarIcon size={16} />
+              Horario Inicio
+            </span>
+            <span className={styles["tag"]}>
+              {formatActivityDate(activity.start)}
+            </span>
+          </div>
+        )}
+        {activity.end && (
+          <div className={styles["detail__row"]}>
+            <span className={styles["detail__label"]}>
+              <CalendarIcon size={16} />
+              Horario Término
+            </span>
+            <span className={styles["tag"]}>
+              {formatActivityDate(activity.end)}
+            </span>
+          </div>
+        )}
+      </header>
+
+      <section className={styles.section}>
+        <h2 className={styles["section__title"]}>Descripción</h2>
+        {activity.description ? (
+          <p className={styles.description}>
+            {activity.description?.trim()}
+          </p>
+        ) : (
+          <p className={`${styles.description} ${styles["description--empty"]}`}>
+            Sin descripción
+          </p>
+        )}
+      </section>
+
+      <section className={`${styles.section}`}>
+        <h2 className={styles["section__title"]}>
+          Asistentes
+        </h2>
+        {activity.attendees && activity.attendees.length > 0 ? (
+          <ul className={styles.attendees}>
+            {activity.attendees.map((email) => (
+              <li key={email} className={styles.attendee}>
+                {email}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={`${styles.description} ${styles["description--empty"]}`}>
+            Sin asistentes registrados
+          </p>
+        )}
+      </section>
+
+      {isCoordinator && (
+        <section className={styles.section}>
+          <h2 className={styles.section__title}>Acciones de coordinación</h2>
+          {/* TODO(coordinador): aquí irán el estado/apertura de la convocatoria
+              (CallDetailActions + ConvocatoriaFormModal) y la cancelación
+              lógica de la actividad (activitiesApi.remove). */}
+          <p className={styles.description}>
+            Próximamente...
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}

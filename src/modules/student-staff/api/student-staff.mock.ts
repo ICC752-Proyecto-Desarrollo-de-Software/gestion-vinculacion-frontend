@@ -18,7 +18,14 @@ import type { StaffProfileResponse } from "../types/student-profile";
 const logger = createLogger("mock api");
 
 export function createStudentStaffMockApi(): StudentStaffApi {
-  /** Perfiles simulados del listado del coordinador. */
+  /**
+   * Perfiles simulados: listado del coordinador + los creados en esta sesión.
+   *
+   * Es el estado del "backend" mock: `getMyStaffProfile` lo lee, así que tras
+   * `createStaffProfile` la consulta `/student-staff/me` devuelve "aprobado"
+   * (igual que el backend real tras la aprobación) y el onboarding deja pasar
+   * al dashboard sin pasar por `/status`.
+   */
   const staffStore: StaffProfileResponse[] = [
     {
       id_staff: 10,
@@ -40,20 +47,20 @@ export function createStudentStaffMockApi(): StudentStaffApi {
     },
   ];
 
+  /** Ids para los perfiles creados en modo mock (los semillas usan 10 y 11). */
+  let nextId = 100;
+
   return {
     async getMyStaffProfile(user) {
       await user.getIdToken();
       logger.debug("GET /student-staff/me");
       await simulateLatency(300);
 
-      // Estado simulado de un laborante que AÚN NO registró su perfil,
-      // para poder recorrer el onboarding en modo mock. Cambiar a
-      // "pendiente" (y agregar rut/matrícula) para simular a alguien
-      // que ya completó el proceso.
-      return {
-        user_email: "ana.perez@ufromail.cl",
-        status: "sin_perfil",
-      };
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const stored = staffStore.find((s) => s.user_email === email);
+
+      // Sin perfil registrado aún → el onboarding parte en /paso-1.
+      return stored ? { ...stored } : { user_email: email, status: "sin_perfil" };
     },
 
     async createStaffProfile(user, profile) {
@@ -64,13 +71,16 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       // Respuesta igual a la del backend real (StaffProfileResponse),
       // con la carrera resuelta desde el catálogo mock.
       const degree = MOCK_DEGREES.find((d) => d.id_degree === profile.id_degree);
-      return {
-        id_staff: 1,
-        user_email: "ana.perez@ufromail.cl",
+      const created: StaffProfileResponse = {
+        id_staff: nextId++,
+        user_email: user.email ?? "ana.perez@ufromail.cl",
         user_name: "Ana",
         user_lastname: "Perez",
         user_phone: profile.phone ?? null,
-        status: "pendiente",
+        // El backend real nace "pendiente" (y un coordinador aprueba). En mock
+        // se aprueba de inmediato: tras finalizar, paso-3 va directo al
+        // dashboard sin pasar por /status ni requerir otro rol para aprobar.
+        status: "aprobado",
         rut: profile.rut,
         birth_date: profile.birth_date,
         enrollment_number: profile.enrollment_number,
@@ -83,6 +93,11 @@ export function createStudentStaffMockApi(): StudentStaffApi {
             }
           : null,
       };
+
+      // Persiste en el store: /student-staff/me y el listado del coordinador
+      // lo ven, y las decisiones de estado (aprobar/rechazar) lo actualizan.
+      staffStore.push(created);
+      return { ...created };
     },
 
     async getAllStaff(user, statuses) {

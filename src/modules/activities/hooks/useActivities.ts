@@ -11,7 +11,7 @@
  * que ya tenía el store; `auth` no importa a este módulo, así que no hay ciclo).
  *
  * @example
- * const { events, loading, error, createActivity } = useActivities(monthWindow(date));
+ * const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
  */
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
@@ -25,7 +25,7 @@ export type ActivitiesRange = {
 
 type UseActivitiesResult = {
   /** Actividades del rango consultado (vacío mientras no haya sesión). */
-  events: Activity[];
+  activities: Activity[];
   /** `true` mientras la consulta está en vuelo. */
   loading: boolean;
   /** Mensaje de fallo; `null` si no hubo errores. */
@@ -47,17 +47,22 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
   const timeMin = toKey(range?.timeMin);
   const timeMax = toKey(range?.timeMax);
 
-  const [events, setEvents] = useState<Activity[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  // Arranca en `true`: la primera consulta corre en el effect (post-paint), y
+  // sin esto la UI de "vacío" se parpadearía antes de "Cargando…".
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchActivities = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const backendEvents = await activitiesApi.list(user, { timeMin, timeMax });
-      setEvents(backendEvents);
+      setActivities(backendEvents);
     } catch (err: unknown) {
       console.error("Error al cargar actividades:", err);
       const msg =
@@ -73,13 +78,13 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
   }, [fetchActivities]);
 
   const createActivity = useCallback(
-    async (event: Activity): Promise<Activity> => {
+    async (activity: Activity): Promise<Activity> => {
       if (!user) throw new Error("Sesión requerida para crear una actividad.");
       setError(null);
-      const created = await activitiesApi.create(user, event, {
+      const created = await activitiesApi.create(user, activity, {
         currentUserEmail: user.email || undefined,
       });
-      setEvents((prev) => [...prev, created]);
+      setActivities((prev) => [...prev, created]);
       return created;
     },
     [user]
@@ -89,5 +94,5 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     await fetchActivities();
   }, [fetchActivities]);
 
-  return { events, loading, error, createActivity, refresh };
+  return { activities, loading, error, createActivity, refresh };
 }

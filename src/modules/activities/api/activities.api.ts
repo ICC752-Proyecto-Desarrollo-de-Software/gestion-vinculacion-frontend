@@ -6,8 +6,6 @@
  * El manejo de token, headers, errores y `detail` de FastAPI vive en `@/lib/api`.
  */
 
-
-
 import { request } from "@/lib/api/http";
 import type { ActivityDTO, ActivityListDTO } from "./activities.dto";
 import { toActivity, toCreateDto } from "./activities.mapper";
@@ -31,11 +29,23 @@ export const activitiesHttpApi: ActivitiesApi = {
       .map(toActivity);
   },
 
-  async create(user, event, { currentUserEmail } = {}) {
+  async get(user, activityId) {
+    const dto = await request<ActivityDTO>(`${BASE_PATH}/${encodeURIComponent(activityId)}`, {
+      user,
+      errorMessages: {
+        404: "Actividad no encontrada.",
+      },
+      fallbackMessage: "Error al obtener la actividad",
+    });
+
+    return toActivity(dto);
+  },
+
+  async create(user, activity, { currentUserEmail } = {}) {
     const dto = await request<ActivityDTO>(`${BASE_PATH}/`, {
       user,
       method: "POST",
-      body: toCreateDto(event, currentUserEmail),
+      body: toCreateDto(activity, currentUserEmail),
       errorMessages: {
         403: "Acceso denegado: solo los coordinadores pueden programar actividades.",
         422: "Datos de la actividad inválidos: revise fechas y campos obligatorios.",
@@ -46,8 +56,8 @@ export const activitiesHttpApi: ActivitiesApi = {
     return toActivity(dto);
   },
 
-  async remove(user, eventId) {
-    await request(`${BASE_PATH}/${encodeURIComponent(eventId)}`, {
+  async remove(user, activityId) {
+    await request(`${BASE_PATH}/${encodeURIComponent(activityId)}`, {
       user,
       method: "DELETE",
       errorMessages: {

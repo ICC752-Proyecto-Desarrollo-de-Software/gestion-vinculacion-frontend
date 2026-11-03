@@ -1,22 +1,21 @@
-/* Contenedor principal del sidebar */
+/* =================================================================atea
+   1. CONTENEDOR PRINCIPAL Y ESTADOS
+   ================================================================ */
 .sidebar {
   position: sticky;
   top: 0;
   z-index: 50;
-
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;
-
-  width: 16rem;
+  width: 18rem;
   height: 100vh;
-  padding: 1.5rem;
-
+  padding: 1.5rem 1rem .5rem;
   overflow-y: auto;
+  overflow-x: hidden;
   background-color: var(--color-surface);
   border-right: 1px solid var(--color-border);
-
   transform: translateX(0);
   transition: transform 300ms ease-in-out;
 }
@@ -30,58 +29,66 @@
   transform: translateX(-100%);
 }
 
-/* Encabezado y marca institucional */
+
+/* ================================================================
+   2. ENCABEZADO Y NAVEGACIÓN GENERAL
+   ================================================================ */
 .sidebar__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
+  height: 2.5rem;
   margin-bottom: 2rem;
 }
 
 .sidebar__logo {
-  margin-left: .5rem;
-  height: 2.8rem;
+  height: 2.5rem;
   width: auto;
+  margin-left: 0.5rem;
 }
 
-/* Navegación principal */
 .sidebar__nav {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.5rem;
 }
 
-/* Botones y enlaces de nivel superior */
+
+/* ================================================================
+   3. BOTONES, ENLACES Y ACCESORIOS DE INTERACCIÓN
+   ================================================================ */
+/* Estilos base compartidos para enlaces y botones principales */
 .sidebar__link,
-.sidebar__item-button {
+.sidebar__item-button,
+.sidebar__logout {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-
   width: 100%;
   padding: 0.625rem 0.875rem;
-
   border: none;
   border-radius: 0.75rem;
   background-color: transparent;
-
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
-  color: var(--color-text-primary);
   font-weight: 500;
   line-height: 1.25rem;
-  text-decoration: none;
   text-align: left;
-
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sidebar__link,
+.sidebar__item-button {
+  justify-content: space-between;
+  text-decoration: none;
+  color: var(--color-text-primary);
 }
 
 .sidebar__link--default,
-.sidebar__item-button--default {
+.sidebar__item-button--default,
+.sidebar__logout {
   color: var(--color-text-secondary);
 }
 
@@ -91,34 +98,39 @@
   background-color: var(--color-surface-focus);
 }
 
-.sidebar__link--active {
-  background-color: var(--color-surface-focus);
-  font-weight: 700;
-}
-
+.sidebar__link--active,
 .sidebar__item-button--active {
   font-weight: 700;
 }
 
-/* Contenido e iconos de navegación */
-.sidebar__item-content {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
+.sidebar__link--active {
+  background-color: var(--color-surface-focus);
 }
 
-.sidebar__item-icon {
+/* Texto interno protegido contra saltos */
+.sidebar__item-content span,
+.sidebar__logout span {
+  white-space: nowrap;
+}
+
+
+/* ================================================================
+   4. ICONOS Y ELEMENTOS VISUALES
+   ================================================================ */
+.sidebar__item-icon,
+.sidebar__submenu-icon,
+.sidebar__icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sidebar__logout-icon {
   flex-shrink: 0;
   width: 1rem;
   height: 1rem;
 }
 
-.sidebar__item-icon--active {
-  color: var(--color-accent);
-}
-
-/* Indicador desplegable */
 .sidebar__chevron {
   flex-shrink: 0;
   width: 1rem;
@@ -131,37 +143,37 @@
   transform: rotate(180deg);
 }
 
-/* Submenú de Actividades */
+.sidebar__item-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+
+/* ================================================================
+   5. SUBMENÚS
+   ================================================================ */
 .sidebar__submenu {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
-  margin-left: 1rem;
+  margin: 0.25rem 0 0.25rem 1rem;
   padding-left: 0.75rem;
-
-  border-left: 1px solid var(--color-border);
 }
 
 .sidebar__submenu-link {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1rem;
   text-decoration: none;
-
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .sidebar__submenu-link--default {
@@ -169,8 +181,8 @@
 }
 
 .sidebar__submenu-link--default:hover {
-  color: var(--color-text-primary);;
-  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
 }
 
 .sidebar__submenu-link--active {
@@ -179,44 +191,133 @@
   font-weight: 700;
 }
 
-.sidebar__submenu-icon {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-}
-
-.sidebar__submenu-icon--active {
-  color: var(--color-accent);
-}
-
-/* Sección inferior */
+/* ================================================================
+   6. SECCIÓN INFERIOR Y PERFIL (ACTUALIZADO CON MODAL)
+   ================================================================ */
 .sidebar__footer {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-
   padding-top: 1rem;
   border-top: 1px solid var(--color-border);
 }
 
-/* Perfil del usuario autenticado */
-.sidebar__profile {
-  margin-bottom: 0.5rem;
-  padding: 0.5rem 0.875rem;
-
-  overflow: hidden;
-  border-radius: 0.75rem;
+/* ===== Modal emergente (Config & Cerrar sesión) ===== */
+.sidebar__footer-modal {
+  position: absolute;
+  bottom: calc(100% - 1rem);
+  left: 0;
+  right: 0;
   background-color: var(--color-surface);
-  font-family: var(--font-ui);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px var(--color-shadow, rgba(0, 0, 0, 0.1));
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 50;
 }
 
-.sidebar__profile-name {
-  margin: 0;
+.sidebar__modal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
 
+.sidebar__modal-item:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
+}
+
+.sidebar__modal-item--active {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
+  font-weight: 700;
+}
+
+/* Hover rojo para cerrar sesión */
+.sidebar__modal-item:last-child:hover {
+  color: var(--color-text-danger);
+}
+
+.sidebar__modal-icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ===== Botón del Perfil ===== */
+.sidebar__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: none;
+  border-radius: 0.75rem;
+  background-color: transparent;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sidebar__profile--button:hover {
+  background-color: var(--color-surface-focus);
+}
+
+/* Avatar circular tipo Google */
+.sidebar__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--color-brand-primary, #3b82f6);
+  color: #ffffff;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  flex-shrink: 0;
+}
+
+.sidebar__avatar-skeleton {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Contenedor de texto del perfil */
+.sidebar__profile-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+}
+
+.sidebar__profile-email {
+  margin: 0;
   overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -225,16 +326,7 @@
 .sidebar__profile-status {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
   margin-top: 0.125rem;
-}
-
-.sidebar__profile-dot {
-  flex-shrink: 0;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 50%;
-  background-color: var(--color-text-success);
 }
 
 .sidebar__profile-role {
@@ -248,53 +340,17 @@
   white-space: nowrap;
 }
 
-/* Estado de carga del perfil (skeleton) */
 .sidebar__profile-skeleton-gap {
-  margin-top: 0.5rem;
-}
-
-/* Configuración y cierre de sesión */
-.sidebar__logout {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
+  flex-direction: column;
+  gap: 0.375rem;
   width: 100%;
-  padding: 0.625rem 0.875rem;
-
-  border: none;
-  border-radius: 0.75rem;
-  background-color: transparent;
-
-  color: var(--color-text-secondary);
-  font-family: var(--font-ui);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  line-height: 1.25rem;
-  text-align: left;
-
-  cursor: pointer;
-  transition: background-color 150ms ease;
 }
 
-.sidebar__logout:hover {
-  background-color: var(--color-surface);
-  color: var(--color-text-danger);
-}
 
-.sidebar__logout-icon {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-}
-
-/* Iconos generales */
-.sidebar__icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-/* Botón flotante para abrir el menú en móviles */
+/* ================================================================
+   7. BOTONES FLOTANTES, MÓVILES Y OVERLAY
+   ================================================================ */
 .sidebar__mobile-toggle {
   display: none;
   position: fixed;
@@ -307,15 +363,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 0.625rem;
   border: 1px solid var(--color-line);
   border-radius: 0.75rem;
-
   background-color: var(--color-bg);
   color: var(--color-text-primary);
   box-shadow: 0 1px 2px var(--color-shadow);
-
   cursor: pointer;
 }
 
@@ -323,61 +376,62 @@
   background-color: var(--color-surface);
 }
 
-/* Botón para cerrar el menú */
-.sidebar__close-button {
+.sidebar__close-button,
+.sidebar__collapse-button {
   display: none;
   align-items: center;
   justify-content: center;
-
-  padding: 0.375rem;
+  padding: 0.5rem;
   border: none;
   border-radius: 0.5rem;
-
   background-color: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
 }
 
-.sidebar__close-button:hover {
+.sidebar__close-button:hover,
+.sidebar__collapse-button:hover {
   color: var(--color-text-primary);
-  background-color: var(--color-surface);
 }
 
-/* Fondo oscuro para el menú móvil */
 .sidebar__overlay {
   position: fixed;
   inset: 0;
   z-index: 40;
-
   background-color: var(--color-overlay);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
-
   animation: sidebar-fade-in 200ms ease;
 }
 
-/* Estados de foco accesibles */
+
+/* ================================================================
+   8. ESTADOS DE FOCO (ACCESIBILIDAD)
+   ================================================================ */
 .sidebar__link:focus-visible,
 .sidebar__item-button:focus-visible,
 .sidebar__submenu-link:focus-visible,
 .sidebar__logout:focus-visible,
 .sidebar__menu-button:focus-visible,
-.sidebar__close-button:focus-visible {
+.sidebar__close-button:focus-visible,
+.sidebar__collapse-button:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
-/* Animaciones */
-@keyframes sidebar-fade-in {
-  from {
-    opacity: 0;
-  }
 
-  to {
-    opacity: 1;
-  }
+/* ================================================================
+   9. ANIMACIONES
+   ================================================================ */
+@keyframes sidebar-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
+
+/* ================================================================
+   10. MEDIA QUERIES (RESPONSIVE)
+   ================================================================ */
 /* Escritorio: 768px en adelante */
 @media (min-width: 768px) {
   .sidebar {
@@ -391,6 +445,41 @@
   .sidebar__close-button {
     display: none;
   }
+
+  .sidebar__collapse-button {
+    display: flex;
+  }
+
+  /* ===== Sidebar contraído ===== */
+  .sidebar--collapsed {
+    width: 4.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .sidebar--collapsed .sidebar__header {
+    justify-content: center;
+  }
+
+  /* AQUÍ: Cambiamos .sidebar__profile por .sidebar__profile-info para no ocultar el avatar */
+  .sidebar--collapsed .sidebar__brand,
+  .sidebar--collapsed .sidebar__item-content > span,
+  .sidebar--collapsed .sidebar__logout > span,
+  .sidebar--collapsed .sidebar__chevron,
+  .sidebar--collapsed .sidebar__submenu,
+  .sidebar--collapsed .sidebar__profile-info {
+    display: none;
+  }
+
+  /* AQUÍ: Añadimos .sidebar__profile a los elementos que se centran */
+  .sidebar--collapsed .sidebar__link,
+  .sidebar--collapsed .sidebar__item-button,
+  .sidebar--collapsed .sidebar__logout,
+  .sidebar--collapsed .sidebar__profile {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 /* Móviles y tablets pequeñas */
@@ -401,10 +490,8 @@
     left: 0;
     height: 100dvh;
     height: 100vh;
-
     overflow-y: auto;
     overscroll-behavior: contain;
-
     box-shadow: 4px 0 24px var(--color-shadow);
   }
 
@@ -424,6 +511,10 @@
 
   .sidebar__close-button {
     display: flex;
+  }
+
+  .sidebar__logo {
+    display: none;
   }
 }
 
