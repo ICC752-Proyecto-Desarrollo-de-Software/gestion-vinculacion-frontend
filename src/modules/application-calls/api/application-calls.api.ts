@@ -2,9 +2,10 @@
  * Implementación real (HTTP) de la API de convocatorias (módulo
  * `application_call` del backend FastAPI: persistencia en PostgreSQL).
  *
- * Cada método se limita a: llamar a `request`, y convertir DTO ↔ dominio con
- * los mappers. El manejo de token, headers, errores y `detail` de FastAPI
- * vive en `@/lib/api`.
+ * Cada método llama a `request` y convierte DTO ↔ dominio con los mappers.
+ * `listAvailable` además cruza `GET /activities/` para completar el resumen de
+ * la actividad. El manejo de token, headers, errores y `detail` de FastAPI vive
+ * en `@/lib/api`.
  */
 
 import { createLogger, request } from "@/lib/api";

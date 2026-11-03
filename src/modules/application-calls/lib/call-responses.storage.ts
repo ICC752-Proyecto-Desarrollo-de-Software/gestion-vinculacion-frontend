@@ -1,11 +1,10 @@
 /**
  * Persistencia local de mi respuesta a convocatorias (modo laborante).
  *
- * Hoy no existe un endpoint que permita al laborante consultar su propia
- * postulación: `GET /application-call/available` la traerá inline
- * (`myApplicationStatus`) cuando backend lo entregue. Mientras tanto, cada
- * respuesta se guarda aquí (`idCall → estado`) y se fusiona con lo que traiga
- * el backend (el valor del backend, si existe, manda).
+ * `GET /application-call/available` ya entrega la respuesta del laborante
+ * inline (`my_status` → `myApplicationStatus`). Este almacenamiento queda como
+ * respaldo local (modo mock/offline) y se fusiona con lo que traiga el backend
+ * (el valor del backend, si existe, manda).
  *
  * REGLA IMPORTANTE: jamás re-enviar el `POST .../applications` automáticamente
  * solo para "verificar" el estado. El backend usa `responded_at` para el orden
@@ -65,8 +64,8 @@ export const callResponsesStorage = {
 
 /**
  * Estado final de mi postulación: manda el valor del backend cuando existe
- * (`myApplicationStatus` de `GET /available`); si es `null`/`undefined`, se
- * usa lo persistido en `localStorage`.
+ * (`my_status` de `GET /available` → `myApplicationStatus`); si es
+ * `null`/`undefined`, se usa lo persistido en `localStorage`.
  */
 export function resolveMyStatus(
   call: Pick<ApplicationCallLike, "idCall" | "myApplicationStatus">,

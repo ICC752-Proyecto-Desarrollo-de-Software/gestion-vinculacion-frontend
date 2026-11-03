@@ -26,8 +26,8 @@ export interface CallCounts {
 }
 
 /**
- * Resumen de la actividad convocada, embebido en `GET /application-call/available`
- * para que el laborante vea la carta sin una segunda llamada a `GET /activities/`.
+ * Resumen de la actividad convocada. `GET /application-call/available` solo
+ * devuelve `activity_id`; la capa HTTP lo compone cruzando `GET /activities/`.
  */
 export interface ActivitySummary {
   /** `id_activity` de Google Calendar (string). */
@@ -54,11 +54,11 @@ export interface ApplicationCall {
   degreeIds: number[];
   counts: CallCounts;
   /**
-   * Solo lo trae `GET /application-call/available` (contrato pendiente con
-   * backend; ver README del módulo). En el listado del coordinador no existe.
+   * Solo lo completa `GET /application-call/available` (cruzando
+   * `GET /activities/`). En el listado del coordinador no existe.
    */
   activitySummary?: ActivitySummary;
-  /** Solo lo trae `GET /application-call/available`; ver README. */
+  /** Solo lo trae `GET /application-call/available` (campo `my_status`). */
   myApplicationStatus?: MyApplicationStatus;
 }
 
@@ -110,10 +110,9 @@ export interface ApplicationCallsApi {
   create(user: User, input: CreateApplicationCallInput): Promise<ApplicationCall>;
 
   /**
-   * GET /application-call/available — convocatorias aplicables al perfil del
-   * laborante, con `activitySummary` y `myApplicationStatus` inline.
-   * Endpoint aún no entregado por backend (ver README): en modo real responde
-   * con un mensaje claro hasta que exista.
+   * GET /application-call/available — convocatorias abiertas aplicables al
+   * perfil del laborante. El backend entrega `my_status`; la capa HTTP compone
+   * `activitySummary` cruzando `GET /activities/`.
    */
   listAvailable(user: User): Promise<ApplicationCall[]>;
 
