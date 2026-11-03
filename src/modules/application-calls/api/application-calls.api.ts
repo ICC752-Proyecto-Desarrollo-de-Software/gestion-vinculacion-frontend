@@ -66,7 +66,10 @@ async function listActivitySummaries(
     );
   } catch (err: unknown) {
     // El listado de convocatorias sigue siendo útil aunque falle el cruce.
-    logger.warn("No se pudo cruzar /available con /activities/", err);
+    logger.warn(
+      "No se pudo cruzar /available con /activities/",
+      err instanceof Error ? err.message : "error desconocido",
+    );
     return new Map();
   }
 }
