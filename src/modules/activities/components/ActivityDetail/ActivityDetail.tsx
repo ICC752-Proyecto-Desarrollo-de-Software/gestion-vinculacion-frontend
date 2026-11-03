@@ -1,10 +1,18 @@
 "use client";
 
 /**
- * Ficha de detalle de una actividad (`/actividades/detalle?id=…`).
+ * Ficha de detalle de una actividad.
  *
- * Carga la actividad por id con `useActivity` y distingue los tres estados:
- * cargando (skeleton), 404 (`NotFound`) y fallo (`ErrorState` con reintento).
+ * Se monta dentro del side sheet de detalle (`ActivityDetailSheet`), que
+ * reemplazó a la antigua página `/actividades/detalle?id=…`.
+ *
+ * Es **presentacional**: los datos llegan en `result` (el sheet los carga con
+ * `useActivity`, una sola consulta que también alimenta el footer). Distingue
+ * los tres estados: cargando (skeleton), 404 (`NotFound`) y fallo
+ * (`ErrorState` con reintento).
+ *
+ * Con `embedded` va "al ras" dentro del panel: sin card, borde ni padding
+ * propios (los aporta el shell del sheet).
  *
  * TODO(coordinador): las acciones sobre la actividad (estado/apertura de
  * convocatoria y cancelación lógica) quedan pendientes; por ahora solo se
@@ -12,16 +20,14 @@
  */
 import {
   CalendarIcon,
-  ExternalLink,
   TagIcon,
-  Users,
   InfoIcon
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import NotFound from "@/components/ui/NotFound/NotFound";
-import { useActivity } from "@/modules/activities/hooks/useActivity";
+import type { UseActivityResult } from "@/modules/activities/hooks/useActivity";
 import {
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_TYPE_LABELS,
@@ -33,27 +39,27 @@ import styles from "./ActivityDetail.module.css";
 import shared from "@/styles/shared.module.css";
 
 interface ActivityDetailProps {
-  activityId: string;
+  /** Datos ya cargados por el sheet (hook `useActivity`). */
+  result: UseActivityResult;
+  /** Renderiza sin card/padding propios (dentro de un panel/sheet). */
+  embedded?: boolean;
 }
 
-/** `$20.000` (CLP, sin decimales) o `null` si no hay monto. */
-function formatPayment(payment?: number): string | null {
-  if (payment === undefined || payment === null) return null;
-  return new Intl.NumberFormat("es-CL", {
-    style: "currency",
-    currency: "CLP",
-    maximumFractionDigits: 0,
-  }).format(payment);
-}
-
-export default function ActivityDetail({ activityId }: ActivityDetailProps) {
-  const { activity, loading, error, notFound, refresh } = useActivity(activityId);
+export default function ActivityDetail({
+  result,
+  embedded = false,
+}: ActivityDetailProps) {
+  const { activity, loading, error, notFound, refresh } = result;
   const { session } = useAuth();
   const isCoordinator = session?.role === "coordinador";
 
   if (loading) {
     return (
-      <div className={styles.detail} role="status" aria-label="Cargando actividad">
+      <div
+        className={`${styles.detail}${embedded ? ` ${styles["detail--embedded"]}` : ""}`}
+        role="status"
+        aria-label="Cargando actividad"
+      >
         <Skeleton width="40%" height="1.75rem" />
         <Skeleton width="25%" height="1rem" />
         <Skeleton width="100%" height="9rem" radius="1rem" />
@@ -75,17 +81,19 @@ export default function ActivityDetail({ activityId }: ActivityDetailProps) {
     );
   }
 
-  const payment = formatPayment(activity.payment);
-
   return (
-    <div className={`${shared.card} ${styles.detail}`}>
+    <div
+      className={`${shared.card} ${styles.detail}${
+        embedded ? ` ${styles["detail--embedded"]}` : ""
+      }`}
+    >
       <header className={styles.header}>
         <h1 className={styles.title}>{activity.title}</h1>
         {activity.status && (
           <div className={styles["detail__row"]}>
             <span className={styles["detail__label"]}>
               <InfoIcon size={16} />
-              Estado:
+              Estado
             </span>
             <div className={styles.status}>
               <span className={styles["status-dot"]}></span>
@@ -101,7 +109,7 @@ export default function ActivityDetail({ activityId }: ActivityDetailProps) {
           <div className={styles["detail__row"]}>
             <span className={styles["detail__label"]}>
               <TagIcon size={16} />
-              Tipo:
+              Tipo
             </span>
             <span className={`${styles.tag} ${styles["tag--type"]}`}>
               {ACTIVITY_TYPE_LABELS[activity.activityType]}
@@ -112,7 +120,7 @@ export default function ActivityDetail({ activityId }: ActivityDetailProps) {
           <div className={styles["detail__row"]}>
             <span className={styles["detail__label"]}>
               <CalendarIcon size={16} />
-              Horario Inicio:
+              Horario Inicio
             </span>
             <span className={styles["tag"]}>
               {formatActivityDate(activity.start)}
@@ -123,7 +131,7 @@ export default function ActivityDetail({ activityId }: ActivityDetailProps) {
           <div className={styles["detail__row"]}>
             <span className={styles["detail__label"]}>
               <CalendarIcon size={16} />
-              Horario Término:
+              Horario Término
             </span>
             <span className={styles["tag"]}>
               {formatActivityDate(activity.end)}
@@ -163,18 +171,6 @@ export default function ActivityDetail({ activityId }: ActivityDetailProps) {
           </p>
         )}
       </section>
-
-      {activity.htmlLink && (
-        <a
-          href={activity.htmlLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${styles["calendar-link"]} ${shared["btn-secondary"]}`}
-        >
-          <ExternalLink size={16} aria-hidden="true" />
-          Ver en Google Calendar
-        </a>
-      )}
 
       {isCoordinator && (
         <section className={styles.section}>

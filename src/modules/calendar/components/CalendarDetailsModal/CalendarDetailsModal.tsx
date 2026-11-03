@@ -44,9 +44,8 @@ export interface CalendarDetailsModalProps<T = unknown> {
   actions?: ReactNode;
 
   /**
-   * Detail mode: navega a la página completa de la actividad
-   * (`/actividades/[id]`). Si se pasa, se muestra un botón «Ver detalle»
-   * bajo la descripción.
+   * Detail mode: abre el side sheet con la ficha completa de la actividad.
+   * Si se pasa, se muestra un botón «Ver detalle» bajo la descripción.
    */
   onOpenDetails?: () => void;
 

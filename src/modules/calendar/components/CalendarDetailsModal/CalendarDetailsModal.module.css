@@ -134,7 +134,7 @@
   color: var(--color-text-muted);
 }
 
-/* Botón «Ver detalle completo»: ancla a /actividades/[id] */
+/* Botón «Ver detalle completo»: abre el side sheet con la ficha */
 .cal-dialog__details {
   display: block;
   width: 100%;

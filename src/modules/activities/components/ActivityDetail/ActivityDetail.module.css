@@ -7,6 +7,17 @@
   padding: 2rem;
 }
 
+/* Dentro del side sheet: sin card/borde ni padding propios.
+   Doble clase: gana en especificidad a `shared.card` (que se importa
+   después y define border/background con la misma especificidad). */
+.detail.detail--embedded {
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
 .back {
   display: inline-flex;
   align-items: center;
@@ -21,7 +32,7 @@
 }
 
 .title {
-  margin-bottom: .5rem;
+  margin-bottom: 1rem;
   color: var(--color-text-primary);
   font-size: var(--font-size-xl);
   font-weight: 700;
@@ -41,10 +52,11 @@
 .detail__label {
   display: inline-flex;
   align-items: center;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+
   font-size: var(--font-size-base);
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 600;
   gap: 0.4rem;
 }
 
@@ -145,18 +157,11 @@
   font-size: calc(var(--font-size-base) - .05rem);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  text-align: justify;
 }
 
 .description--empty {
   color: var(--color-text-muted);
-}
-
-.calendar-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  align-self: flex-start;
-  margin-top: 0.5rem;
 }
 
 .attendees {

@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { NormalizedEvent } from "@/modules/calendar/lib/events";
 import type { Activity } from "@/modules/activities/types/activity";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
-import { activityDetailPath } from "@/modules/activities/lib/links";
+import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { parseLocal } from "@/modules/calendar/lib/date";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { hasStatus } from "@/lib/api";
@@ -31,7 +30,8 @@ const CALL_LIST_ERROR_TEXT =
   "No se pudo cargar el estado de convocatorias del calendario.";
 
 export default function CalendarioPage() {
-  const router = useRouter();
+  // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
+  const { openActivityDetail } = useActivityDetail();
   // Vista: solo la fecha visible; los datos salen del dominio.
   const { date, setDate } = useCalendarState();
   const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
@@ -66,9 +66,9 @@ export default function CalendarioPage() {
 
   const closeForm = () => setForm({ open: false });
 
-  /** Navega al detalle completo de la actividad. */
+  /** Abre el detalle completo de la actividad en el side sheet. */
   const openDetails = (ev: NormalizedEvent) => {
-    router.push(activityDetailPath(ev.id));
+    openActivityDetail(ev.id);
   };
 
   /**

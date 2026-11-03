@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
-import { activityDetailPath } from "@/modules/activities/lib/links";
+import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 
 import styles from "./LaboranteDashboard.module.css";
 import AnotacionesSection from "@/modules/student-staff/components/AnotationsSection/AnotationsSection";
@@ -22,7 +21,8 @@ const anotacionesIniciales = [
 ];
 
 export default function LaboranteDashboard() {
-  const router = useRouter();
+  // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
+  const { openActivityDetail } = useActivityDetail();
   const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
   const { date, setDate } = useCalendarState();
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
@@ -63,7 +63,7 @@ export default function LaboranteDashboard() {
             error={error}
             onDetailsClick={(activity) => {
               if (activity.id !== undefined) {
-                router.push(activityDetailPath(activity.id));
+                openActivityDetail(activity.id);
               }
             }}
           />
@@ -77,7 +77,7 @@ export default function LaboranteDashboard() {
             events={activities}
             date={date}
             onDateChange={setDate}
-            onOpenDetails={(ev) => router.push(activityDetailPath(ev.id))}
+            onOpenDetails={(ev) => openActivityDetail(ev.id)}
           />
           <AnotacionesSection
             anotaciones={anotaciones}

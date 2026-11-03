@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
 import {
   Building2,
   MapPin,
@@ -13,7 +12,7 @@ import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
-import { activityDetailPath } from "@/modules/activities/lib/links";
+import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
@@ -28,7 +27,8 @@ const metricsData = [
 ];
 
 export default function CoordinadorDashboard() {
-  const router = useRouter();
+  // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
+  const { openActivityDetail } = useActivityDetail();
   const { date, setDate } = useCalendarState();
   // Datos de actividades en el dominio; la fecha de navegación, en la vista.
   const { activities, loading, error } = useActivities(monthWindow(date));
@@ -70,7 +70,7 @@ export default function CoordinadorDashboard() {
             error={error}
             onDetailsClick={(activity) => {
               if (activity.id !== undefined) {
-                router.push(activityDetailPath(activity.id));
+                openActivityDetail(activity.id);
               }
             }}
           />
@@ -106,7 +106,7 @@ export default function CoordinadorDashboard() {
               events={activities}
               date={date}
               onDateChange={setDate}
-              onOpenDetails={(ev) => router.push(activityDetailPath(ev.id))}
+              onOpenDetails={(ev) => openActivityDetail(ev.id)}
             />
           </div>
         </div>

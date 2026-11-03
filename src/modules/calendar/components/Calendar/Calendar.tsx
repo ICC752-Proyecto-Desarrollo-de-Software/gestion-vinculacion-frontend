@@ -47,8 +47,8 @@ export interface CalendarProps {
    */
   eventActions?: (ev: NormalizedEvent) => ReactNode;
   /**
-   * Navega al detalle completo de un evento (`/actividades/[id]`). Si se
-   * pasa, el modal del evento muestra el botón «Ver detalle completo».
+   * Abre el detalle completo de un evento en el side sheet. Si se pasa, el
+   * modal del evento muestra el botón «Ver detalle completo».
    */
   onOpenDetails?: (ev: NormalizedEvent) => void;
 }
@@ -244,7 +244,13 @@ export default function Calendar({
           description={eventModal.ev.description}
           actions={eventActions ? eventActions(eventModal.ev) : undefined}
           onOpenDetails={
-            onOpenDetails ? () => onOpenDetails(eventModal.ev) : undefined
+            onOpenDetails
+              ? () => {
+                  // Cierra este modal antes de montar el side sheet encima.
+                  closeModal();
+                  onOpenDetails(eventModal.ev);
+                }
+              : undefined
           }
           onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
         />

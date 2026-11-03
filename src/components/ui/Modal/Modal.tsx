@@ -22,6 +22,8 @@ export interface ModalProps {
   innerClassName?: string;
   /** Optional class for the close button. */
   closeButtonClassName?: string;
+  /** Skip the built-in close button (the caller renders its own). */
+  hideCloseButton?: boolean;
   children: ReactNode;
 }
 
@@ -34,6 +36,7 @@ export default function Modal({
   dialogClassName,
   innerClassName,
   closeButtonClassName,
+  hideCloseButton = false,
   children,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -70,14 +73,16 @@ export default function Modal({
     >
       {open && (
         <div className={innerClassName ?? styles["ui-dialog__inner"]}>
-          <button
-            type="button"
-            className={closeButtonClassName ?? styles["ui-dialog__close"]}
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <X size={16}></X>
-          </button>
+          {!hideCloseButton && (
+            <button
+              type="button"
+              className={closeButtonClassName ?? styles["ui-dialog__close"]}
+              onClick={onClose}
+              aria-label="Close"
+            >
+              <X size={16}></X>
+            </button>
+          )}
           {children}
         </div>
       )}

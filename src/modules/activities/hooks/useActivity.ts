@@ -3,7 +3,7 @@
 /**
  * Hook de datos de UNA actividad (capa de dominio).
  *
- * Resuelve `GET /activities/{id}` para la página de detalle. Expone la
+ * Resuelve `GET /activities/{id}` para el side sheet de detalle. Expone la
  * actividad con su estado de carga y distingue "no existe" (404) de un fallo
  * genérico, para que la UI muestre `NotFound` o `ErrorState` según corresponda.
  *
@@ -19,7 +19,7 @@ import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { activitiesApi } from "../api";
 import type { Activity } from "../types/activity";
 
-type UseActivityResult = {
+export type UseActivityResult = {
   /** Actividad solicitada; `null` mientras carga o si no existe. */
   activity: Activity | null;
   /** `true` mientras la consulta está en vuelo. */
