@@ -7,8 +7,9 @@
  * vive en `@/lib/api`.
  */
 
-import { ApiError, extractDetail, request } from "@/lib/api";
+import { createLogger, request } from "@/lib/api";
 import type { User } from "firebase/auth";
+import type { ActivityListDTO } from "@/modules/activities/api/activities.dto";
 import type {
   ApplicationCallCreateDTO,
   ApplicationCallDTO,
@@ -19,12 +20,14 @@ import type {
   ConfirmSelectionDTO,
 } from "./application-calls.dto";
 import {
+  toActivitySummary,
   toApplicationCall,
   toAvailableApplicationCall,
   toCallApplicant,
 } from "./application-calls.mapper";
 
 import type {
+  ActivitySummary,
   ApplicationCallsApi,
   ApplyStatus,
   CallApplication,
@@ -35,41 +38,50 @@ import type {
  * sin ella el backend redirige 307, igual que en `activities`).
  */
 const BASE_PATH = "/application-call";
+const ACTIVITIES_PATH = "/activities/";
 
-/** Sin `detail` utilizable, estos códigos dejan un mensaje claro en la UI. */
-const LIST_AVAILABLE_ERRORS = {
-  // El endpoint todavía no existe: `GET /available` cae en la ruta dinámica
-  // `GET /{call_id}`; para un laborante el `coordinator_guard` de esa ruta
-  // corre antes de validar el id y responde 403 (ver `remapAvailable403`).
-  404: "Endpoint de convocatorias no disponible.",
-  422: "Endpoint de convocatorias no disponible.",
-} as const;
-
-/** Mensaje cuando el 403 viene del guard de coordinador (endpoint ausente). */
-const ENDPOINT_NOT_AVAILABLE_MESSAGE =
-  "Endpoint de convocatorias no disponible.";
-
-/** Mensaje cuando el 403 es realmente del perfil del laborante. */
-const STAFF_NOT_APPROVED_MESSAGE =
-  "Tu perfil de laborante debe estar aprobado.";
+const logger = createLogger("application-calls");
 
 /**
- * Distingue los dos orígenes posibles de un 403 en `GET /available`:
- *
- *  - Endpoint ya implementado: `_resolve_staff_or_403` del backend responde
- *    con `detail` de perfil ("El perfil del laborante no está aprobado.").
- *  - Endpoint aún ausente: la ruta cae en `GET /{call_id}` y el
- *    `coordinator_guard` responde "Acceso denegado: requiere rol de
- *    coordinador." — nada que ver con el perfil.
- *
- * El discriminador es la palabra "perfil" en el `detail` del backend.
+ * `GET /available` no incluye el resumen de la actividad: solo `activity_id`.
+ * Se cruza con `GET /activities/` para que la vista del laborante tenga título,
+ * fecha y ubicación sin una petición por convocatoria.
  */
-function remapAvailable403(error: ApiError): ApiError {
-  const detail = extractDetail(error.body) ?? "";
-  const message = detail.includes("perfil")
-    ? STAFF_NOT_APPROVED_MESSAGE
-    : ENDPOINT_NOT_AVAILABLE_MESSAGE;
-  return new ApiError(error.status, message, error.body, { cause: error });
+async function listActivitySummaries(
+  user: User,
+): Promise<Map<string, ActivitySummary>> {
+  try {
+    const data = await request<ActivityListDTO>(ACTIVITIES_PATH, {
+      user,
+      fallbackMessage:
+        "No se pudieron cargar las actividades de las convocatorias",
+    });
+
+    return new Map(
+      (data?.items ?? []).map((item) => [
+        item.id_activity,
+        toActivitySummary(item),
+      ]),
+    );
+  } catch (err: unknown) {
+    // El listado de convocatorias sigue siendo útil aunque falle el cruce.
+    logger.warn("No se pudo cruzar /available con /activities/", err);
+    return new Map();
+  }
+}
+
+/** Resumen mínimo para que una convocatoria no desaparezca si falta su actividad. */
+function fallbackActivitySummary(
+  dto: AvailableApplicationCallDTO,
+): ActivitySummary {
+  return {
+    id: dto.activity_id,
+    title: "Actividad",
+    start: dto.call_created_at,
+    end: dto.call_created_at,
+    location: null,
+    activityPayment: null,
+  };
 }
 
 async function applyHttp(
@@ -135,25 +147,20 @@ export const applicationCallsHttpApi: ApplicationCallsApi = {
   },
 
   async listAvailable(user) {
-    try {
-      const data = await request<AvailableApplicationCallDTO[]>(
-        `${BASE_PATH}/available`,
-        {
-          user,
-          errorMessages: LIST_AVAILABLE_ERRORS,
-          fallbackMessage: "No se pudieron cargar las convocatorias disponibles",
-        },
-      );
+    const [data, summaries] = await Promise.all([
+      request<AvailableApplicationCallDTO[]>(`${BASE_PATH}/available`, {
+        user,
+        fallbackMessage: "No se pudieron cargar las convocatorias disponibles",
+      }),
+      listActivitySummaries(user),
+    ]);
 
-      return (data ?? []).map(toAvailableApplicationCall);
-    } catch (err) {
-      // El 403 puede venir del guard de coordinador (endpoint ausente) o de
-      // una validación real de perfil; se traduce según el `detail`.
-      if (err instanceof ApiError && err.status === 403) {
-        throw remapAvailable403(err);
-      }
-      throw err;
-    }
+    return (data ?? []).map((dto) =>
+      toAvailableApplicationCall(
+        dto,
+        summaries.get(dto.activity_id) ?? fallbackActivitySummary(dto),
+      ),
+    );
   },
 
   apply: applyHttp,
