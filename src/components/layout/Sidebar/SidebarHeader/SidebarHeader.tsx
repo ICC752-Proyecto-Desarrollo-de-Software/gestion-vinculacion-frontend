@@ -1,16 +1,13 @@
 import Image from "next/image";
-import { X, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import styles from "../Sidebar.module.css";
 
 interface SidebarHeaderProps {
   isCollapsed: boolean;
   onToggleCollapse: () => void;
-  onCloseMobile: () => void;
 }
 
-export default function SidebarHeader({
-  isCollapsed, onToggleCollapse, onCloseMobile,
-}: SidebarHeaderProps) {
+export default function SidebarHeader({ isCollapsed, onToggleCollapse }: SidebarHeaderProps) {
   return (
     <div className={styles["sidebar__header"]}>
       <picture className={styles["sidebar__brand"]}>

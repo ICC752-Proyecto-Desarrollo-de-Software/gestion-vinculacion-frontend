@@ -58,7 +58,6 @@ export default function Sidebar() {
           <SidebarHeader
             isCollapsed={isCollapsed}
             onToggleCollapse={toggle}
-            onCloseMobile={() => setIsMobileOpen(false)}
           />
           <SidebarNav
             menuItems={menuItems}
