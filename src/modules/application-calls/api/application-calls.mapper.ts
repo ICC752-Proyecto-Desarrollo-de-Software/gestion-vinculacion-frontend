@@ -8,15 +8,21 @@ import type {
   ActivitySummary,
   ApplicationCall,
   CallApplicant,
-  MyApplicationStatus,
 } from "./application-calls.types";
 import type {
   ActivitySummaryDTO,
   ApplicationCallDTO,
   AvailableApplicationCallDTO,
   CallApplicationDTO,
+  CallCountsDTO,
 } from "./application-calls.dto";
 
+const EMPTY_COUNTS: CallCountsDTO = {
+  aceptada: 0,
+  rechazada: 0,
+  seleccionada: 0,
+  en_espera: 0,
+};
 
 /** Backend → UI. */
 export function toApplicationCall(dto: ApplicationCallDTO): ApplicationCall {
@@ -49,18 +55,24 @@ export function toActivitySummary(dto: ActivitySummaryDTO): ActivitySummary {
 
 /**
  * Elemento de `GET /available` → UI.
- * `myApplicationStatus` queda en `undefined` si el backend no lo trae, para que
- * el caller pueda fusionarlo con lo persistido en localStorage
+ *
+ * El backend entrega `my_status` (no `my_application_status`) y no incluye
+ * `counts` ni el resumen de la actividad. El resumen llega como segundo
+ * argumento, ya cruzado con `GET /activities/`.
+ *
+ * `myApplicationStatus` queda en `null` si el backend no lo trae, para que el
+ * caller lo fusione con lo persistido en localStorage
  * (ver `lib/call-responses.storage.ts`).
  */
 export function toAvailableApplicationCall(
   dto: AvailableApplicationCallDTO,
+  activitySummary?: ActivitySummary,
 ): ApplicationCall {
-  const base = toApplicationCall(dto);
+  const base = toApplicationCall({ ...dto, counts: EMPTY_COUNTS });
   return {
     ...base,
-    activitySummary: toActivitySummary(dto.activity_summary),
-    myApplicationStatus: (dto.my_application_status ?? null) as MyApplicationStatus,
+    activitySummary,
+    myApplicationStatus: dto.my_status ?? null,
   };
 }
 
