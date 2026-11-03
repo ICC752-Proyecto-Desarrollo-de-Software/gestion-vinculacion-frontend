@@ -19,6 +19,7 @@ export default function Sidebar() {
 
   const isAuthenticated = status === "authenticated";
   const menuItems = isAuthenticated ? getMenuItems(session?.role) : EMPTY_MENU;
+  console.log(session);
 
   // Cierra el drawer móvil al navegar a otra pantalla
   useEffect(() => {

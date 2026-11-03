@@ -1,40 +1,34 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
+import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import { CONFIG_ITEM } from "../sidebar.config";
-import SidebarNavLink from "../SidebarNavLink/SidebarNavLink";
 import styles from "../Sidebar.module.css";
-
-function SidebarProfile() {
-  const { session } = useAuth();
-
-  // Perfil aún no resuelto
-  if (!session) {
-    return (
-      <div className={styles["sidebar__profile"]}>
-        <Skeleton width="70%" height="0.75rem" />
-        <Skeleton width="40%" height="0.75rem" className={styles["sidebar__profile-skeleton-gap"]} />
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles["sidebar__profile"]}>
-      <p className={styles["sidebar__profile-name"]}>{session.name || session.email}</p>
-      <div className={styles["sidebar__profile-status"]}>
-        <span className={styles["sidebar__profile-dot"]} />
-        <span className={styles["sidebar__profile-role"]}>{session.role}</span>
-      </div>
-    </div>
-  );
-}
 
 export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { session } = useAuth();
+  
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Cierra el menú si se hace clic fuera de él
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -45,25 +39,73 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
     }
   };
 
+  if (!session) {
+    return (
+      <div className={styles["sidebar__footer"]}>
+        <div className={styles["sidebar__profile"]}>
+          <Skeleton width="32px" height="32px" className={styles["sidebar__avatar-skeleton"]} />
+          {!isCollapsed && (
+            <div className={styles["sidebar__profile-skeleton-gap"]}>
+              <Skeleton width="100%" height="0.75rem" />
+              <Skeleton width="60%" height="0.75rem" />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Obtiene la inicial del correo (o nombre) para el avatar
+  const initial = session.email 
+    ? session.email.charAt(0).toUpperCase() 
+    : "?";
+
   return (
-    <div className={styles["sidebar__footer"]}>
-      <SidebarProfile />
+    <div className={styles["sidebar__footer"]} ref={menuRef}>
+      
+      {/* Modal / Menú emergente */}
+      {isMenuOpen && (
+        <div className={styles["sidebar__footer-modal"]}>
+          <Link
+            href={CONFIG_ITEM.href}
+            className={`${styles["sidebar__modal-item"]} ${pathname === CONFIG_ITEM.href ? styles["sidebar__modal-item--active"] : ""}`}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Settings className={styles["sidebar__modal-icon"]} size={18} />
+            <span>Configuración</span>
+          </Link>
+          
+          <button
+            type="button"
+            onClick={handleLogout}
+            className={styles["sidebar__modal-item"]}
+          >
+            <LogOut className={styles["sidebar__modal-icon"]} size={18} />
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      )}
 
-      <SidebarNavLink
-        item={CONFIG_ITEM}
-        isActive={pathname === CONFIG_ITEM.href}
-        isCollapsed={isCollapsed}
-      />
-
-      <button
+      {/* Botón de Perfil */}
+      <button 
         type="button"
-        onClick={handleLogout}
-        className={styles["sidebar__logout"]}
-        aria-label="Cerrar sesión"
-        title={isCollapsed ? "Cerrar sesión" : undefined}
+        className={`${styles["sidebar__profile"]} ${styles["sidebar__profile--button"]}`}
+        onClick={() => setIsMenuOpen(!isMenuOpen)}
+        title={isCollapsed ? session.email : undefined}
       >
-        <LogOut className={styles["sidebar__logout-icon"]} />
-        <span>Cerrar sesión</span>
+        <div className={styles["sidebar__avatar"]}>
+          {initial}
+        </div>
+
+        {!isCollapsed && (
+          <div className={styles["sidebar__profile-info"]}>
+            <p className={styles["sidebar__profile-email"]}>{session.email}</p>
+            <div className={styles["sidebar__profile-status"]}>
+              <span className={styles["sidebar__profile-dot"]} />
+              <span className={styles["sidebar__profile-role"]}>{session.role}</span>
+            </div>
+          </div>
+        )}
       </button>
     </div>
   );

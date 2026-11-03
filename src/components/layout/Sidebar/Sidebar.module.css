@@ -11,7 +11,7 @@
   flex-shrink: 0;
   width: 18rem;
   height: 100vh;
-  padding: 1.5rem;
+  padding: 1.5rem 1rem .5rem;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: var(--color-surface);
@@ -182,7 +182,7 @@
 
 .sidebar__submenu-link--default:hover {
   color: var(--color-text-primary);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-focus);
 }
 
 .sidebar__submenu-link--active {
@@ -191,11 +191,11 @@
   font-weight: 700;
 }
 
-
 /* ================================================================
-   6. SECCIÓN INFERIOR Y PERFIL
+   6. SECCIÓN INFERIOR Y PERFIL (ACTUALIZADO CON MODAL)
    ================================================================ */
 .sidebar__footer {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -203,21 +203,121 @@
   border-top: 1px solid var(--color-border);
 }
 
-.sidebar__profile {
-  margin-bottom: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  overflow: hidden;
-  border-radius: 0.75rem;
+/* ===== Modal emergente (Config & Cerrar sesión) ===== */
+.sidebar__footer-modal {
+  position: absolute;
+  bottom: calc(100% - 1rem);
+  left: 0;
+  right: 0;
   background-color: var(--color-surface);
-  font-family: var(--font-ui);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px var(--color-shadow, rgba(0, 0, 0, 0.1));
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 50;
 }
 
-.sidebar__profile-name {
+.sidebar__modal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sidebar__modal-item:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
+}
+
+.sidebar__modal-item--active {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
+  font-weight: 700;
+}
+
+/* Hover rojo para cerrar sesión */
+.sidebar__modal-item:last-child:hover {
+  color: var(--color-text-danger);
+}
+
+.sidebar__modal-icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ===== Botón del Perfil ===== */
+.sidebar__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: none;
+  border-radius: 0.75rem;
+  background-color: transparent;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sidebar__profile--button:hover {
+  background-color: var(--color-surface-focus);
+}
+
+/* Avatar circular tipo Google */
+.sidebar__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--color-brand-primary, #3b82f6);
+  color: #ffffff;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  flex-shrink: 0;
+}
+
+.sidebar__avatar-skeleton {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Contenedor de texto del perfil */
+.sidebar__profile-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+}
+
+.sidebar__profile-email {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -226,16 +326,7 @@
 .sidebar__profile-status {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
   margin-top: 0.125rem;
-}
-
-.sidebar__profile-dot {
-  flex-shrink: 0;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 50%;
-  background-color: var(--color-text-success);
 }
 
 .sidebar__profile-role {
@@ -250,12 +341,10 @@
 }
 
 .sidebar__profile-skeleton-gap {
-  margin-top: 0.5rem;
-}
-
-.sidebar__logout:hover {
-  background-color: var(--color-surface);
-  color: var(--color-text-danger);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
 }
 
 
@@ -372,18 +461,21 @@
     justify-content: center;
   }
 
+  /* AQUÍ: Cambiamos .sidebar__profile por .sidebar__profile-info para no ocultar el avatar */
   .sidebar--collapsed .sidebar__brand,
   .sidebar--collapsed .sidebar__item-content > span,
   .sidebar--collapsed .sidebar__logout > span,
   .sidebar--collapsed .sidebar__chevron,
   .sidebar--collapsed .sidebar__submenu,
-  .sidebar--collapsed .sidebar__profile {
+  .sidebar--collapsed .sidebar__profile-info {
     display: none;
   }
 
+  /* AQUÍ: Añadimos .sidebar__profile a los elementos que se centran */
   .sidebar--collapsed .sidebar__link,
   .sidebar--collapsed .sidebar__item-button,
-  .sidebar--collapsed .sidebar--collapsed .sidebar__logout {
+  .sidebar--collapsed .sidebar__logout,
+  .sidebar--collapsed .sidebar__profile {
     justify-content: center;
     padding-left: 0;
     padding-right: 0;
