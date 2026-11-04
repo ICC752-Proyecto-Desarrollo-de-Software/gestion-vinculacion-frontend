@@ -55,6 +55,16 @@ export const studentStaffHttpApi: StudentStaffApi = {
     });
   },
 
+  async getMyAvailability(user, year, semester) {
+    // El 404 ("sin horario para el periodo") es un caso normal: lo propaga
+    // como ApiError con status 404 para que el caller lo trate como vacío.
+    return await request<AcademicScheduleResponse>("/student-staff/availability", {
+      user,
+      query: { year, semester },
+      fallbackMessage: "No se pudo cargar tu horario",
+    });
+  },
+
   async getAllStaff(user, statuses) {
     // 1. Construir los parámetros de consulta (query params)
     const params = new URLSearchParams();

@@ -71,6 +71,26 @@ export interface StudentStaffApi {
   ): Promise<AcademicScheduleResponse>;
 
   /**
+   * Consulta el horario académico del laborante autenticado para un periodo.
+   *
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @returns El horario con sus bloques.
+   * @throws {ApiError} Con `status === 404` si aún no hay horario para el
+   *   periodo (el caller lo trata como "vacío", no como fallo); con un
+   *   mensaje apto para la UI para el resto de los errores.
+   *
+   * @example
+   * const schedule = await studentStaffApi.getMyAvailability(user, 2026, 1);
+   * schedule.class_blocks;
+   */
+  getMyAvailability(
+    user: User,
+    year: number,
+    semester: number,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
    * Obtiene la lista de todos los laborantes registrados.
    * Requiere permisos de coordinador.
    *

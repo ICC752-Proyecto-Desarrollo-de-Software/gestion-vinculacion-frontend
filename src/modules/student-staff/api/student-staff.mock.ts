@@ -51,6 +51,13 @@ export function createStudentStaffMockApi(): StudentStaffApi {
   /** Ids para los perfiles creados en modo mock (los semillas usan 10 y 11). */
   let nextId = 100;
 
+  /**
+   * Horario subido en esta sesión, por clave `${staffId}:${year}:${semester}`.
+   * Lo escribe `uploadAvailability` y lee `getMyAvailability` (equivalente a
+   * la tabla de horarios del backend).
+   */
+  const scheduleStore = new Map<string, AcademicScheduleResponse>();
+
   return {
     async getMyStaffProfile(user) {
       await user.getIdToken();
@@ -145,7 +152,31 @@ export function createStudentStaffMockApi(): StudentStaffApi {
           },
         ],
       };
+      // Reemplaza lo previo del periodo (mismo comportamiento que
+      // `save_or_replace_schedule` del backend).
+      scheduleStore.set(`${staff.id_staff}:${year}:${semester}`, schedule);
       return schedule;
+    },
+
+    async getMyAvailability(user, year, semester) {
+      await user.getIdToken();
+      logger.debug("GET /student-staff/availability");
+      await simulateLatency(300);
+
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      const schedule = staff?.id_staff
+        ? scheduleStore.get(`${staff.id_staff}:${year}:${semester}`)
+        : undefined;
+
+      if (!schedule) {
+        // Mismo 404 que el backend real cuando no hay horario del periodo.
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el periodo ${year}-${semester}.`,
+        );
+      }
+      return { ...schedule };
     },
 
     async getAllStaff(user, statuses) {
