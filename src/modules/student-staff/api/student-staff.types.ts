@@ -5,6 +5,7 @@ import type {
   StaffProfileResponse,
   StaffProfileStatus,
 } from "@/modules/student-staff/types/student-profile";
+import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
 
 /**
  * Contrato de la API del módulo `student-staff` (perfil del laborante).
@@ -41,6 +42,33 @@ export interface StudentStaffApi {
     user: User,
     profile: StaffProfileCreate,
   ): Promise<StaffProfileResponse>;
+
+  /**
+   * Sube la planilla de horario académico (.xlsx/.xls) del laborante autenticado.
+   *
+   * Requiere que el perfil de laborante YA exista (`POST /student-staff/profile`
+   * debe haberse completado antes): el backend valida el rol y el perfil.
+   * Reemplaza los bloques del periodo indicado (idempotente por año+semestre).
+   *
+   * @param file Planilla de horario en formato `.xlsx` o `.xls`.
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @param comments Comentarios opcionales sobre el horario.
+   * @returns El horario procesado con sus bloques extraídos.
+   * @throws {ApiError} Si el formato no es soportado (400), no hay perfil (404)
+   *                    o falla la red; con un mensaje apto para la UI.
+   *
+   * @example
+   * const schedule = await studentStaffApi.uploadAvailability(user, file, 2026, 1);
+   * schedule.class_blocks.length;
+   */
+  uploadAvailability(
+    user: User,
+    file: File,
+    year: number,
+    semester: number,
+    comments?: string,
+  ): Promise<AcademicScheduleResponse>;
 
   /**
    * Obtiene la lista de todos los laborantes registrados.

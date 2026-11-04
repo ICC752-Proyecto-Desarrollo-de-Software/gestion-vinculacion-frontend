@@ -5,7 +5,8 @@
  * Se encarga de:
  *  - Obtener el ID token de Firebase y enviarlo como `Authorization: Bearer`.
  *  - Construir la URL con query params (omitiendo `null`/`undefined`).
- *  - Serializar el body como JSON.
+ *  - Serializar el body como JSON, o enviarlo tal cual si es `FormData`
+ *    (multipart; el browser pone el `Content-Type` con el boundary).
  *  - Parsear la respuesta (tolera 204 y cuerpos vacíos o no-JSON).
  *  - Convertir cualquier fallo en un `ApiError` con un mensaje apto para la UI.
  *
@@ -40,7 +41,10 @@ export interface RequestOptions {
   method?: HttpMethod;
   /** Query params. Los valores `null`/`undefined` se omiten y las `Date` se envían en ISO 8601. */
   query?: Query;
-  /** Cuerpo de la petición; se serializa como JSON. */
+  /**
+   * Cuerpo de la petición; se serializa como JSON.
+   * Si es un `FormData` se envía tal cual (multipart, p. ej. subida de archivos).
+   */
   body?: unknown;
   signal?: AbortSignal;
   /**
@@ -111,17 +115,19 @@ export async function request<T = void>(path: string, options: RequestOptions): 
   const url = buildUrl(path, query);
   const token = await user.getIdToken();
   const hasBody = body !== undefined;
+  const isFormData = body instanceof FormData;
   const startedAt = performance.now();
 
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
-  if (hasBody) headers["Content-Type"] = "application/json";
+  // En multipart NO se fija Content-Type: el browser agrega el boundary.
+  if (hasBody && !isFormData) headers["Content-Type"] = "application/json";
 
   let res: Response;
   try {
     res = await fetch(url, {
       method,
       headers,
-      body: hasBody ? JSON.stringify(body) : undefined,
+      body: hasBody ? (isFormData ? (body as FormData) : JSON.stringify(body)) : undefined,
       signal,
     });
   } catch (error) {

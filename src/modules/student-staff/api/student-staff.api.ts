@@ -6,6 +6,7 @@
  */
 
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
+import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
 
 import type { StudentStaffApi } from "./student-staff.types";
 import { request } from "@/lib/api/http";
@@ -28,6 +29,29 @@ export const studentStaffHttpApi: StudentStaffApi = {
       body: profile,
       errorMessages: { 403: SESSION_EXPIRED_MESSAGE },
       fallbackMessage: "No se pudo guardar el perfil",
+    });
+  },
+
+  async uploadAvailability(user, file, year, semester, comments) {
+    // Multipart: el endpoint declara year/semester/comments como Form(...) y el
+    // archivo como File(...). `request` detecta el FormData y NO fija
+    // Content-Type (lo pone el browser con su boundary).
+    const formData = new FormData();
+    formData.append("year", String(year));
+    formData.append("semester", String(semester));
+    if (comments) formData.append("comments", comments);
+    formData.append("file", file);
+
+    return await request<AcademicScheduleResponse>("/student-staff/availability/upload", {
+      user,
+      method: "POST",
+      body: formData,
+      errorMessages: {
+        // El 400 de formato inválido y el 404 de "sin perfil" traen un `detail`
+        // descriptivo del backend; solo se cubre la sesión expirada.
+        403: SESSION_EXPIRED_MESSAGE,
+      },
+      fallbackMessage: "No se pudo subir tu horario",
     });
   },
 

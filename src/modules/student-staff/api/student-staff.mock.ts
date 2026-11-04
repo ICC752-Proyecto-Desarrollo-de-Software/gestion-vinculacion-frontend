@@ -14,6 +14,7 @@ import type { StudentStaffApi } from "./student-staff.types";
 import { createLogger } from "@/lib/api/logger";
 import { MOCK_DEGREES } from "@/modules/academics/api/academic.mock";
 import type { StaffProfileResponse } from "../types/student-profile";
+import type { AcademicScheduleResponse } from "../types/schedule";
 
 const logger = createLogger("mock api");
 
@@ -98,6 +99,53 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       // lo ven, y las decisiones de estado (aprobar/rechazar) lo actualizan.
       staffStore.push(created);
       return { ...created };
+    },
+
+    async uploadAvailability(user, file, year, semester, comments) {
+      await user.getIdToken();
+      logger.debug("POST /student-staff/availability/upload → 201");
+      await simulateLatency(600);
+
+      // Mismo guard que el backend real: exige perfil de laborante creado.
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      if (!staff?.id_staff) {
+        throw new ApiError(
+          404,
+          "El usuario autenticado no posee un perfil de laborante activo.",
+        );
+      }
+
+      // El backend valida la extensión antes de parsear.
+      if (!/\.(xlsx|xls)$/i.test(file.name)) {
+        throw new ApiError(
+          400,
+          "Formato de archivo no soportado. Debe subir un archivo .xlsx o .xls",
+        );
+      }
+
+      // Bloques de ejemplo: la "planilla" mock tiene una clase el lunes.
+      const now = new Date().toISOString();
+      const schedule: AcademicScheduleResponse = {
+        id_schedule: staff.id_staff * 10 + semester,
+        schedule_id_staff: staff.id_staff,
+        schedule_year: year,
+        schedule_semester: semester,
+        schedule_uploaded_at: now,
+        schedule_comments: comments ?? null,
+        class_blocks: [
+          {
+            id_block: 1,
+            block_id_schedule: staff.id_staff * 10 + semester,
+            block_weekday: 1,
+            block_start_time: "08:30:00",
+            block_end_time: "09:30:00",
+            block_subject_name: "DIS. PROY. ING.",
+            block_subject_code: "ICC755-1",
+          },
+        ],
+      };
+      return schedule;
     },
 
     async getAllStaff(user, statuses) {
