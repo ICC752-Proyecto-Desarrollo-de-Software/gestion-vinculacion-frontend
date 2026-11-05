@@ -9,6 +9,7 @@
 
 import { ApiError } from "@/lib/api/errors";
 import { simulateLatency } from "@/lib/api/mock";
+import { MOCK_SESSION_EMAIL, MOCK_SESSION_ROLE } from "@/lib/api/config";
 
 import type { StudentStaffApi } from "./student-staff.types";
 import { createLogger } from "@/lib/api/logger";
@@ -184,10 +185,19 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       logger.debug("GET /student-staff/me");
       await simulateLatency(300);
 
-      const email = user.email ?? "ana.perez@ufromail.cl";
+      const email = user.email ?? MOCK_SESSION_EMAIL;
       const stored = staffStore.find((s) => s.user_email === email);
 
       // Sin perfil registrado aún → el onboarding parte en /paso-1.
+      // Si el rol mock es coordinador, se fuerza un estado vacio para probar
+      // permisos del coordinador sin entrar al onboarding.
+      if (MOCK_SESSION_ROLE === "coordinador") {
+        return {
+          user_email: email,
+          status: "sin_perfil",
+        };
+      }
+
       return stored ? { ...stored } : { user_email: email, status: "sin_perfil" };
     },
 
@@ -196,18 +206,14 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       logger.debug("POST /student-staff/profile → 201");
       await simulateLatency(500);
 
-      // Respuesta igual a la del backend real (StaffProfileResponse),
-      // con la carrera resuelta desde el catálogo mock.
+      const email = user.email ?? MOCK_SESSION_EMAIL;
       const degree = MOCK_DEGREES.find((d) => d.id_degree === profile.id_degree);
       const created: StaffProfileResponse = {
         id_staff: nextId++,
-        user_email: user.email ?? "ana.perez@ufromail.cl",
-        user_name: "Ana",
-        user_lastname: "Perez",
+        user_email: email,
+        user_name: MOCK_SESSION_ROLE === "coordinador" ? "Ana" : "Ana",
+        user_lastname: MOCK_SESSION_ROLE === "coordinador" ? "Coordinador" : "Perez",
         user_phone: profile.phone ?? null,
-        // El backend real nace "pendiente" (y un coordinador aprueba). En mock
-        // se aprueba de inmediato: tras finalizar, paso-3 va directo al
-        // dashboard sin pasar por /status ni requerir otro rol para aprobar.
         status: "aprobado",
         rut: profile.rut,
         birth_date: profile.birth_date,
@@ -222,8 +228,6 @@ export function createStudentStaffMockApi(): StudentStaffApi {
           : null,
       };
 
-      // Persiste en el store: /student-staff/me y el listado del coordinador
-      // lo ven, y las decisiones de estado (aprobar/rechazar) lo actualizan.
       staffStore.push(created);
       return { ...created };
     },

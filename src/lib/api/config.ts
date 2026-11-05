@@ -11,13 +11,26 @@
  *    contenedor hace proxy de `/api` al backend). En desarrollo, si falta se
  *    usa http://127.0.0.1:8000.
  *  - NEXT_PUBLIC_USE_MOCK_API: "true" para usar el modo mock (solo desarrollo).
+ *  - NEXT_PUBLIC_MOCK_USER_ROLE: "coordinador" | "laborante" para simular la
+ *    sesión autenticada en mock.
+ *  - NEXT_PUBLIC_MOCK_USER_EMAIL: email del usuario mock para probar perfiles y
+ *    permisos sin tocar el código de mock.
  */
 
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL;
+const MOCK_USER_ROLE = process.env.NEXT_PUBLIC_MOCK_USER_ROLE;
+const MOCK_USER_EMAIL = process.env.NEXT_PUBLIC_MOCK_USER_EMAIL;
 
 /** `true` si la app debe usar las implementaciones mock en lugar del backend real. */
 export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_API === "true";
+
+export type MockUserRole = "coordinador" | "laborante";
+
+export const MOCK_SESSION_ROLE: MockUserRole =
+  MOCK_USER_ROLE === "laborante" ? "laborante" : "coordinador";
+
+export const MOCK_SESSION_EMAIL = MOCK_USER_EMAIL ?? "ana.perez@ufromail.cl";
 
 // Evita desplegar por error con respuestas simuladas.
 if (USE_MOCK && IS_PRODUCTION) {
