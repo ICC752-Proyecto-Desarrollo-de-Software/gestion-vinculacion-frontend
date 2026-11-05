@@ -7,7 +7,11 @@
  * vigente (derivado de la fecha actual con `getCurrentAcademicPeriod`,
  * salvo que se pase otro) y expone los bloques con su estado de carga.
  *
- * Lo usa el card `AcademicSchedule` del dashboard del laborante.
+ * Lo usa `LaboranteDashboard`: de ahí el horario baja por props al card
+ * `AcademicSchedule` y al de `ScheduleComment` (una sola petición para
+ * toda la página). Expone además `period` y `setSchedule` para que el
+ * comentario pueda mutarse (`PATCH`/`DELETE …/availability/comment`) sin
+ * repetir el GET.
  *
  * Estados:
  *  - `loading`: petición en curso (arranca en `true` para no parpadear
@@ -18,7 +22,7 @@
  *    queda en `null`.
  *
  * @example
- * const { schedule, loading, error, refresh } = useMyAvailability();
+ * const { schedule, loading, error, refresh, period, setSchedule } = useMyAvailability();
  */
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
@@ -36,6 +40,13 @@ type UseMyAvailabilityResult = {
   error: string | null;
   /** Repite la consulta del periodo actual. */
   refresh: () => Promise<void>;
+  /** Periodo consultado (año + semestre): necesario para mutar ese mismo horario. */
+  period: { year: number; semester: number };
+  /**
+   * Sobrescribe el horario en memoria con la respuesta de una mutación
+   * (`PATCH`/`DELETE /availability/comment`): evita un refetch extra.
+   */
+  setSchedule: (schedule: AcademicScheduleResponse | null) => void;
 };
 
 /**
@@ -85,5 +96,12 @@ export function useMyAvailability(
     await fetchSchedule();
   }, [fetchSchedule]);
 
-  return { schedule, loading, error, refresh };
+  return {
+    schedule,
+    loading,
+    error,
+    refresh,
+    period: { year, semester },
+    setSchedule,
+  };
 }

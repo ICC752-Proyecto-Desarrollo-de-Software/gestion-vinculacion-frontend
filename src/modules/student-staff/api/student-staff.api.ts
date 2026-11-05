@@ -65,6 +65,37 @@ export const studentStaffHttpApi: StudentStaffApi = {
     });
   },
 
+  async updateMyScheduleComment(user, year, semester, comment) {
+    // PATCH exclusivo del comentario: no toca los bloques del horario.
+    // El 404 significa que aún no hay planilla para el periodo (caso normal
+    // que el caller muestra como "sube tu horario primero").
+    return await request<AcademicScheduleResponse>("/student-staff/availability/comment", {
+      user,
+      method: "PATCH",
+      query: { year, semester },
+      body: { schedule_comments: comment },
+      errorMessages: {
+        404: "Aún no tienes un horario cargado para este periodo. Sube tu planilla para agregar un comentario.",
+        403: SESSION_EXPIRED_MESSAGE,
+      },
+      fallbackMessage: "No se pudo guardar tu comentario",
+    });
+  },
+
+  async deleteMyScheduleComment(user, year, semester) {
+    // DELETE deja `schedule_comments` en null y devuelve el horario actualizado.
+    return await request<AcademicScheduleResponse>("/student-staff/availability/comment", {
+      user,
+      method: "DELETE",
+      query: { year, semester },
+      errorMessages: {
+        404: "Aún no tienes un horario cargado para este periodo.",
+        403: SESSION_EXPIRED_MESSAGE,
+      },
+      fallbackMessage: "No se pudo eliminar tu comentario",
+    });
+  },
+
   async getAllStaff(user, statuses) {
     // 1. Construir los parámetros de consulta (query params)
     const params = new URLSearchParams();

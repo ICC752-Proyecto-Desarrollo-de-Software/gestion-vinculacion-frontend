@@ -91,6 +91,51 @@ export interface StudentStaffApi {
   ): Promise<AcademicScheduleResponse>;
 
   /**
+   * Actualiza o agrega exclusivamente el comentario del horario del periodo.
+   *
+   * Requiere que YA exista un horario cargado para el periodo (el backend
+   * responde 404 si no hay planilla registrada).
+   *
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @param comment Nuevo comentario (máx. 500 caracteres según el backend).
+   * @returns El horario completo con el comentario actualizado.
+   * @throws {ApiError} Con `status === 404` si aún no hay horario para el
+   *   periodo; con un mensaje apto para la UI para el resto de los errores.
+   *
+   * @example
+   * const updated = await studentStaffApi.updateMyScheduleComment(user, 2026, 1, "Disponible tarde");
+   * updated.schedule_comments; // "Disponible tarde"
+   */
+  updateMyScheduleComment(
+    user: User,
+    year: number,
+    semester: number,
+    comment: string,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
+   * Elimina el comentario del horario del periodo (lo deja en `null`).
+   *
+   * Requiere que YA exista un horario cargado para el periodo.
+   *
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @returns El horario completo con el comentario en `null`.
+   * @throws {ApiError} Con `status === 404` si aún no hay horario para el
+   *   periodo; con un mensaje apto para la UI para el resto de los errores.
+   *
+   * @example
+   * const cleared = await studentStaffApi.deleteMyScheduleComment(user, 2026, 1);
+   * cleared.schedule_comments; // null
+   */
+  deleteMyScheduleComment(
+    user: User,
+    year: number,
+    semester: number,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
    * Obtiene la lista de todos los laborantes registrados.
    * Requiere permisos de coordinador.
    *

@@ -165,6 +165,42 @@
   width: 100%;
 }
 
+/* Mensaje de error del backend (inline, bajo el textarea o las acciones) */
+.schedule-comment__error {
+  margin: 0;
+
+  color: var(--color-text-danger);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* Texto de confirmación previa a eliminar el comentario */
+.schedule-comment__confirm {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* Confirmar eliminación: sólido en tono danger (distinguido de "Cancelar").
+   Selector duplicado a propósito: (0,2,0) vence a btn-secondary (0,1,0)
+   sin depender del orden de imports. */
+.schedule-comment__confirm-delete.schedule-comment__confirm-delete {
+  border-color: var(--color-text-danger);
+  background-color: var(--color-text-danger);
+
+  color: var(--color-text-on-accent);
+}
+
+.schedule-comment__confirm-delete.schedule-comment__confirm-delete:hover {
+  border-color: var(--color-text-danger);
+  background-color: color-mix(in srgb, var(--color-text-danger) 85%, black);
+}
+
 /* Ajustes para pantallas pequeñas */
 @media (max-width: 480px) {
   .schedule-comment__card {
@@ -176,6 +212,7 @@
 @media (prefers-reduced-motion: reduce) {
   .schedule-comment__delete,
   .schedule-comment__ghost,
+  .schedule-comment__confirm-delete,
   .schedule-comment__help::after {
     transition: none;
   }

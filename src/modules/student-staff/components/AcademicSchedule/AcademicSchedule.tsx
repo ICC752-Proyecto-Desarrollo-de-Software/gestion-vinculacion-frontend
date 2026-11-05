@@ -3,8 +3,10 @@
 /**
  * Card "Horario académico" del dashboard del laborante.
  *
- * Muestra los bloques de clase del periodo vigente (año + semestre actuales),
- * consultados con `useMyAvailability` → `GET /student-staff/availability`.
+ * Muestra los bloques de clase del periodo vigente (año + semestre actuales).
+ * Los datos llegan por props desde `LaboranteDashboard`, que es quien consulta
+ * `useMyAvailability` → `GET /student-staff/availability` (una sola vez para
+ * toda la página; el card de comentario comparte la misma respuesta).
  *
  * La tabla usa la grilla fija UFRO (bloques 1º–10º + almuerzo): cada bloque
  * recibido se coloca en la fila cuyo rango contiene su hora de inicio. Los
@@ -16,8 +18,10 @@
  */
 
 import { useMemo } from "react";
-import { useMyAvailability } from "@/modules/student-staff/hooks/useMyAvailability";
-import type { ClassBlock } from "@/modules/student-staff/types/schedule";
+import type {
+  AcademicScheduleResponse,
+  ClassBlock,
+} from "@/modules/student-staff/types/schedule";
 
 import styles from "./AcademicSchedule.module.css";
 import shared from "@/styles/shared.module.css";
@@ -111,8 +115,24 @@ function buildRows(blocks: ClassBlock[]): GridRow[] {
   return [...rows, ...extras];
 }
 
-export default function AcademicSchedule() {
-  const { schedule, loading, error, refresh } = useMyAvailability();
+/** Props del card: el horario lo carga el dashboard (fuente única). */
+interface AcademicScheduleProps {
+  /** Horario del periodo vigente; `null` si aún no existe o hubo error. */
+  schedule: AcademicScheduleResponse | null;
+  /** `true` mientras la consulta está en vuelo. */
+  loading: boolean;
+  /** Mensaje de fallo; `null` si no hubo errores (ni 404). */
+  error: string | null;
+  /** Repite la consulta del periodo actual (botón "Actualizar"/"Reintentar"). */
+  onRefresh: () => void;
+}
+
+export default function AcademicSchedule({
+  schedule,
+  loading,
+  error,
+  onRefresh,
+}: AcademicScheduleProps) {
   const rows = useMemo(
     () => (schedule ? buildRows(schedule.class_blocks) : []),
     [schedule],
@@ -125,7 +145,7 @@ export default function AcademicSchedule() {
         <h3 className={styles["academic-schedule__title"]}>
           Horario académico
         </h3>
-        <button type="button" className={shared["btn-secondary"]}>
+        <button type="button" onClick={onRefresh} className={shared["btn-secondary"]}>
           Actualizar
         </button>
       </div>
@@ -139,7 +159,7 @@ export default function AcademicSchedule() {
           <p className={styles["academic-schedule__message-error"]}>{error}</p>
           <button
             type="button"
-            onClick={() => void refresh()}
+            onClick={onRefresh}
             className={shared["btn-secondary"]}
           >
             Reintentar

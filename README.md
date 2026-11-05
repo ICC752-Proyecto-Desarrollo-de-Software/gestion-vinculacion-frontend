@@ -107,6 +107,14 @@ Importante: `GET /health` no forma parte del patrón de este proyecto, porque el
 | `POST` | `/student-staff/profile` | `/api/student-staff/profile` | registrar el perfil del laborante |
 | `GET` | `/student-staff?status=…` | `/api/student-staff?status=…` | listar laborantes, filtrable por estado (coordinador) |
 | `PATCH` | `/student-staff/{staffId}/status` | `/api/student-staff/{staffId}/status` | aprobar/rechazar un perfil (coordinador) |
+| `GET` | `/student-staff/availability?year&semester` | `/api/student-staff/availability?year&semester` | horario académico + comentario del periodo (laborante) |
+| `POST` | `/student-staff/availability/upload` | `/api/student-staff/availability/upload` | subir planilla `.xlsx`/`.xls` (multipart) |
+| `PATCH` | `/student-staff/availability/comment?year&semester` | `/api/student-staff/availability/comment?year&semester` | crear/editar el comentario del horario (`{ schedule_comments }`, máx. 500) |
+| `DELETE` | `/student-staff/availability/comment?year&semester` | `/api/student-staff/availability/comment?year&semester` | eliminar el comentario (lo deja en `null`) |
+
+> `PATCH`/`DELETE …/availability/comment` exigen que ya exista un horario
+> para el periodo: sin planilla cargada responden `404` (el dashboard muestra
+> el aviso para subirla en vez del card de comentario).
 
 ### Catálogo académico
 
@@ -385,12 +393,14 @@ componentes (no valores top-level que se ejecuten al cargar el módulo).
 
 Módulo del perfil del laborante (espejo del backend `student_staff`):
 
-- `api/student-staff.api.ts`: `GET /student-staff/me`, `POST /student-staff/profile`, `GET /student-staff` (lista, coordinador), `PATCH /student-staff/{staffId}/status`
+- `api/student-staff.api.ts`: `GET /student-staff/me`, `POST /student-staff/profile`, `GET /student-staff` (lista, coordinador), `PATCH /student-staff/{staffId}/status`, `GET /student-staff/availability`, `POST /student-staff/availability/upload`, `PATCH`/`DELETE /student-staff/availability/comment`
 - `providers/onboarding-provider.tsx`: borrador del onboarding (localStorage)
 - `hooks/useStaffProfileCheck.ts`: estado del perfil (`sin_perfil`, `pendiente`, …)
-- `components/*`: `OnboardingGate`, `PostLoginRedirect`, `LaboranteRequestList`, `FieldError`
+- `hooks/useMyAvailability.ts`: horario del periodo vigente (`schedule`, `loading`, `error`, `refresh`, `period`, `setSchedule`); lo usa `LaboranteDashboard` y baja por props a los cards
+- `components/*`: `OnboardingGate`, `PostLoginRedirect`, `LaboranteRequestList`, `FieldError`, `AcademicSchedule` (tabla de bloques), `ScheduleComment` (comentario con guardar/eliminar)
 - `validation.ts`: reglas de los formularios (RUT, teléfono, fechas)
 - `types/student-profile.ts`: DTOs del perfil
+- `types/schedule.ts`: DTOs del horario (`ClassBlock`, `AcademicScheduleResponse`)
 
 Importa `auth` (para leer la sesión) y **también es importado por `auth`**
 (véase nota de ciclo en `src/modules/auth`).

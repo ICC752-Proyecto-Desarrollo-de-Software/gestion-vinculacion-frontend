@@ -179,6 +179,53 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       return { ...schedule };
     },
 
+    async updateMyScheduleComment(user, year, semester, comment) {
+      await user.getIdToken();
+      logger.debug("PATCH /student-staff/availability/comment");
+      await simulateLatency(300);
+
+      // Mismo guard que el backend real: sin horario del periodo → 404.
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      const schedule = staff?.id_staff
+        ? scheduleStore.get(`${staff.id_staff}:${year}:${semester}`)
+        : undefined;
+
+      if (!schedule) {
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el periodo ${year}-${semester}.`,
+        );
+      }
+
+      // `ScheduleCommentUpdate` del backend: solo muta el comentario.
+      schedule.schedule_comments = comment;
+      return { ...schedule };
+    },
+
+    async deleteMyScheduleComment(user, year, semester) {
+      await user.getIdToken();
+      logger.debug("DELETE /student-staff/availability/comment");
+      await simulateLatency(300);
+
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      const schedule = staff?.id_staff
+        ? scheduleStore.get(`${staff.id_staff}:${year}:${semester}`)
+        : undefined;
+
+      if (!schedule) {
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el periodo ${year}-${semester}.`,
+        );
+      }
+
+      // El backend elimina asignando `None` (nulo).
+      schedule.schedule_comments = null;
+      return { ...schedule };
+    },
+
     async getAllStaff(user, statuses) {
       await user.getIdToken();
       logger.debug("GET /student-staff/");
