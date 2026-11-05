@@ -1,53 +1,49 @@
-/* Contenedor principal */
+/* Contenedor principal (espejo de .cal del Calendar: flex column + overflow hidden) */
 .academic-schedule {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0;
+  overflow: hidden;
 
-  padding: 1.25rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-md);
+  line-height: 1.3;
 }
 
-/* Cabecera: título y botón */
+/* Cabecera: toolbar estilo Calendar (padding propio + borde inferior) */
 .academic-schedule__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .academic-schedule__title {
+  flex: 1 1 auto;
   margin: 0;
 
   color: var(--color-text-primary);
+  font-family: var(--font-sans);
   font-size: var(--font-size-base);
-  font-weight: 600;
-  line-height: 1.25rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
-/* Botón Actualizar */
-.academic-schedule__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-/* Contenedor con desplazamiento horizontal */
+/* Zona de la tabla: sin scroll horizontal, la tabla llena el ancho */
 .academic-schedule__table-wrap {
   width: 100%;
-  overflow-x: auto;
-
-  -webkit-overflow-scrolling: touch;
-
-  box-shadow: 
-    inset 12px 0 8px -8px rgba(0, 0, 0, 0.1),
-    inset -12px 0 8px -8px rgba(0, 0, 0, 0.1);
+  min-width: 0;
 }
 
-/* Tabla */
+/* Tabla: table-layout fixed reparte el ancho entre las columnas de días,
+   por lo que se contrae/expande con el contenedor (como la grilla del Calendar) */
 .academic-schedule__table {
   width: 100%;
-  min-width: 860px;
+  table-layout: fixed;
 
   border-collapse: collapse;
 
@@ -56,79 +52,92 @@
   text-align: center;
 }
 
-/* Encabezado de días */
+/* Encabezado de días: neutro, sin fondo azul (estilo .cal-month__weekday) */
 .academic-schedule__table-header-row {
-  background-color: var(--color-surface-info);
-  color: var(--color-brand-primary);
-  font-weight: 700;
+  background: transparent;
 }
 
 .academic-schedule__table-header {
-  min-width: 120px;
-  padding: 0.5rem;
+  padding: 8px 6px 6px;
 
-  border: 1px solid var(--color-accent);
-  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-line);
 
-  font-size: var(--font-size-sm);
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
   line-height: 1rem;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.academic-schedule__table-header:first-child {
+  border-left: 0;
 }
 
 .academic-schedule__table-header--period {
-  width: 5rem;
-  min-width: 5rem;
+  padding: 0 1rem;
+  width: max-content;
+  text-align: right;
 }
 
-/* Filas del horario */
+/* Filas del horario: separadas por líneas --color-line (estilo .cal-week) */
 .academic-schedule__row {
+  border-top: 1px solid var(--color-line);
   transition: background-color 150ms ease;
 }
 
-.academic-schedule__row:hover {
-  background-color: var(--color-surface);
+.academic-schedule__row:first-child {
+  border-top: 0;
 }
 
-/* Celda de periodo y hora */
+.academic-schedule__row:hover {
+  background-color: var(--color-hover);
+}
+
+/* Celda de periodo y hora: gutter estilo .cal-tg__hour (derecha, muted) */
 .academic-schedule__period-cell {
-  padding: 0.5rem;
+  padding: 0.5rem 1rem;
 
-  border: 1px solid var(--color-border-focus);
-  background-color: var(--color-surface-info);
+  border: 0;
+  background: transparent;
 
-  color: var(--color-text-primary);
-  font-weight: 600;
+  color: var(--color-text-muted);
+  text-align: center;
   vertical-align: middle;
 }
 
 .academic-schedule__period-name {
-  font-size: var(--font-size-base);
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
   line-height: 1.25rem;
 }
 
 .academic-schedule__period-time {
   margin-top: 0.125rem;
 
-  color: var(--color-text-primary);
+  color: var(--color-text-muted);
   font-size: var(--font-size-2xs);
   font-weight: 400;
   line-height: 1rem;
+  font-variant-numeric: tabular-nums;
 
   white-space: pre-line;
 }
 
-/* Celdas de cada día */
+/* Celdas de cada día: separador izquierdo, recorta el contenido que sobra */
 .academic-schedule__cell {
   height: 4rem;
   padding: 0.25rem;
 
-  border: 1px solid var(--color-border-focus);
+  border: 0;
+  border-left: 1px solid var(--color-line);
   vertical-align: middle;
+  overflow: hidden;
 }
 
-/* Bloque de asignatura */
+/* Bloque de asignatura: estilo EventPill (barra lateral + fondo color-mix) */
 .academic-schedule__slot {
   display: flex;
   flex-direction: column;
@@ -136,41 +145,45 @@
 
   height: 100%;
   min-height: 3.5rem;
-  padding: 0.375rem;
+  padding: 0.25rem 0.375rem;
 
-  border: 1px solid var(--color-accent);
-  border-radius: 0.5rem;
-  background-color: var(--color-surface-info);
+  border: 0;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--color-accent) 20%, var(--color-bg));
 
-  color: var(--color-brand-primary);
+  color: color-mix(in srgb, var(--color-accent) 70%, var(--color-text-primary));
   cursor: pointer;
+  overflow: hidden;
 
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+  transition: background-color 120ms;
 }
 
 .academic-schedule__slot:hover {
-  border-color: var(--color-accent);
-  background-color: color-mix(in srgb, var(--color-accent) 26%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-accent) 32%, var(--color-bg));
 }
 
 /* Código de asignatura */
 .academic-schedule__slot-code {
   font-size: var(--font-size-xs);
-  color: var(--color-text-info);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1rem;
-  overflow-wrap: anywhere;
+  color: inherit;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Nombre de asignatura */
+/* Nombre de asignatura: una sola línea con puntos suspensivos */
 .academic-schedule__slot-name {
   font-size: var(--font-size-2xs);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
-  overflow-wrap: anywhere;
-  color: var(--color-text-primary);
+  color: inherit;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Estados del card: cargando / vacío / error */
@@ -181,7 +194,7 @@
   gap: 0.75rem;
 
   margin: 0;
-  padding: 2rem 0;
+  padding: 2rem 1rem;
 
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -194,19 +207,20 @@
   color: var(--color-text-danger);
 }
 
-/* Adaptación para pantallas pequeñas */
+/* Adaptación para pantallas pequeñas: la tabla sigue ajustándose al ancho */
 @media (max-width: 480px) {
-  .academic-schedule {
-    gap: 0.875rem;
-    padding: 1rem;
-  }
-
   .academic-schedule__header {
-    align-items: flex-start;
+    gap: 8px 12px;
+    padding: 10px 12px;
   }
 
-  .academic-schedule__table {
-    min-width: 860px;
+  .academic-schedule__table-header--period {
+    width: 3.5rem;
+    min-width: 3.5rem;
+  }
+
+  .academic-schedule__period-cell {
+    padding: 0.5rem 4px;
   }
 }
 

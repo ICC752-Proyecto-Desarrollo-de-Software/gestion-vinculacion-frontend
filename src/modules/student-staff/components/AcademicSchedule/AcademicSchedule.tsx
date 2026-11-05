@@ -118,21 +118,14 @@ export default function AcademicSchedule() {
     [schedule],
   );
 
-  // "Horario académico · 2026-1" cuando hay datos.
-  const periodSuffix = schedule
-    ? ` · ${schedule.schedule_year}-${schedule.schedule_semester}`
-    : "";
 
   return (
     <div className={`${shared["card"]} ${styles["academic-schedule"]}`}>
       <div className={styles["academic-schedule__header"]}>
         <h3 className={styles["academic-schedule__title"]}>
-          Horario académico{periodSuffix}
+          Horario académico
         </h3>
-        <button
-          type="button"
-          className={`${shared["btn-primary"]} ${shared["btn--sm"]} ${styles["academic-schedule__button"]}`}
-        >
+        <button type="button" className={shared["btn-secondary"]}>
           Actualizar
         </button>
       </div>
@@ -147,7 +140,7 @@ export default function AcademicSchedule() {
           <button
             type="button"
             onClick={() => void refresh()}
-            className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
+            className={shared["btn-secondary"]}
           >
             Reintentar
           </button>
