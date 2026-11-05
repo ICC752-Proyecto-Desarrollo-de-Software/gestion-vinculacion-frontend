@@ -28,7 +28,7 @@
 
 .inv__panel {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -48,7 +48,6 @@
   cursor: text;
 }
 
-/* Equivale a .input:focus (border 2px) sin saltos de layout. */
 .inv__box:focus-within {
   border-color: var(--color-accent);
   box-shadow: inset 0 0 0 1px var(--color-accent);
@@ -112,11 +111,102 @@
   color: var(--color-text-primary);
 }
 
-/* Lista scrolleable con checkbox por laborante. */
+.inv__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.inv__filterGroup {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-bg) 92%, var(--color-hover));
+}
+
+.inv__filterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inv__filterToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.inv__filterToggle:hover {
+  color: var(--color-text-primary);
+}
+
+.inv__filterCount {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.inv__filterAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.inv__filterAll input {
+  accent-color: var(--color-accent);
+}
+
+.inv__filterList {
+  display: grid;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.inv__filterItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 6px;
+  border-radius: 8px;
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.inv__filterItem:hover {
+  background: var(--color-hover);
+}
+
+.inv__filterItem input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
 .inv__list {
   display: grid;
   gap: 2px;
-  max-height: 180px;
+  max-height: 220px;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 2px;
@@ -169,4 +259,10 @@
   padding: 4px;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .inv__filters {
+    grid-template-columns: 1fr;
+  }
 }

@@ -37,6 +37,7 @@ import {
 } from "react";
 import { ChevronUp, X } from "lucide-react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { academicApi, type Degree, type Faculty } from "@/modules/academics/api";
 import { studentStaffApi } from "@/modules/student-staff/api";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import styles from "./InviteLaborantes.module.css";
@@ -78,6 +79,14 @@ export default function InviteLaborantes() {
   const [selected, setSelected] = useState<string[]>([]);
   const [laborantes, setLaborantes] = useState<StaffProfileResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  const [faculties, setFaculties] = useState<Faculty[]>([]);
+  const [degrees, setDegrees] = useState<Degree[]>([]);
+  const [selectedFacultyIds, setSelectedFacultyIds] = useState<number[]>([]);
+  const [selectedDegreeIds, setSelectedDegreeIds] = useState<number[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [facultiesCollapsed, setFacultiesCollapsed] = useState(true);
+  const [degreesCollapsed, setDegreesCollapsed] = useState(true);
 
   /** Evita recargar si la respuesta vino vacía (el efecto no debe repetir). */
   const loadedRef = useRef(false);
@@ -100,20 +109,141 @@ export default function InviteLaborantes() {
     }
   }, [user]);
 
+  const loadCatalog = useCallback(async () => {
+    if (!user) {
+      setFaculties([]);
+      setDegrees([]);
+      return;
+    }
+
+    setCatalogLoading(true);
+    setCatalogError(null);
+    try {
+      const [facultyList, degreeList] = await Promise.all([
+        academicApi.listFaculties(user),
+        academicApi.listDegrees(user),
+      ]);
+      setFaculties(facultyList);
+      setDegrees(degreeList);
+    } catch (err: unknown) {
+      console.error("Error al cargar catálogo académico:", err);
+      setCatalogError(
+        err instanceof Error ? err.message : "No se pudieron cargar las facultades y carreras.",
+      );
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, [user]);
+
   // Carga perezosa: al primer expand.
   useEffect(() => {
-    if (!open || loadedRef.current) return;
-    loadedRef.current = true;
-    void load();
-  }, [open, load]);
+    if (!open) return;
+    if (!loadedRef.current) {
+      loadedRef.current = true;
+      void load();
+      void loadCatalog();
+    }
+  }, [open, load, loadCatalog]);
+
+  const allFacultyIds = useMemo(
+    () => faculties.map((faculty) => faculty.id_faculty),
+    [faculties],
+  );
+
+  const filteredFacultyIds = useMemo(
+    () => (selectedFacultyIds.length === 0 ? allFacultyIds : selectedFacultyIds),
+    [allFacultyIds, selectedFacultyIds],
+  );
+
+  const degreeOptions = useMemo(
+    () => degrees.filter((degree) => filteredFacultyIds.includes(degree.id_faculty)),
+    [degrees, filteredFacultyIds],
+  );
+
+  const selectedDegreeSet = useMemo(() => new Set(selectedDegreeIds), [selectedDegreeIds]);
+
+  const toggleFaculty = (facultyId: number, checked: boolean) => {
+    const nextFacultyIds =
+      selectedFacultyIds.length === 0
+        ? allFacultyIds.filter((id) => id !== facultyId)
+        : checked
+          ? [...selectedFacultyIds, facultyId]
+          : selectedFacultyIds.filter((id) => id !== facultyId);
+
+    setSelectedFacultyIds(nextFacultyIds);
+    setSelectedDegreeIds((prev) =>
+      prev.filter((degreeId) => {
+        const degree = degrees.find((item) => item.id_degree === degreeId);
+        if (!degree) return false;
+        const validFacultyIds = nextFacultyIds.length === 0 ? allFacultyIds : nextFacultyIds;
+        return validFacultyIds.includes(degree.id_faculty);
+      }),
+    );
+  };
+
+  const toggleAllFaculties = (checked: boolean) => {
+    if (!checked) return;
+    setSelectedFacultyIds([]);
+    setSelectedDegreeIds([]);
+  };
+
+  const toggleDegree = (degreeId: number, checked: boolean) => {
+    const nextDegreeIds =
+      selectedDegreeIds.length === 0
+        ? degreeOptions.map((degree) => degree.id_degree).filter((id) => id !== degreeId)
+        : checked
+          ? [...selectedDegreeIds, degreeId]
+          : selectedDegreeIds.filter((id) => id !== degreeId);
+
+    setSelectedDegreeIds(nextDegreeIds);
+  };
+
+  const toggleAllDegrees = (checked: boolean) => {
+    if (!checked) return;
+    setSelectedDegreeIds([]);
+  };
+
+  const academicFiltered = useMemo(() => {
+    const selectedDegrees =
+      selectedDegreeIds.length === 0
+        ? degreeOptions.map((degree) => degree.id_degree)
+        : selectedDegreeIds.filter((degreeId) => degreeOptions.some((degree) => degree.id_degree === degreeId));
+
+    const activeFacultyIds = selectedFacultyIds.length === 0 ? allFacultyIds : selectedFacultyIds;
+
+    return laborantes.filter((laborante) => {
+      const degree = laborante.degree;
+      if (!degree) {
+        return activeFacultyIds.length === 0 && selectedDegrees.length === 0;
+      }
+
+      const degreeMatch = degrees.find((item) => item.id_degree === degree.id_degree);
+      const facultyId = degreeMatch?.id_faculty;
+
+      if (activeFacultyIds.length > 0 && facultyId !== undefined && !activeFacultyIds.includes(facultyId)) {
+        return false;
+      }
+
+      if (selectedDegreeIds.length > 0 && !selectedDegreeIds.includes(degree.id_degree)) {
+        return false;
+      }
+
+      if (selectedDegreeIds.length === 0 && selectedFacultyIds.length > 0 && facultyId !== undefined) {
+        return activeFacultyIds.includes(facultyId);
+      }
+
+      return true;
+    });
+  }, [allFacultyIds, degreeOptions, degrees, laborantes, selectedDegreeIds, selectedFacultyIds]);
 
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
-    if (!q) return laborantes;
-    return laborantes.filter((l) =>
+    const base = academicFiltered;
+    if (!q) return base;
+    return base.filter((l) =>
       normalize(`${l.user_name ?? ""} ${l.user_lastname ?? ""} ${l.user_email}`).includes(q),
     );
-  }, [laborantes, query]);
+  }, [academicFiltered, query]);
 
   /** Chips en orden de selección (los que ya no están en el catálogo usan el email). */
   const selectedItems = useMemo(() => {
@@ -140,6 +270,16 @@ export default function InviteLaborantes() {
     e.preventDefault();
     removeLaborante(selected[selected.length - 1]!);
   };
+
+  const facultyCount = useMemo(() => {
+    if (selectedFacultyIds.length === 0) return faculties.length;
+    return faculties.filter((faculty) => selectedFacultyIds.includes(faculty.id_faculty)).length;
+  }, [faculties, selectedFacultyIds]);
+
+  const degreeCount = useMemo(() => {
+    if (selectedDegreeIds.length === 0) return degrees.length;
+    return degrees.filter((degree) => selectedDegreeIds.includes(degree.id_degree)).length;
+  }, [degrees, selectedDegreeIds]);
 
   return (
     <fieldset className={shared.field}>
@@ -186,6 +326,102 @@ export default function InviteLaborantes() {
             />
           </div>
 
+          <div className={styles.inv__filters}>
+            <div className={styles.inv__filterGroup}>
+              <div className={styles.inv__filterHeader}>
+                <button
+                  type="button"
+                  className={styles.inv__filterToggle}
+                  aria-expanded={!facultiesCollapsed}
+                  onClick={() => setFacultiesCollapsed((prev) => !prev)}
+                >
+                  <span>Facultades</span>
+                  <span className={styles.inv__filterCount}>({facultyCount})</span>
+                </button>
+                <label className={styles.inv__filterAll}>
+                  <input
+                    type="checkbox"
+                    checked={selectedFacultyIds.length === 0}
+                    onChange={(e) => toggleAllFaculties(e.target.checked)}
+                  />
+                  <span>Todas</span>
+                </label>
+              </div>
+              {!facultiesCollapsed && (
+                <div className={styles.inv__filterList}>
+                  {catalogLoading && <p className={styles.inv__hint}>Cargando facultades…</p>}
+                  {!catalogLoading && catalogError && (
+                    <p className={styles.inv__hint} role="alert">
+                      {catalogError}
+                    </p>
+                  )}
+                  {!catalogLoading && !catalogError && faculties.length === 0 && (
+                    <p className={styles.inv__hint}>No hay facultades disponibles.</p>
+                  )}
+                  {!catalogLoading && !catalogError &&
+                    faculties.map((faculty) => (
+                      <label key={faculty.id_faculty} className={styles.inv__filterItem}>
+                        <input
+                          type="checkbox"
+                          checked={selectedFacultyIds.length === 0 || selectedFacultyIds.includes(faculty.id_faculty)}
+                          onChange={(e) => toggleFaculty(faculty.id_faculty, e.target.checked)}
+                        />
+                        <span>{faculty.faculty_name}</span>
+                      </label>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className={styles.inv__filterGroup}>
+              <div className={styles.inv__filterHeader}>
+                <button
+                  type="button"
+                  className={styles.inv__filterToggle}
+                  aria-expanded={!degreesCollapsed}
+                  onClick={() => setDegreesCollapsed((prev) => !prev)}
+                >
+                  <span>Carreras</span>
+                  <span className={styles.inv__filterCount}>({degreeCount})</span>
+                </button>
+                <label className={styles.inv__filterAll}>
+                  <input
+                    type="checkbox"
+                    checked={selectedDegreeIds.length === 0}
+                    onChange={(e) => toggleAllDegrees(e.target.checked)}
+                  />
+                  <span>Todas</span>
+                </label>
+              </div>
+              {!degreesCollapsed && (
+                <div className={styles.inv__filterList}>
+                  {catalogLoading && <p className={styles.inv__hint}>Cargando carreras…</p>}
+                  {!catalogLoading && catalogError && (
+                    <p className={styles.inv__hint} role="alert">
+                      {catalogError}
+                    </p>
+                  )}
+                  {!catalogLoading && !catalogError && degreeOptions.length === 0 && (
+                    <p className={styles.inv__hint}>
+                      Selecciona una facultad para ver carreras.
+                    </p>
+                  )}
+                  {!catalogLoading && !catalogError &&
+                    degreeOptions.map((degree) => (
+                      <label key={degree.id_degree} className={styles.inv__filterItem}>
+                        <input
+                          type="checkbox"
+                          checked={selectedDegreeIds.length === 0 || selectedDegreeSet.has(degree.id_degree)}
+                          onChange={(e) => toggleDegree(degree.id_degree, e.target.checked)}
+                        />
+                        <span>{degree.degree_name}</span>
+                      </label>
+                    ))}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className={styles.inv__list} role="group" aria-label="Laborantes disponibles">
             {loading && <p className={styles.inv__hint}>Cargando laborantes…</p>}
 
@@ -193,7 +429,7 @@ export default function InviteLaborantes() {
               <p className={styles.inv__hint}>
                 {laborantes.length === 0
                   ? "No hay laborantes aprobados disponibles."
-                  : "Ningún laborante coincide con la búsqueda."}
+                  : "Ningún laborante coincide con la búsqueda o los filtros seleccionados."}
               </p>
             )}
 
