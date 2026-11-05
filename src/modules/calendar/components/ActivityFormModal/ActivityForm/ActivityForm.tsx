@@ -3,6 +3,7 @@ import { ACTIVITY_TYPES, ACTIVITY_TYPE_LABELS, type ActivityType } from "@/modul
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import DegreeMultiselect from "@/modules/application-calls/components/DegreeMultiselect/DegreeMultiselect";
+import InviteLaborantes from "../InviteLaborantes/InviteLaborantes";
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
 import { CSSProperties, FormEvent, useState } from "react";
@@ -258,6 +259,9 @@ export function ActivityForm({
           ))}
         </div>
       </fieldset>
+
+      {/* Invitar laborantes (solo coordinador): UI sin backend. */}
+      {showCallSection && <InviteLaborantes />}
 
       {showCallSection && (
         <fieldset className={shared.field}>
