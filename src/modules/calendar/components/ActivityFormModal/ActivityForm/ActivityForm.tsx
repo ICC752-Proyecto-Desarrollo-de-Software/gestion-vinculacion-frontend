@@ -132,6 +132,14 @@ export function ActivityForm({
     );
   };
 
+  const activityStartDateTime = values.allDay
+    ? `${values.startDate}T00:00`
+    : `${values.startDate}T${values.startTime}`;
+
+  const activityEndDateTime = values.allDay
+    ? `${values.endDate}T23:59`
+    : `${values.endDate}T${values.endTime}`;
+
   return (
     <form className={styles["activity-form"]} onSubmit={handleSubmit}>
       <header className={styles["activity-form__head"]}>
@@ -261,7 +269,7 @@ export function ActivityForm({
       </fieldset>
 
       {/* Invitar laborantes (solo coordinador): UI sin backend. */}
-      {showCallSection && <InviteLaborantes />}
+      {showCallSection && <InviteLaborantes startDateTime={activityStartDateTime} endDateTime={activityEndDateTime} />}
 
       {showCallSection && (
         <fieldset className={shared.field}>

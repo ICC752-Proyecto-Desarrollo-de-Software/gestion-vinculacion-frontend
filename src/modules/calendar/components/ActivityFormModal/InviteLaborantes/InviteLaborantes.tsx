@@ -43,6 +43,11 @@ import type { StaffProfileResponse } from "@/modules/student-staff/types/student
 import styles from "./InviteLaborantes.module.css";
 import shared from "@/styles/shared.module.css";
 
+interface InviteLaborantesProps {
+  startDateTime?: string;
+  endDateTime?: string;
+}
+
 /**
  * Laborantes de respaldo cuando no hay sesión o el backend falla.
  * Solo para que el dropdown no quede vacío en desarrollo.
@@ -69,7 +74,7 @@ function normalize(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-export default function InviteLaborantes() {
+export default function InviteLaborantes({ startDateTime, endDateTime }: InviteLaborantesProps) {
   const { user } = useAuth();
   const panelId = useId();
 
@@ -87,6 +92,10 @@ export default function InviteLaborantes() {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [facultiesCollapsed, setFacultiesCollapsed] = useState(true);
   const [degreesCollapsed, setDegreesCollapsed] = useState(true);
+  const [busyOnly, setBusyOnly] = useState(false);
+  const [busyStaffIds, setBusyStaffIds] = useState<Set<number>>(new Set());
+  const [busyLoading, setBusyLoading] = useState(false);
+  const [busyError, setBusyError] = useState<string | null>(null);
 
   /** Evita recargar si la respuesta vino vacía (el efecto no debe repetir). */
   const loadedRef = useRef(false);
@@ -144,6 +153,65 @@ export default function InviteLaborantes() {
       void loadCatalog();
     }
   }, [open, load, loadCatalog]);
+
+  useEffect(() => {
+    if (!open || !user || !startDateTime || !endDateTime) {
+      setBusyStaffIds(new Set());
+      return;
+    }
+
+    const start = new Date(startDateTime);
+    const end = new Date(endDateTime);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+      setBusyStaffIds(new Set());
+      return;
+    }
+
+    const staffIds = laborantes
+      .map((staff) => staff.id_staff)
+      .filter((id): id is number => typeof id === "number");
+
+    if (staffIds.length === 0) {
+      setBusyStaffIds(new Set());
+      return;
+    }
+
+    let cancelled = false;
+    setBusyLoading(true);
+    setBusyError(null);
+
+    void studentStaffApi
+      .checkStaffAvailability(user, {
+        start_datetime: startDateTime,
+        end_datetime: endDateTime,
+        staff_ids: staffIds,
+      })
+      .then((response) => {
+        if (cancelled) return;
+        const nextBusy = new Set<number>();
+        for (const result of response.results) {
+          if (result.busy && typeof result.id_staff === "number") {
+            nextBusy.add(result.id_staff);
+          }
+        }
+        setBusyStaffIds(nextBusy);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        console.error("Error al consultar disponibilidad:", err);
+        setBusyError(
+          err instanceof Error ? err.message : "No se pudo verificar la ocupación de los laborantes.",
+        );
+        setBusyStaffIds(new Set());
+      })
+      .finally(() => {
+        if (!cancelled) setBusyLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [endDateTime, laborantes, open, startDateTime, user]);
 
   const allFacultyIds = useMemo(
     () => faculties.map((faculty) => faculty.id_faculty),
@@ -238,12 +306,20 @@ export default function InviteLaborantes() {
 
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
-    const base = academicFiltered;
+    let base = academicFiltered;
+
+    if (busyOnly) {
+      base = base.filter((laborante) => {
+        if (typeof laborante.id_staff !== "number") return false;
+        return !busyStaffIds.has(laborante.id_staff);
+      });
+    }
+
     if (!q) return base;
     return base.filter((l) =>
       normalize(`${l.user_name ?? ""} ${l.user_lastname ?? ""} ${l.user_email}`).includes(q),
     );
-  }, [academicFiltered, query]);
+  }, [academicFiltered, busyOnly, busyStaffIds, query]);
 
   /** Chips en orden de selección (los que ya no están en el catálogo usan el email). */
   const selectedItems = useMemo(() => {
@@ -281,6 +357,10 @@ export default function InviteLaborantes() {
     return degrees.filter((degree) => selectedDegreeIds.includes(degree.id_degree)).length;
   }, [degrees, selectedDegreeIds]);
 
+  const isBusy = (laborante: StaffProfileResponse) => {
+    return typeof laborante.id_staff === "number" && busyStaffIds.has(laborante.id_staff);
+  };
+
   return (
     <fieldset className={shared.field}>
       <legend className={shared["field__label"]}>Invitar laborantes</legend>
@@ -299,6 +379,20 @@ export default function InviteLaborantes() {
 
       {open && (
         <div id={panelId} className={styles.inv__panel}>
+          <div className={styles.inv__busyRow}>
+            <label className={styles.inv__busyToggle}>
+              <input
+                type="checkbox"
+                checked={busyOnly}
+                onChange={(e) => setBusyOnly(e.target.checked)}
+                disabled={!startDateTime || !endDateTime || busyLoading}
+              />
+              <span>Solo disponibles</span>
+            </label>
+            {busyLoading && <span className={styles.inv__hint}>Verificando ocupación…</span>}
+          </div>
+          {busyError && <p className={styles.inv__hint} role="alert">{busyError}</p>}
+
           {/* Caja tipo Gmail: chips + buscador en el mismo contenedor. */}
           <div className={styles.inv__box} onClick={focusInput}>
             {selectedItems.map((laborante) => (
@@ -402,9 +496,7 @@ export default function InviteLaborantes() {
                     </p>
                   )}
                   {!catalogLoading && !catalogError && degreeOptions.length === 0 && (
-                    <p className={styles.inv__hint}>
-                      Selecciona una facultad para ver carreras.
-                    </p>
+                    <p className={styles.inv__hint}>Selecciona una facultad para ver carreras.</p>
                   )}
                   {!catalogLoading && !catalogError &&
                     degreeOptions.map((degree) => (
@@ -443,7 +535,10 @@ export default function InviteLaborantes() {
                   />
                   <span className={styles.inv__itemText}>
                     <span className={styles.inv__itemName}>{displayName(laborante)}</span>
-                    <span className={styles.inv__itemEmail}>{laborante.user_email}</span>
+                    <span className={styles.inv__itemMeta}>
+                      <span className={styles.inv__itemEmail}>{laborante.user_email}</span>
+                      {isBusy(laborante) && <span className={styles.inv__busyTag}>Ocupado</span>}
+                    </span>
                   </span>
                 </label>
               ))}

@@ -21,6 +21,42 @@ export interface ClassBlock {
   block_subject_code: string;
 }
 
+/** Resultado individual del chequeo de disponibilidad. */
+export interface OverlappingBlockInfo {
+  subject_code: string;
+  subject_name: string;
+  block_start_time: string;
+  block_end_time: string;
+}
+
+export interface StaffAvailabilityResult {
+  id_staff: number;
+  staff_name: string;
+  staff_email: string;
+  busy: boolean;
+  overlapping_blocks: OverlappingBlockInfo[];
+}
+
+export interface AvailabilityCheckRequest {
+  start_datetime: string;
+  end_datetime: string;
+  staff_ids?: number[] | null;
+  degree_id?: number | null;
+  faculty_id?: number | null;
+  year?: number | null;
+  semester?: number | null;
+}
+
+export interface AvailabilityCheckResponse {
+  check_date: string;
+  start_time: string;
+  end_time: string;
+  year: number;
+  semester: number;
+  results: StaffAvailabilityResult[];
+  missing_staff_ids: number[];
+}
+
 /**
  * Horario académico de un laborante para un periodo (año + semestre).
  *

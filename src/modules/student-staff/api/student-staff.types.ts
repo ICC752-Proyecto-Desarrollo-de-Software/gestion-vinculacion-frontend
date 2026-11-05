@@ -5,7 +5,11 @@ import type {
   StaffProfileResponse,
   StaffProfileStatus,
 } from "@/modules/student-staff/types/student-profile";
-import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
+import type {
+  AcademicScheduleResponse,
+  AvailabilityCheckRequest,
+  AvailabilityCheckResponse,
+} from "@/modules/student-staff/types/schedule";
 
 /**
  * Contrato de la API del módulo `student-staff` (perfil del laborante).
@@ -134,6 +138,17 @@ export interface StudentStaffApi {
     year: number,
     semester: number,
   ): Promise<AcademicScheduleResponse>;
+
+  /**
+   * Consulta la ocupación de laborantes para un rango horario.
+   *
+   * La respuesta marca `busy` para cada laborante que tiene al menos un
+   * bloque superpuesto con el intervalo solicitado.
+   */
+  checkStaffAvailability(
+    user: User,
+    request: AvailabilityCheckRequest,
+  ): Promise<AvailabilityCheckResponse>;
 
   /**
    * Obtiene la lista de todos los laborantes registrados.

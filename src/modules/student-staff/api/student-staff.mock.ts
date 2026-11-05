@@ -14,7 +14,7 @@ import type { StudentStaffApi } from "./student-staff.types";
 import { createLogger } from "@/lib/api/logger";
 import { MOCK_DEGREES } from "@/modules/academics/api/academic.mock";
 import type { StaffProfileResponse } from "../types/student-profile";
-import type { AcademicScheduleResponse } from "../types/schedule";
+import type { AcademicScheduleResponse, AvailabilityCheckRequest, AvailabilityCheckResponse } from "../types/schedule";
 
 const logger = createLogger("mock api");
 
@@ -46,10 +46,130 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       rut: "20.000.002-8",
       degree: null,
     },
+    {
+      id_staff: 1,
+      user_email: "camila.rojas@ufromail.cl",
+      user_name: "Camila",
+      user_lastname: "Rojas",
+      status: "aprobado",
+      degree: {
+        id_degree: 1,
+        degree_name: "Ingeniería Civil Informática",
+        faculty_name: "Ingeniería",
+        faculty_alias: "ING",
+      },
+    },
+    {
+      id_staff: 2,
+      user_email: "diego.muñoz@ufromail.cl",
+      user_name: "Diego",
+      user_lastname: "Muñoz",
+      status: "aprobado",
+      degree: {
+        id_degree: 2,
+        degree_name: "Contador Público Auditor",
+        faculty_name: "Economía y Administración",
+        faculty_alias: "EYA",
+      },
+    },
+    {
+      id_staff: 3,
+      user_email: "fernanda.soto@ufromail.cl",
+      user_name: "Fernanda",
+      user_lastname: "Soto",
+      status: "aprobado",
+      degree: {
+        id_degree: 3,
+        degree_name: "Pedagogía en Educación Básica",
+        faculty_name: "Educación",
+        faculty_alias: "EDU",
+      },
+    },
+    {
+      id_staff: 4,
+      user_email: "ignacio.perez@ufromail.cl",
+      user_name: "Ignacio",
+      user_lastname: "Pérez",
+      status: "aprobado",
+      degree: {
+        id_degree: 4,
+        degree_name: "Derecho",
+        faculty_name: "Derecho",
+        faculty_alias: "DER",
+      },
+    },
+    {
+      id_staff: 5,
+      user_email: "macarena.rios@ufromail.cl",
+      user_name: "Macarena",
+      user_lastname: "Ríos",
+      status: "aprobado",
+      degree: {
+        id_degree: 5,
+        degree_name: "Medicina",
+        faculty_name: "Medicina",
+        faculty_alias: "MED",
+      },
+    },
+    {
+      id_staff: 6,
+      user_email: "rodrigo.fuentes@ufromail.cl",
+      user_name: "Rodrigo",
+      user_lastname: "Fuentes",
+      status: "aprobado",
+      degree: {
+        id_degree: 6,
+        degree_name: "Psicología",
+        faculty_name: "Humanidades",
+        faculty_alias: "HUM",
+      },
+    },
+    {
+      id_staff: 7,
+      user_email: "sofia.herrera@ufromail.cl",
+      user_name: "Sofía",
+      user_lastname: "Herrera",
+      status: "aprobado",
+      degree: {
+        id_degree: 7,
+        degree_name: "Biología",
+        faculty_name: "Ciencias",
+        faculty_alias: "CIE",
+      },
+    },
+    {
+      id_staff: 8,
+      user_email: "valentina.castro@ufromail.cl",
+      user_name: "Valentina",
+      user_lastname: "Castro",
+      status: "aprobado",
+      degree: {
+        id_degree: 8,
+        degree_name: "Arquitectura",
+        faculty_name: "Ingeniería",
+        faculty_alias: "ING",
+      },
+    },
   ];
+
+  const busyBlocksByStaffId = new Map<number, Array<{ start: string; end: string; subject_name: string; subject_code: string }>>([
+    [1, [{ start: "2026-11-05T09:00:00", end: "2026-11-05T10:30:00", subject_name: "Programación II", subject_code: "ICC210" }]],
+    [3, [{ start: "2026-11-05T11:00:00", end: "2026-11-05T12:30:00", subject_name: "Didáctica", subject_code: "PED120" }]],
+    [5, [{ start: "2026-11-05T15:00:00", end: "2026-11-05T17:00:00", subject_name: "Anatomía", subject_code: "MED310" }]],
+    [7, [{ start: "2026-11-05T08:30:00", end: "2026-11-05T09:30:00", subject_name: "Biología celular", subject_code: "BIO110" }]],
+  ]);
 
   /** Ids para los perfiles creados en modo mock (los semillas usan 10 y 11). */
   let nextId = 100;
+
+  const overlaps = (start: string, end: string, blockStart: string, blockEnd: string) => {
+    const aStart = new Date(start).getTime();
+    const aEnd = new Date(end).getTime();
+    const bStart = new Date(blockStart).getTime();
+    const bEnd = new Date(blockEnd).getTime();
+
+    return aStart < bEnd && aEnd > bStart;
+  };
 
   /**
    * Horario subido en esta sesión, por clave `${staffId}:${year}:${semester}`.
@@ -224,6 +344,43 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       // El backend elimina asignando `None` (nulo).
       schedule.schedule_comments = null;
       return { ...schedule };
+    },
+
+    async checkStaffAvailability(user, payload) {
+      await user.getIdToken();
+      logger.debug("POST /student-staff/availability/check");
+      await simulateLatency(300);
+
+      const requestedStaffIds = payload.staff_ids ?? [];
+      const results = requestedStaffIds.map((id) => {
+        const blocks = busyBlocksByStaffId.get(id) ?? [];
+        const overlappingBlocks = blocks
+          .filter((block) => overlaps(payload.start_datetime, payload.end_datetime, block.start, block.end))
+          .map((block) => ({
+            subject_code: block.subject_code,
+            subject_name: block.subject_name,
+            block_start_time: block.start.slice(11, 19),
+            block_end_time: block.end.slice(11, 19),
+          }));
+
+        return {
+          id_staff: id,
+          staff_name: "Laborante",
+          staff_email: `staff-${id}@ufromail.cl`,
+          busy: overlappingBlocks.length > 0,
+          overlapping_blocks: overlappingBlocks,
+        };
+      });
+
+      return {
+        check_date: new Date().toISOString(),
+        start_time: payload.start_datetime,
+        end_time: payload.end_datetime,
+        year: payload.year ?? 2026,
+        semester: payload.semester ?? 1,
+        results,
+        missing_staff_ids: [],
+      } satisfies AvailabilityCheckResponse;
     },
 
     async getAllStaff(user, statuses) {

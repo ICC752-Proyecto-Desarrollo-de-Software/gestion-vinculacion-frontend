@@ -6,7 +6,11 @@
  */
 
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
-import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
+import type {
+  AcademicScheduleResponse,
+  AvailabilityCheckRequest,
+  AvailabilityCheckResponse,
+} from "@/modules/student-staff/types/schedule";
 
 import type { StudentStaffApi } from "./student-staff.types";
 import { request } from "@/lib/api/http";
@@ -19,6 +23,19 @@ export const studentStaffHttpApi: StudentStaffApi = {
     return await request<StaffProfileResponse>("/student-staff/me", {
       user,
       fallbackMessage: "No se pudo verificar tu estado",
+    });
+  },
+
+  async checkStaffAvailability(user, payload) {
+    return await request<AvailabilityCheckResponse>("/student-staff/availability/check", {
+      user,
+      method: "POST",
+      body: payload,
+      errorMessages: {
+        403: "No tienes permisos para consultar la disponibilidad de laborantes",
+        401: SESSION_EXPIRED_MESSAGE,
+      },
+      fallbackMessage: "No se pudo verificar la disponibilidad de los laborantes",
     });
   },
 
