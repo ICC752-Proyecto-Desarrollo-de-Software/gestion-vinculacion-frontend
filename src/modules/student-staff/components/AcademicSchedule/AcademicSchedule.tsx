@@ -149,7 +149,7 @@ export default function AcademicSchedule() {
 
       {!loading && !error && !schedule && (
         <p className={styles["academic-schedule__message"]}>
-          Aún no tienes un horario cargado para este periodo.
+          No fue posible obtener la información del horario para este periodo
         </p>
       )}
 

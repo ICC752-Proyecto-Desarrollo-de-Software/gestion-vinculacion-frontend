@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Activity } from "@/modules/activities/types/activity";
 import { fromKey, monthGrid, toKey } from "@/modules/calendar/lib/date";
 import { makeFormats, weekdayLabels } from "@/modules/calendar/lib/formats";
@@ -144,7 +145,7 @@ export default function MiniCalendar({
           onClick={() => shiftMonth(-1)}
           aria-label="Previous month"
         >
-          ‹
+          <ChevronLeft size={16}/>
         </button>
         <h2 className={styles["m-cal__title"]} aria-live="polite">
           {fmt.month.format(new Date(year, month, 1))}{" "}
@@ -156,7 +157,7 @@ export default function MiniCalendar({
           onClick={() => shiftMonth(1)}
           aria-label="Next month"
         >
-          ›
+          <ChevronRight size={16}/>
         </button>
       </header>
 

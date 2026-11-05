@@ -12,12 +12,22 @@
   width: 18rem;
   height: 100vh;
   padding: 1.5rem 1rem .5rem;
-  overflow-y: auto;
-  overflow-x: hidden;
+  /* Sin overflow: el modal del perfil se desborda con ancho fijo sin recortarse.
+     El scroll del menú vive en .sidebar__scroll. */
+  overflow: visible;
   background-color: var(--color-surface);
   border-right: 1px solid var(--color-border);
   transform: translateX(0);
   transition: transform 300ms ease-in-out;
+}
+
+/* Zona con scroll (header + nav): mantiene el scroll largo del menú sin que
+   el sidebar recorte el modal del perfil cuando está contraído. */
+.sidebar__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Estados del sidebar en móviles */
@@ -461,6 +471,14 @@
     justify-content: center;
   }
 
+  /* Modal del perfil: ancho fijo = footer expandido (18rem − 2×1rem),
+     desbordado sobre el contenido en vez de aplastarse a 4.5rem. */
+  .sidebar--collapsed .sidebar__footer-modal {
+    right: auto;
+    left: 0.25rem; /* 0.75rem (padding contraído) + 0.25rem = 1rem: alineado al expandido */
+    width: 16rem;
+  }
+
   /* AQUÍ: Cambiamos .sidebar__profile por .sidebar__profile-info para no ocultar el avatar */
   .sidebar--collapsed .sidebar__brand,
   .sidebar--collapsed .sidebar__item-content > span,
@@ -490,9 +508,12 @@
     left: 0;
     height: 100dvh;
     height: 100vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     box-shadow: 4px 0 24px var(--color-shadow);
+  }
+
+  /* El scroll es del wrapper; ahí también evita el overscroll de la página */
+  .sidebar__scroll {
+    overscroll-behavior: contain;
   }
 
   .sidebar--open {

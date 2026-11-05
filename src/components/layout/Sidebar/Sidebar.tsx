@@ -53,7 +53,7 @@ export default function Sidebar() {
           ${isCollapsed ? styles["sidebar--collapsed"] : ""}
         `}
       >
-        <div>
+        <div className={styles["sidebar__scroll"]}>
           <SidebarHeader
             isCollapsed={isCollapsed}
             onToggleCollapse={toggle}

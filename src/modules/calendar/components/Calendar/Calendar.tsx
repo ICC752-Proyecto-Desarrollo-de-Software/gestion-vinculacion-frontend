@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import { addDays, fromKey, startOfWeek, toKey } from "@/modules/calendar/lib/date";
@@ -174,7 +175,7 @@ export default function Calendar({
             onClick={() => shift(-1)}
             aria-label={`Previous ${view}`}
           >
-            ‹
+            <ChevronLeft size={18}/>
           </button>
           <button
             type="button"
@@ -182,7 +183,7 @@ export default function Calendar({
             onClick={() => shift(1)}
             aria-label={`Next ${view}`}
           >
-            ›
+            <ChevronRight size={18}/>
           </button>
         </div>
         <h2 className={styles.cal__title} aria-live="polite">

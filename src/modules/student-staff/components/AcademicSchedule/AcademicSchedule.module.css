@@ -197,7 +197,7 @@
   padding: 2rem 1rem;
 
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   text-align: center;
 }
 
