@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
 import ScheduleComment from "@/modules/student-staff/components/ScheduleComment/ScheduleComment";
+import ScheduleUploadModal from "@/modules/student-staff/components/ScheduleUploadModal/ScheduleUploadModal";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
@@ -11,6 +12,7 @@ import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { useMyAvailability } from "@/modules/student-staff/hooks/useMyAvailability";
 import { studentStaffApi } from "@/modules/student-staff/api";
+import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { SESSION_EXPIRED_MESSAGE } from "@/lib/api/errors";
 
@@ -33,6 +35,8 @@ export default function LaboranteDashboard() {
     setSchedule,
   } = useMyAvailability();
   const { date, setDate } = useCalendarState();
+  // Modal de carga de planilla (botón "Actualizar" del card de horario).
+  const [uploadOpen, setUploadOpen] = useState(false);
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
   const { activities, loading: loadingActivities, error: errorActivities } =
     useActivities(monthWindow(date));
@@ -52,6 +56,17 @@ export default function LaboranteDashboard() {
       setSchedule(updated);
     },
     [user, period.year, period.semester, setSchedule],
+  );
+
+  // Subida de planilla: primero aplica la respuesta del POST (cambio
+  // inmediato) y en seguida repite el GET como confirmación — la fuente de
+  // verdad es el backend, igual que al recargar la página.
+  const handleUploaded = useCallback(
+    async (updated: AcademicScheduleResponse) => {
+      setSchedule(updated);
+      await refresh();
+    },
+    [setSchedule, refresh],
   );
 
   // Elimina el comentario vía DELETE (deja `schedule_comments` en null).
@@ -97,6 +112,7 @@ export default function LaboranteDashboard() {
             loading={loading}
             error={error}
             onRefresh={() => void refresh()}
+            onUpdateClick={() => setUploadOpen(true)}
           />
         </div>
 
@@ -120,12 +136,22 @@ export default function LaboranteDashboard() {
           )}
           {!loading && !schedule && !error && (
             <p className={`${shared.card} ${styles["dashboard__comment-hint"]}`}>
-              Carga tu horario académico para agregar un comentario sobre tu
-              disponibilidad.
+              Usa “Actualizar” en la tarjeta de horario para cargar tu planilla
+              y poder agregar un comentario sobre tu disponibilidad.
             </p>
           )}
         </div>
       </div>
+
+      {/* Subida de planilla: la respuesta actualiza en memoria y un GET de
+          confirmación trae el horario tal como quedó en el backend. */}
+      <ScheduleUploadModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        year={period.year}
+        semester={period.semester}
+        onUploaded={handleUploaded}
+      />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import { UploadCloud, FileText } from "lucide-react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
@@ -14,39 +13,18 @@ import { StaffProfileCreate, StaffProfileStatus } from "@/modules/student-staff/
 import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
 import { studentStaffApi } from "@/modules/student-staff/api";
 import { getCurrentAcademicPeriod } from "@/modules/student-staff/lib/period";
+import { validateScheduleFile } from "@/modules/student-staff/lib/schedule-file";
+import ScheduleDropzone from "@/modules/student-staff/components/ScheduleDropzone/ScheduleDropzone";
 import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 import { routeForStaffStatus } from "@/modules/auth/staff-routes";
 
 import styles from "./page.module.css";
 import shared from "@/styles/shared.module.css";
 
-/** Límite de tamaño del archivo de horario (igual al hint del dropzone). */
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB
-
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
 function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
   const pad = (v: string) => v.padStart(2, "0");
   return `${draft.birth_year}-${pad(draft.birth_month ?? "")}-${pad(draft.birth_day ?? "")}`;
-}
-
-/**
- * Valida la planilla de horario antes de tocar el backend.
- *
- * El drag & drop ignora el `accept` del input, así que la comprobación de
- * extensión se hace acá. El backend acepta `.xlsx` y `.xls` (incluye las
- * exportaciones HTML de la Intranet guardadas como `.xls`).
- *
- * @returns Mensaje de error apto para la UI, o `null` si el archivo es válido.
- */
-function validateScheduleFile(file: File | null): string | null {
-  if (!file) return "Adjunta tu planilla de horario (.xlsx o .xls).";
-  if (!/\.(xlsx|xls)$/i.test(file.name)) {
-    return "Formato no soportado: sube tu horario en .xlsx o .xls.";
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    return "El archivo supera el máximo de 10MB.";
-  }
-  return null;
 }
 
 /**
@@ -58,6 +36,10 @@ function validateScheduleFile(file: File | null): string | null {
  *     sin los cuales `POST /student-staff/availability/upload` responde 403/404.
  *  2. Upload de la planilla de horario (.xlsx/.xls) con el periodo académico
  *     vigente derivado de la fecha actual (`getCurrentAcademicPeriod`).
+ *
+ * La validación del archivo (extensión/tamaño, también en drag & drop) vive
+ * en `ScheduleDropzone` → `lib/schedule-file.ts`; acá se re-valida al enviar
+ * por si el usuario nunca eligió archivo.
  *
  * Si la fase 2 falla después de crear el perfil, NO se re-intenta crear el
  * perfil (daría 409 por RUT/matrícula duplicados): se queda en esta página y
@@ -83,19 +65,20 @@ export default function OnboardingPaso3() {
   /** Estado devuelto por `createStaffProfile`; se reutiliza al navegar tras el reintento. */
   const [createdStatus, setCreatedStatus] = useState<StaffProfileStatus>("pendiente");
 
-  const setFileSafely = (next: File | null) => {
-    // Un archivo nuevo invalida la fase previa: si ya se creó el perfil pero
-    // el usuario cambió la planilla, el reintento debe subir la nueva.
-    const fileError = validateScheduleFile(next);
-    setFile(fileError ? null : next);
-    setErrors(fileError && next ? [fileError] : []);
+  /**
+   * Archivo válido del dropzone: lo guarda y limpia errores previos.
+   * Cambiar la planilla tras crear el perfil es válido: el reintento sube
+   * el archivo nuevo (el backend reemplaza los bloques del periodo).
+   */
+  const handleFile = (next: File) => {
+    setFile(next);
+    setErrors([]);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFileSafely(e.dataTransfer.files[0]);
-    }
+  /** Archivo rechazado (formato o tamaño): sin archivo y mensaje en pantalla. */
+  const handleFileError = (message: string) => {
+    setFile(null);
+    setErrors([message]);
   };
 
   const handleFinalizar = async () => {
@@ -194,39 +177,12 @@ export default function OnboardingPaso3() {
       </div>
 
       {/* Área de Drag and Drop (planilla de horario) */}
-      <div
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={handleDrop}
-        className={styles.page__dropzone}
-      >
-        <input
-          type="file"
-          accept=".xlsx,.xls"
-          className={styles["page__dropzone-input"]}
-          onChange={(e) => e.target.files && setFileSafely(e.target.files[0])}
-        />
-        <div className={styles["page__dropzone-icon"]}>
-          <UploadCloud size={24} />
-        </div>
-        {file ? (
-          <div className={styles["page__file-info"]}>
-            <FileText size={18} className={styles["page__file-icon"]} />
-            <span>{file.name}</span>
-          </div>
-        ) : (
-          <>
-            <p className={styles["page__dropzone-text"]}>
-              Arrastra tu archivo aquí o{" "}
-              <span className={styles["page__dropzone-link"]}>
-                búscalo en tu equipo
-              </span>
-            </p>
-            <p className={styles["page__dropzone-hint"]}>
-              Planilla de horario en .xlsx o .xls, hasta 10MB
-            </p>
-          </>
-        )}
-      </div>
+      <ScheduleDropzone
+        file={file}
+        onFile={handleFile}
+        onError={handleFileError}
+        disabled={submitting}
+      />
 
       {errors.length > 0 && (
         <div role="alert" className={styles.page__errors}>

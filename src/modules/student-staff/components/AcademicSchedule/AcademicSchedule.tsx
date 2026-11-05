@@ -123,8 +123,10 @@ interface AcademicScheduleProps {
   loading: boolean;
   /** Mensaje de fallo; `null` si no hubo errores (ni 404). */
   error: string | null;
-  /** Repite la consulta del periodo actual (botón "Actualizar"/"Reintentar"). */
+  /** Repite la consulta del periodo actual (botón "Reintentar" del error). */
   onRefresh: () => void;
+  /** Abre el modal para subir una nueva planilla (botón "Actualizar"). */
+  onUpdateClick: () => void;
 }
 
 export default function AcademicSchedule({
@@ -132,6 +134,7 @@ export default function AcademicSchedule({
   loading,
   error,
   onRefresh,
+  onUpdateClick,
 }: AcademicScheduleProps) {
   const rows = useMemo(
     () => (schedule ? buildRows(schedule.class_blocks) : []),
@@ -145,7 +148,7 @@ export default function AcademicSchedule({
         <h3 className={styles["academic-schedule__title"]}>
           Horario académico
         </h3>
-        <button type="button" onClick={onRefresh} className={shared["btn-secondary"]}>
+        <button type="button" onClick={onUpdateClick} className={shared["btn-secondary"]}>
           Actualizar
         </button>
       </div>

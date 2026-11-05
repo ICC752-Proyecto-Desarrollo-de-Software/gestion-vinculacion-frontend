@@ -1,0 +1,55 @@
+/* Modal de actualización de horario: contenido sobre el shell `Modal`
+   (components/ui/Modal). El dropzone aporta su propio módulo CSS. */
+
+.schedule-upload__title {
+  margin: 0 0 0.25rem;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.schedule-upload__period {
+  margin: 0 0 0.5rem;
+
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.schedule-upload__hint {
+  margin: 0 0 1rem;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+.schedule-upload__error {
+  margin: 0.75rem 0 0;
+
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.schedule-upload__footer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.schedule-upload__footer > * {
+  flex: 1;
+}
+
+.schedule-upload__cancel,
+.schedule-upload__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  cursor: pointer;
+}

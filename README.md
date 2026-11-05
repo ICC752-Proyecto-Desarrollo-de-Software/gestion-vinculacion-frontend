@@ -397,7 +397,8 @@ Módulo del perfil del laborante (espejo del backend `student_staff`):
 - `providers/onboarding-provider.tsx`: borrador del onboarding (localStorage)
 - `hooks/useStaffProfileCheck.ts`: estado del perfil (`sin_perfil`, `pendiente`, …)
 - `hooks/useMyAvailability.ts`: horario del periodo vigente (`schedule`, `loading`, `error`, `refresh`, `period`, `setSchedule`); lo usa `LaboranteDashboard` y baja por props a los cards
-- `components/*`: `OnboardingGate`, `PostLoginRedirect`, `LaboranteRequestList`, `FieldError`, `AcademicSchedule` (tabla de bloques), `ScheduleComment` (comentario con guardar/eliminar)
+- `components/*`: `OnboardingGate`, `PostLoginRedirect`, `LaboranteRequestList`, `FieldError`, `AcademicSchedule` (tabla de bloques + botón "Actualizar"), `ScheduleComment` (comentario con guardar/eliminar), `ScheduleDropzone` (dropzone de planilla compartido), `ScheduleUploadModal` (modal para re-subir la planilla)
+- `lib/schedule-file.ts`: validación de la planilla (`.xlsx`/`.xls`, ≤10MB) usada por el dropzone
 - `validation.ts`: reglas de los formularios (RUT, teléfono, fechas)
 - `types/student-profile.ts`: DTOs del perfil
 - `types/schedule.ts`: DTOs del horario (`ClassBlock`, `AcademicScheduleResponse`)
