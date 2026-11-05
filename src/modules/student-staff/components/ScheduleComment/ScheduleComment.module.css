@@ -125,26 +125,11 @@
   flex: 1;
 }
 
-/* Eliminar: ghost con tono danger */
-.schedule-comment__delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* "Eliminar" y "Sí, eliminar" usan `btn-danger` de shared: el color vive
+   allí para no empatar en especificidad (0,1,0) con btn-secondary y quedar
+   sujeto al orden de inyección de los CSS (bug: gris tras logout → login). */
 
-  color: var(--color-text-danger);
-
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
-}
-
-.schedule-comment__delete:hover {
-  border-color: var(--color-text-danger);
-  background: color-mix(in srgb, var(--color-text-danger) 8%, transparent);
-}
-
-/* Cancelar: ghost neutro */
+/* Cancelar / Modificar: ghost neutro */
 .schedule-comment__ghost {
   display: inline-flex;
   align-items: center;
@@ -154,7 +139,6 @@
 }
 
 
-.schedule-comment__delete:focus-visible,
 .schedule-comment__ghost:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -186,21 +170,6 @@
   line-height: 1.5;
 }
 
-/* Confirmar eliminación: sólido en tono danger (distinguido de "Cancelar").
-   Selector duplicado a propósito: (0,2,0) vence a btn-secondary (0,1,0)
-   sin depender del orden de imports. */
-.schedule-comment__confirm-delete.schedule-comment__confirm-delete {
-  border-color: var(--color-text-danger);
-  background-color: var(--color-text-danger);
-
-  color: var(--color-text-on-accent);
-}
-
-.schedule-comment__confirm-delete.schedule-comment__confirm-delete:hover {
-  border-color: var(--color-text-danger);
-  background-color: color-mix(in srgb, var(--color-text-danger) 85%, black);
-}
-
 /* Ajustes para pantallas pequeñas */
 @media (max-width: 480px) {
   .schedule-comment__card {
@@ -210,9 +179,7 @@
 
 /* Accesibilidad: movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
-  .schedule-comment__delete,
   .schedule-comment__ghost,
-  .schedule-comment__confirm-delete,
   .schedule-comment__help::after {
     transition: none;
   }

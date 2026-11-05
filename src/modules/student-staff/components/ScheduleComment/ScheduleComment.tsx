@@ -208,7 +208,7 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
                   type="button"
                   onClick={remove}
                   disabled={deleting}
-                  className={`${shared["btn-secondary"]} ${styles["schedule-comment__confirm-delete"]}`}
+                  className={shared["btn-danger"]}
                 >
                   {deleting ? "Eliminando…" : "Sí, eliminar"}
                 </button>
@@ -222,14 +222,14 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
                   setConfirming(true);
                   setError(null);
                 }}
-                className={`${shared["btn-secondary"]} ${styles["schedule-comment__delete"]}`}
+                className={shared["btn-danger"]}
               >
                 Eliminar
               </button>
               <button
                 type="button"
                 onClick={startEdit}
-                className={`${shared["btn-secondary"]} ${styles["schedule-comment__edit"]}`}
+                className={`${shared["btn-secondary"]} ${styles["schedule-comment__ghost"]}`}
               >
                 Modificar
               </button>
