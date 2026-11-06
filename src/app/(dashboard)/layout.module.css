@@ -7,7 +7,7 @@
   box-sizing: border-box;
   overflow: hidden;
 
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
 }
 
 /* Área de contenido situada junto al sidebar */

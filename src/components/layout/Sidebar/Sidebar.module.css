@@ -234,7 +234,7 @@
 /* ===== Modal emergente (Config & Cerrar sesión) ===== */
 .sidebar__footer-modal {
   position: absolute;
-  bottom: calc(100% - 1rem);
+  bottom: calc(100% + .05rem);
   left: 0;
   right: 0;
   background-color: var(--color-surface);
@@ -248,6 +248,35 @@
   z-index: 50;
 }
 
+.sidebar__theme-switch {
+  display: inline-flex;
+  justify-content: space-between;
+  padding: 0.625rem 1.5rem;
+  background-color: var(--color-bg);
+  width: 100%;
+  border-radius: 0.5rem;
+  min-height: 2.5rem;
+}
+
+.sidebar__theme-option {
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sidebar__theme-option:hover {
+  color: var(--color-text-primary);
+}
+
+.sidebar__theme-option--active {
+  color: var(--color-text-primary);
+}
+
 .sidebar__modal-item {
   display: flex;
   align-items: center;
@@ -256,6 +285,7 @@
   padding: 0.625rem 0.875rem;
   border: none;
   border-radius: 0.5rem;
+  min-height: 2.5rem;
   background-color: transparent;
   color: var(--color-text-secondary);
   font-family: var(--font-ui);

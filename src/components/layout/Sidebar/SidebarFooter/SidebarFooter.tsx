@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, Moon, Sun, Monitor } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
@@ -11,15 +11,54 @@ import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import { CONFIG_ITEM } from "../sidebar.config";
 import styles from "../Sidebar.module.css";
 
+const THEME_STORAGE_KEY = "vct.theme";
+const THEME_OPTIONS = [
+  { id: "light", label: "", icon: Sun },
+  { id: "dark", label: "", icon: Moon },
+  { id: "system", label: "", icon: Monitor },
+] as const;
+
+type ThemeMode = (typeof THEME_OPTIONS)[number]["id"];
+
+function applyTheme(theme: ThemeMode) {
+  if (typeof document === "undefined") return;
+
+  const root = document.documentElement;
+
+  if (theme === "system") {
+    root.removeAttribute("data-theme");
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(THEME_STORAGE_KEY, "system");
+    }
+    return;
+  }
+
+  root.setAttribute("data-theme", theme);
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }
+}
+
 export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const { session } = useAuth();
-  
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("system");
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Cierra el menú si se hace clic fuera de él
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+    const resolvedTheme =
+      savedTheme === "light" || savedTheme === "dark" || savedTheme === "system"
+        ? savedTheme
+        : "system";
+
+    setTheme(resolvedTheme);
+    applyTheme(resolvedTheme);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -39,6 +78,11 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
     }
   };
 
+  const handleThemeChange = (nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
+    applyTheme(nextTheme);
+  };
+
   if (!session) {
     return (
       <div className={styles["sidebar__footer"]}>
@@ -55,17 +99,25 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
     );
   }
 
-  // Obtiene la inicial del correo (o nombre) para el avatar
-  const initial = session.email 
-    ? session.email.charAt(0).toUpperCase() 
-    : "?";
+  const initial = session.email ? session.email.charAt(0).toUpperCase() : "?";
 
   return (
     <div className={styles["sidebar__footer"]} ref={menuRef}>
-      
-      {/* Modal / Menú emergente */}
       {isMenuOpen && (
         <div className={styles["sidebar__footer-modal"]}>
+          <div className={styles["sidebar__theme-switch"]} role="group" aria-label="Cambiar tema">
+            {THEME_OPTIONS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`${styles["sidebar__theme-option"]} ${theme === id ? styles["sidebar__theme-option--active"] : ""}`}
+                aria-pressed={theme === id}
+                onClick={() => handleThemeChange(id)}
+              >
+                <Icon size={18} />
+              </button>
+            ))}
+          </div>
           <Link
             href={CONFIG_ITEM.href}
             className={`${styles["sidebar__modal-item"]} ${pathname === CONFIG_ITEM.href ? styles["sidebar__modal-item--active"] : ""}`}
@@ -74,7 +126,7 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
             <Settings className={styles["sidebar__modal-icon"]} size={18} />
             <span>Configuración</span>
           </Link>
-          
+        
           <button
             type="button"
             onClick={handleLogout}
@@ -86,16 +138,13 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
         </div>
       )}
 
-      {/* Botón de Perfil */}
-      <button 
+      <button
         type="button"
         className={`${styles["sidebar__profile"]} ${styles["sidebar__profile--button"]}`}
         onClick={() => setIsMenuOpen(!isMenuOpen)}
         title={isCollapsed ? session.email : undefined}
       >
-        <div className={styles["sidebar__avatar"]}>
-          {initial}
-        </div>
+        <div className={styles["sidebar__avatar"]}>{initial}</div>
 
         {!isCollapsed && (
           <div className={styles["sidebar__profile-info"]}>
