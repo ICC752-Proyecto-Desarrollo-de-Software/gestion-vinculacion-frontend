@@ -1,22 +1,37 @@
 /* =================================================================atea
    1. CONTENEDOR PRINCIPAL Y ESTADOS
    ================================================================ */
-.sidebar {
+.sidebar__shell {
   position: sticky;
   top: 0;
+  align-self: flex-start;
+  z-index: 50;
+  --margin-sidebar: .5rem;
+  margin: var(--margin-sidebar);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0.5rem;
   z-index: 50;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;
-  width: 18rem;
-  height: 100vh;
-  padding: 1.5rem 1rem .5rem;
-  /* Sin overflow: el modal del perfil se desborda con ancho fijo sin recortarse.
-     El scroll del menú vive en .sidebar__scroll. */
+  width: 16rem;
+  height: calc(100vh - var(--margin-sidebar)*2);
+  max-height: calc(100dvh - var(--margin-sidebar)*2);
+  box-sizing: border-box;
+  padding: 1.5rem .5rem 0;
   overflow: visible;
-  background-color: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+
+  /*
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  */
+  
+  border-radius: 1rem;
+  
   transform: translateX(0);
   transition: transform 300ms ease-in-out;
 }
@@ -117,6 +132,10 @@
   background-color: var(--color-surface-focus);
 }
 
+.sidebar__item-button--active {
+  background-color: transparent;
+}
+
 /* Texto interno protegido contra saltos */
 .sidebar__item-content span,
 .sidebar__logout span {
@@ -197,7 +216,7 @@
 
 .sidebar__submenu-link--active {
   color: var(--color-text-primary);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-focus);
   font-weight: 700;
 }
 
@@ -210,7 +229,6 @@
   flex-direction: column;
   gap: 0.25rem;
   padding-top: .5rem;
-  border-top: 1px solid var(--color-border);
 }
 
 /* ===== Modal emergente (Config & Cerrar sesión) ===== */
@@ -280,7 +298,6 @@
   width: 100%;
   min-height: 3.5rem;
   padding: 0.5rem;
-  border: none;
   border-radius: 0.75rem;
   background-color: transparent;
   font-family: var(--font-ui);
@@ -469,6 +486,10 @@
 
   .sidebar--collapsed .sidebar__header {
     justify-content: center;
+  }
+
+  .sidebar--collapsed .sidebar__item-button--active {
+    background-color: var(--color-surface-focus);
   }
 
   /* Modal del perfil: ancho fijo = footer expandido (18rem − 2×1rem),

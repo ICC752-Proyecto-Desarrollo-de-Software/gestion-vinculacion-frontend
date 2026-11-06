@@ -46,28 +46,30 @@ export default function Sidebar() {
         <div className={styles["sidebar__overlay"]} onClick={() => setIsMobileOpen(false)} />
       )}
 
-      <aside
-        className={`
-          ${styles.sidebar} 
-          ${isMobileOpen ? styles["sidebar--open"] : styles["sidebar--closed"]} 
-          ${isCollapsed ? styles["sidebar--collapsed"] : ""}
-        `}
-      >
-        <div className={styles["sidebar__scroll"]}>
-          <SidebarHeader
-            isCollapsed={isCollapsed}
-            onToggleCollapse={toggle}
-          />
-          <SidebarNav
-            menuItems={menuItems}
-            isLoading={!isAuthenticated}
-            isCollapsed={isCollapsed}
-            expandIfCollapsed={expandIfCollapsed}
-          />
-        </div>
+      <div className={styles["sidebar__shell"]}>
+        <aside
+          className={`
+            ${styles.sidebar} 
+            ${isMobileOpen ? styles["sidebar--open"] : styles["sidebar--closed"]} 
+            ${isCollapsed ? styles["sidebar--collapsed"] : ""}
+          `}
+        >
+          <div className={styles["sidebar__scroll"]}>
+            <SidebarHeader
+              isCollapsed={isCollapsed}
+              onToggleCollapse={toggle}
+            />
+            <SidebarNav
+              menuItems={menuItems}
+              isLoading={!isAuthenticated}
+              isCollapsed={isCollapsed}
+              expandIfCollapsed={expandIfCollapsed}
+            />
+          </div>
 
-        <SidebarFooter isCollapsed={isCollapsed} />
-      </aside>
+          <SidebarFooter isCollapsed={isCollapsed} />
+        </aside>
+      </div>
     </>
   );
 }

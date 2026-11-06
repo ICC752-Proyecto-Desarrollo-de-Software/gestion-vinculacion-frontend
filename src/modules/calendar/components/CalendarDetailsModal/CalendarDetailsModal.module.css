@@ -14,18 +14,18 @@
   padding: 0;
   border: 0;
   border-radius: 14px;
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   line-height: 1.3;
-  box-shadow: 0 24px 60px var(--color-shadow);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 24px var(--color-shadow, rgba(15, 23, 42, 0.12));
   overflow-y: auto;
   animation: cal-rise 160ms ease-out;
 }
 
 .cal-dialog::backdrop {
-  background: var(--color-overlay);
-  animation: cal-fade 140ms ease-out;
+  background: transparent;
 }
 
 .cal-dialog__inner {

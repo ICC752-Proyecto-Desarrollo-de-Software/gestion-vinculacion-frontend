@@ -30,25 +30,24 @@ export default function DashboardLayout({
               >
                 {children}
               </AuthGuard>
-            </main>
 
-            {/* Footer del Dashboard */}
-            <footer className={styles["dashboard-layout__footer"]}>
-              <span>
-                © 2026 Universidad de La Frontera - Sistema de Vinculación
-              </span>
-              <div className={styles["dashboard-layout__footer-links"]}>
-                <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                  Soporte
-                </a>
-                <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                  Privacidad
-                </a>
-                <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                  Contacto
-                </a>
-              </div>
-            </footer>
+              <footer className={styles["dashboard-layout__footer"]}>
+                <span>
+                  © 2026 Universidad de La Frontera - Sistema de Vinculación
+                </span>
+                <div className={styles["dashboard-layout__footer-links"]}>
+                  <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                    Soporte
+                  </a>
+                  <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                    Privacidad
+                  </a>
+                  <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                    Contacto
+                  </a>
+                </div>
+              </footer>
+            </main>
           </div>
         </div>
       </ActivityDetailProvider>

@@ -10,21 +10,22 @@
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
+  box-shadow: 0 8px 24px var(--color-shadow, rgba(15, 23, 42, 0.12));
   border-radius: 14px;
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text-primary);
-  box-shadow: 0 24px 60px var(--color-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .activity-dialog::backdrop {
-  background: var(--color-overlay);
+  background: transparent;
 }
 
 .activity-dialog[open] {
   animation: activity-rise 160ms ease-out;
+  border: 1px solid var(--color-border);
 }
 
 .activity-dialog *,
