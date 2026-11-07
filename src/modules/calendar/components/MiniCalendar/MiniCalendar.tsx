@@ -120,6 +120,11 @@ export default function MiniCalendar({
               : fmt.dayLong.format(date)
           }
           onClick={() => {
+            if (count === 1 && onOpenDetails) {
+              onOpenDetails(dayItems[0]!);
+              return;
+            }
+
             setModal({ type: "day", key });
             onDayClick?.(new Date(date));
           }}

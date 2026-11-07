@@ -185,9 +185,9 @@
 
 .field__label {
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
 }
 
 .input {

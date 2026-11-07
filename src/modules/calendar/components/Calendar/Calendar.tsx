@@ -5,11 +5,16 @@ import type { Activity } from "@/modules/activities/types/activity";
 import { addDays, fromKey, startOfWeek, toKey } from "@/modules/calendar/lib/date";
 import { makeFormats } from "@/modules/calendar/lib/formats";
 import {
+  dayItemExtra,
+  detailMeta,
+  eventsOnDay,
   normalizeEvents,
+  whenText,
   type NormalizedEvent,
 } from "@/modules/calendar/lib/events";
 import { useNow } from "@/modules/calendar/hooks/useNow";
 import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/modules/calendar/lib/metrics";
+import CalendarDetailsModal from "@/modules/calendar/components/CalendarDetailsModal/CalendarDetailsModal";
 import MonthView from "./MonthView/MonthView";
 import TimeGrid from "./TimeGrid/TimeGrid";
 import styles from "./Calendar.module.css";
@@ -52,6 +57,8 @@ const VIEWS: { id: CalendarView; label: string }[] = [
   { id: "month", label: "Mes" },
 ];
 
+type ModalState = { type: "item"; item: NormalizedEvent; dayKey?: string } | { type: "day"; key: string } | null;
+
 export default function Calendar({
   events = NO_EVENTS,
   defaultView = "month",
@@ -71,6 +78,8 @@ export default function Calendar({
   const [innerDate, setInnerDate] = useState<Date>(() => initialDate ?? new Date());
   const [innerView, setInnerView] = useState<CalendarView>(defaultView);
   const [isViewMenuOpen, setIsViewMenuOpen] = useState(false);
+  const [modal, setModal] = useState<ModalState>(null);
+  const closeModal = useCallback(() => setModal(null), []);
 
   const view = viewProp ?? innerView;
   const date = dateProp ?? innerDate;
@@ -103,6 +112,12 @@ export default function Calendar({
     return Array.from({ length: weeks * 7 }, (_, i) => addDays(first, i - offset));
   }, [view, cursor, weekStartsOn]);
 
+  const byDay = useMemo(() => {
+    const map: Record<string, NormalizedEvent[]> = {};
+    for (const d of days) map[toKey(d)] = eventsOnDay(evs, toKey(d));
+    return map;
+  }, [days, evs]);
+
   /* ---- navigation ---- */
   const shift = (dir: 1 | -1) => {
     if (view === "month") {
@@ -121,7 +136,14 @@ export default function Calendar({
   const openEvent = (ev: NormalizedEvent) => {
     onOpenDetails?.(ev);
   };
-  const openMore = (d: Date) => openDay(d);
+  const openMore = (d: Date) => {
+    setModal({ type: "day", key: toKey(d) });
+  };
+
+  const itemModal = modal?.type === "item" ? modal : null;
+  const dayModal = modal?.type === "day" ? modal : null;
+  const backKey = itemModal?.dayKey;
+  const dayKey = dayModal?.key;
 
   const rootStyle = {
     height,
@@ -235,6 +257,52 @@ export default function Calendar({
           onOpenMore={openMore}
         />
       )}
+
+      {itemModal ? (
+        <CalendarDetailsModal
+          open
+          onClose={closeModal}
+          noun="actividad"
+          accent={itemModal.item.color}
+          focusKey={`t${itemModal.item.id}`}
+          heading={itemModal.item.title}
+          headingTag={whenText(itemModal.item, fmt).time || undefined}
+          meta={detailMeta(itemModal.item, fmt)}
+          description={itemModal.item.description}
+          onOpenDetails={
+            onOpenDetails
+              ? () => {
+                  closeModal();
+                  onOpenDetails(itemModal.item);
+                }
+              : undefined
+          }
+          onBack={backKey ? () => setModal({ type: "day", key: backKey }) : undefined}
+        />
+      ) : dayKey !== undefined ? (
+        <CalendarDetailsModal
+          open
+          onClose={closeModal}
+          noun="actividad"
+          focusKey={`d${dayKey}`}
+          heading={fmt.dayLongTitle.format(fromKey(dayKey))}
+          items={(byDay[dayKey] ?? []).map((t) => ({
+            id: t.id,
+            title: t.title,
+            color: t.color,
+            extra: dayItemExtra(t, fmt),
+            payload: t,
+          }))}
+          onOpenItem={(item) => {
+            if (onOpenDetails) {
+              closeModal();
+              onOpenDetails(item.payload);
+            } else {
+              setModal({ type: "item", item: item.payload, dayKey });
+            }
+          }}
+        />
+      ) : null}
     </section>
   );
 }
