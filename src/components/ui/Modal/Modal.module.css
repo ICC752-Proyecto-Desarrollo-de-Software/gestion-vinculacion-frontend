@@ -1,25 +1,28 @@
 /* Shared dialog shell. */
 
 .ui-dialog {
-  --dialog-accent: var(--color-accent);
   position: fixed;
   inset: 50% auto auto 50%;
   margin: 0;
+  box-sizing: border-box;
+
   transform: translate(-50%, -50%);
   left: 50%;
   top: 50%;
-  box-sizing: border-box;
+
   width: min(440px, calc(100vw - 32px));
-  max-height: 85vh;
+  height: auto;
+  max-height: none;
+
   padding: 0;
   border: 0;
-  border-top: 4px solid var(--dialog-accent);
-  border-radius: 14px;
   background: var(--color-bg);
+  box-shadow: 0 24px 60px var(--color-shadow);
+
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   line-height: 1.3;
-  box-shadow: 0 24px 60px var(--color-shadow);
+
   overflow-y: auto;
   animation: ui-dialog-rise 160ms ease-out;
 }
@@ -39,7 +42,7 @@
 }
 
 /* zero-specificity reset so single-class component rules can override background/color */
-:where(.ui-dialog) :where(button) {
+:where(.ui-dialog, .ui-dialog--structured) :where(button) {
   font: inherit;
   color: inherit;
   background: none;
@@ -48,7 +51,8 @@
   cursor: pointer;
 }
 
-.ui-dialog button:focus-visible {
+.ui-dialog button:focus-visible,
+.ui-dialog--structured button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
@@ -70,6 +74,87 @@
 .ui-dialog__close:hover {
   background: var(--color-hover);
   color: var(--color-text-primary);
+}
+
+/* ------------------------------------------------------------------
+   Variante estructurada: header fijo / body con scroll / footer fijo.
+   Se activa con `.ui-dialog--structured` (Modal la añade cuando hay title o footer,
+   incluso si el caller usa su propio `dialogClassName`: solo aporta layout, no aspecto).
+   ------------------------------------------------------------------ */
+
+.ui-dialog--structured {
+  /* Tope de altura: sin él el diálogo crecería con el contenido y nunca
+     habría scroll. `dvh` evita problemas con la barra del navegador móvil.
+     Un caller que ancla el diálogo con top + bottom (p. ej. SideSheet) pone
+     `--dialog-max-height: none` y deja que `inset` defina la altura. */
+  max-height: var(--dialog-max-height, calc(100dvh - 32px));
+  /* El scroll pasa del diálogo al body interno. */
+  overflow: hidden;
+}
+
+/* [open]: sin el guard, este `display` vencería al `display: none` que el UA
+   aplica a `dialog:not([open])` y el diálogo cerrado se vería como caja vacía. */
+.ui-dialog--structured[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-dialog--structured > .ui-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0; /* permite que la cadena flex encoja hasta el tope de altura */
+  padding: 0;
+}
+
+/* Header fijo: título + botón cerrar (no scrollea con el contenido). */
+.ui-dialog__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--dialog-header-padding, 16px 16px 12px 22px);
+}
+
+.ui-dialog__title {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* En la cabecera el botón de cerrar deja de ser absoluto y entra en la fila.
+   Dos clases > una: gana a `.ui-dialog__close` sin necesitar !important. */
+.ui-dialog__header .ui-dialog__close {
+  position: static;
+  flex: none;
+  margin-left: auto;
+}
+
+/* Único contenedor con scroll. */
+.ui-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0; /* obligatorio: sin esto el flex item no encoje y no scrollea */
+  overflow-y: auto;
+  /* Al llegar al tope del scroll no encadena a la página de atrás. */
+  overscroll-behavior: contain;
+  padding: var(--dialog-body-padding, 0 22px 16px);
+}
+
+/* Sin cabecera (solo footer + hideCloseButton) el body necesita aire arriba. */
+.ui-dialog__body:first-child {
+  padding-top: 22px;
+}
+
+/* Footer fijo. */
+.ui-dialog__footer {
+  flex: none;
+  padding: var(--dialog-footer-padding, 12px 22px 18px);
 }
 
 @keyframes ui-dialog-rise {

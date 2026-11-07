@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
-import { Montserrat, Roboto } from "next/font/google";
-import "./globals.css";
+import { Roboto } from "next/font/google";
 import { AuthProvider } from "@/modules/auth/providers/auth-provider";
-
-const montserrat = Montserrat({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
+import "./globals.css";
 
 const roboto = Roboto({
   weight: ["400", "500", "700", "900"],
@@ -30,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${roboto.variable}`}
+      className={`${roboto.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>

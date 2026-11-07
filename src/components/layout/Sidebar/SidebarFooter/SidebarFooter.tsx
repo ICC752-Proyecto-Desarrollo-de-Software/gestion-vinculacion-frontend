@@ -13,9 +13,9 @@ import styles from "../Sidebar.module.css";
 
 const THEME_STORAGE_KEY = "vct.theme";
 const THEME_OPTIONS = [
-  { id: "light", label: "", icon: Sun },
-  { id: "dark", label: "", icon: Moon },
-  { id: "system", label: "", icon: Monitor },
+  { id: "light", icon: Sun },
+  { id: "dark", icon: Moon },
+  { id: "system", icon: Monitor },
 ] as const;
 
 type ThemeMode = (typeof THEME_OPTIONS)[number]["id"];
@@ -106,7 +106,7 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
       {isMenuOpen && (
         <div className={styles["sidebar__footer-modal"]}>
           <div className={styles["sidebar__theme-switch"]} role="group" aria-label="Cambiar tema">
-            {THEME_OPTIONS.map(({ id, label, icon: Icon }) => (
+            {THEME_OPTIONS.map(({ id, icon: Icon }) => (
               <button
                 key={id}
                 type="button"

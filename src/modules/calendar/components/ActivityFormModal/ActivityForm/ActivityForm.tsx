@@ -6,8 +6,7 @@ import DegreeMultiselect from "@/modules/application-calls/components/DegreeMult
 import InviteLaborantes from "../InviteLaborantes/InviteLaborantes";
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
-import { CSSProperties, FormEvent, useState } from "react";
-import { X } from "lucide-react";
+import { CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./ActivityForm.module.css";
 import shared from "@/styles/shared.module.css";
 
@@ -59,15 +58,17 @@ function initialValues(slot?: CalendarSlot): FormValues {
 }
 
 export function ActivityForm({
+  id,
   slot,
-  titleId,
-  onCancel,
   onSubmit,
   showCallSection = false,
 }: {
+  /**
+   * Id del <form>. El botón «Guardar» vive en el footer fijo del Modal (fuera
+   * del <form>) y se enlaza con `<button type="submit" form={id}>`.
+   */
+  id: string;
   slot?: CalendarSlot;
-  titleId: string;
-  onCancel: () => void;
   /** Entrega la actividad y, si el usuario lo pidió, la intención de convocatoria. */
   onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
   /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */
@@ -75,10 +76,17 @@ export function ActivityForm({
 }) {
   const [values, setValues] = useState<FormValues>(() => initialValues(slot));
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   // Convocatoria (solo coordinador): `null` en `callDegrees` = todas las carreras.
   const [openCall, setOpenCall] = useState(false);
   const [callDegrees, setCallDegrees] = useState<number[] | null>(null);
+
+  // «Guardar» está en el footer fijo, así que el usuario puede pulsarlo con el
+  // formulario scrolleado hacia arriba: el error (al final del body) se lleva a la vista.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [error]);
 
   const update = (patch: Partial<FormValues>) => {
     setError(null);
@@ -141,16 +149,7 @@ export function ActivityForm({
     : `${values.endDate}T${values.endTime}`;
 
   return (
-    <form className={styles["activity-form"]} onSubmit={handleSubmit}>
-      <header className={styles["activity-form__head"]}>
-        <h2 id={titleId} className={styles["activity-form__title"]}>
-          Nueva Actividad
-        </h2>
-        <button type="button" className={styles["activity-form__close"]} onClick={onCancel} aria-label="Close">
-          <X />
-        </button>
-      </header>
-
+    <form id={id} className={styles["activity-form"]} onSubmit={handleSubmit}>
       <label className={shared.field}>
         <span className={shared["field__label"]}>Título</span>
         <input
@@ -305,16 +304,10 @@ export function ActivityForm({
       )}
 
       {error && (
-        <p role="alert" className={styles["activity-form__error"]}>
+        <p ref={errorRef} role="alert" className={styles["activity-form__error"]}>
           {error}
         </p>
       )}
-
-      <footer className={styles["activity-form__actions"]}>
-        <button type="submit" className={`${shared["btn-primary"]} ${styles["activity-btn"]}`}>
-          Guardar
-        </button>
-      </footer>
     </form>
   );
 }

@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId } from "react";
+import Modal from "@/components/ui/Modal/Modal";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import styles from "./ActivityFormModal.module.css";
+import shared from "@/styles/shared.module.css";
 import { ActivityForm } from "./ActivityForm/ActivityForm";
 
 /* ------------------------------------------------------------------ *
- *  Modal (native <dialog>: focus trap, Escape and inert background    *
- *  come from the browser)                                             *
+ *  Modal compartido (native <dialog>: focus trap, Escape and inert    *
+ *  background come from the browser). Aquí solo se aporta el título,  *
+ *  el botón «Guardar» del footer y el aspecto propio de este diálogo. *
  * ------------------------------------------------------------------ */
 export interface ActivityFormModalProps {
   open: boolean;
@@ -32,44 +35,36 @@ export default function ActivityFormModal({
   slot,
   showCallSection = false,
 }: ActivityFormModalProps) {
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+  // El <form> vive en el body con scroll, pero «Guardar» está en el footer fijo
+  // (fuera del <form>): se enlazan con el atributo `form`.
+  const formId = useId();
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles["activity-dialog"]}
-      aria-labelledby={titleId}
-      // fires for Escape too; ignored when we closed it ourselves
-      onClose={() => {
-        if (open) onClose();
-      }}
-      // pressing the dimmed backdrop (the dialog element itself) closes it
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Nueva Actividad"
+      dialogClassName={styles["activity-dialog"]}
+      footer={
+        <div className={styles["activity-dialog__actions"]}>
+          <button
+            type="submit"
+            form={formId}
+            className={`${shared["btn-primary"]} ${styles["activity-dialog__btn"]}`}
+          >
+            Guardar
+          </button>
+        </div>
+      }
     >
-      {/* mounted only while open, so every opening starts with a fresh form */}
-      {open && (
-        <ActivityForm
-          slot={slot}
-          titleId={titleId}
-          onCancel={onClose}
-          onSubmit={onSubmit}
-          showCallSection={showCallSection}
-        />
-      )}
-    </dialog>
+      {/* Modal monta los hijos solo mientras está abierto, así que cada apertura
+          empieza con un formulario limpio. */}
+      <ActivityForm
+        id={formId}
+        slot={slot}
+        onSubmit={onSubmit}
+        showCallSection={showCallSection}
+      />
+    </Modal>
   );
 }

@@ -1,49 +1,6 @@
-/* ---------- form ---------- */
 .activity-form {
   display: grid;
   gap: 16px;
-  padding: 22px;
-
-  width: 100%;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.activity-form__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.activity-form__title {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-.activity-form__close {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin: -4px -6px 0 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-lg);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.activity-form__close:hover {
-  background: var(--color-hover);
-  color: var(--color-text-primary);
 }
 
 .activity-row {
@@ -123,16 +80,4 @@
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-now);
-}
-
-.activity-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 4px;
-}
-
-.activity-btn {
-  display: inline-flex;
-  gap: 6px;
 }
