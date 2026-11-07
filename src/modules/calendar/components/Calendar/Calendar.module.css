@@ -91,28 +91,79 @@
 }
 
 .cal__views {
+  position: relative;
   display: inline-flex;
-  padding: 3px;
-  background: var(--color-hover);
+  align-items: center;
+  min-width: 120px;
+  height: 38px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
+  overflow: hidden;
 }
 
 .cal__view {
-  padding: 5px 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 8px 38px 8px 14px;
+  border: 0;
   border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
   font-weight: 500;
   font-size: var(--font-size-base);
-  color: var(--color-text-muted);
+  line-height: 1.2;
+  cursor: pointer;
 }
 
-.cal__view:hover {
+.cal__views:hover {
+  background-color: var(--color-hover);
+}
+
+.cal__view:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.cal__view option {
   color: var(--color-text-primary);
-}
-
-.cal__view[aria-pressed="true"] {
   background: var(--color-surface);
+}
+
+.cal__view-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.cal__view-chevron {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: var(--color-text-muted);
+  transition: transform 120ms ease;
+}
+
+.cal__view:focus + .cal__view-chevron,
+.cal__view:hover + .cal__view-chevron,
+.cal__view:active + .cal__view-chevron {
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
+}
+
+.cal__view:focus + .cal__view-chevron {
+  transform: rotate(180deg);
+}
+
+.cal__view:focus:not(:focus-visible) + .cal__view-chevron {
+  transform: rotate(0deg);
+}
+
+.cal__view:not(:focus):valid + .cal__view-chevron {
+  transform: rotate(0deg);
 }
 
 /* when onSlotClick is set, empty days are pressable */
@@ -153,4 +204,11 @@
 
 .cal-tg__col--today {
   background-color: color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
+
+.cal__new-activity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
