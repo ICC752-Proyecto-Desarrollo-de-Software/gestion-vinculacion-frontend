@@ -8,7 +8,6 @@
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import type {
   AcademicScheduleResponse,
-  AvailabilityCheckRequest,
   AvailabilityCheckResponse,
 } from "@/modules/student-staff/types/schedule";
 

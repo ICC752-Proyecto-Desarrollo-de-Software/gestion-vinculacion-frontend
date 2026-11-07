@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
@@ -20,8 +20,6 @@ import shared from "@/styles/shared.module.css";
 
 /** Aviso no bloqueante bajo el título (éxito parcial / duplicado). */
 type Notice = { tone: "warning" | "error"; text: string };
-
-const CALL_LIST_ERROR_TEXT = "No se pudo cargar el estado de convocatorias del calendario.";
 
 export default function CalendarioPage() {
   const { openActivityDetail } = useActivityDetail();
@@ -103,13 +101,6 @@ export default function CalendarioPage() {
       alert(msg);
     }
   };
-
-  const proximas = useMemo(() => {
-    const ahora = Date.now();
-    return activities
-      .filter((activity) => new Date(activity.start).getTime() >= ahora)
-      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
-  }, [activities]);
 
   return (
     <>

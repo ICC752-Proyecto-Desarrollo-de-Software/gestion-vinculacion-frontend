@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus } from "lucide-react";
 import type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";

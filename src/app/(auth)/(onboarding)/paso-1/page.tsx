@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
-import FieldError from "@/modules/student-staff/components/FieldError/FieldError";
+import FieldError from "@/components/ui/FieldError/FieldError";
 import {
   FIELD_IDS,
   STEP1_FIELDS,

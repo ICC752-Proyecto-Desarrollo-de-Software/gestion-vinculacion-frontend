@@ -15,7 +15,7 @@ import type { StudentStaffApi } from "./student-staff.types";
 import { createLogger } from "@/lib/api/logger";
 import { MOCK_DEGREES } from "@/modules/academics/api/academic.mock";
 import type { StaffProfileResponse } from "../types/student-profile";
-import type { AcademicScheduleResponse, AvailabilityCheckRequest, AvailabilityCheckResponse } from "../types/schedule";
+import type { AcademicScheduleResponse, AvailabilityCheckResponse } from "../types/schedule";
 
 const logger = createLogger("mock api");
 

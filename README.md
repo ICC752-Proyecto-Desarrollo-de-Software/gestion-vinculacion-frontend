@@ -10,8 +10,7 @@ build estático), **React 19**, **TypeScript**, **CSS Modules** y
 ## 1. Estructura del Proyecto
 
 El proyecto sigue una estructura modular orientada a dominio y organizada en
-capas. La convención completa está documentada en
-[repo-structure.md](repo-structure.md).
+capas.
 
 ```text
 gestion-vinculacion-frontend/
