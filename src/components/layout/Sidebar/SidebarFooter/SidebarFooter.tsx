@@ -20,20 +20,21 @@ const THEME_OPTIONS = [
 
 type ThemeMode = (typeof THEME_OPTIONS)[number]["id"];
 
+/** Resuelve la preferencia `system` a un tema concreto según el SO. */
+function resolveSystemTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function applyTheme(theme: ThemeMode) {
   if (typeof document === "undefined") return;
 
   const root = document.documentElement;
 
-  if (theme === "system") {
-    root.removeAttribute("data-theme");
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(THEME_STORAGE_KEY, "system");
-    }
-    return;
-  }
+  // `system` también escribe `data-theme`: CSS tiene una sola fuente de verdad
+  // (`:root[data-theme="dark"]`) y los logos lo leen igual que cualquier tema.
+  root.setAttribute("data-theme", theme === "system" ? resolveSystemTheme() : theme);
 
-  root.setAttribute("data-theme", theme);
   if (typeof window !== "undefined") {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }
@@ -58,6 +59,17 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
     setTheme(resolvedTheme);
     applyTheme(resolvedTheme);
   }, []);
+
+  // En modo `system` el tema sigue al SO en vivo (cambio de preferencia del sistema).
+  useEffect(() => {
+    if (theme !== "system" || typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = () => applyTheme("system");
+
+    mediaQuery.addEventListener?.("change", handleChange);
+    return () => mediaQuery.removeEventListener?.("change", handleChange);
+  }, [theme]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

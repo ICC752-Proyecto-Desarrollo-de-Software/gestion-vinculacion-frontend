@@ -5,7 +5,7 @@
   justify-content: space-between;
 
   padding: 1.25rem;
-  gap: .5rem;
+  gap: 1.2rem;
 
   background-color: var(--color-surface);
 
@@ -14,14 +14,14 @@
 }
 
 .kpi:hover {
-  background-color: var(--color-hover);
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
   cursor: pointer;
 }
 
 /* Encabezado: título e icono */
 .kpi__header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
@@ -31,10 +31,10 @@
   flex: 1;
   display: block;
 
-  font-family: var(--font-sans);
+  font-family: var(--font-ui);
 
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1rem;
   letter-spacing: 0.05em;  
@@ -46,16 +46,12 @@
 .kpi__icon {
   display: flex;
   align-items: center;
-  justify-content: end;
   flex-shrink: 0;
-
-  margin-left: auto;
-
+  margin-right: auto;
   padding: 0.75rem;
-
-  border-radius: 0.75rem;
+  color: var(--color-text-info);
   background-color: var(--color-surface-info);
-  color: var(--color-accent);
+  border-radius: 999px;
 }
 
 /* Contenedor del valor */
@@ -66,7 +62,7 @@
 /* Valor numérico o textual destacado */
 .kpi__value {
   color: var(--color-text-primary);
-  font-size: 2.75rem;
+  font-size: 2.25rem;
   font-weight: 500;
   line-height: 2.25rem;
 

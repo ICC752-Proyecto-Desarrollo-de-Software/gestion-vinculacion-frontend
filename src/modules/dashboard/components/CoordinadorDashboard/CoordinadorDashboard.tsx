@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import {
-  Building2,
+  GraduationCap,
   MapPin,
   Users,
   UserCheck,
@@ -16,11 +16,10 @@ import { useActivityDetail } from "@/modules/activities/providers/activity-detai
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import styles from "./CoordinadorDashboard.module.css";
-import shared from "@/styles/shared.module.css";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 
 const metricsData = [
-  { title: "Colegios visitados", value: 24, icon: Building2 },
+  { title: "Colegios visitados", value: 24, icon: GraduationCap },
   { title: "Comunas visitadas", value: 10, icon: MapPin },
   { title: "Laborantes mensuales", value: 300, icon: Users },
   { title: "Laborantes activos", value: 300, icon: UserCheck },
@@ -78,29 +77,6 @@ export default function CoordinadorDashboard() {
 
         {/* Columna derecha: accesos rápidos y calendario */}
         <div className={styles.dashboard__sidebar}>
-          <div className={styles["dashboard__sidebar-block"]}>
-            <div className={`${shared.card} ${styles["dashboard__quick-actions"]}`}>
-              <h3 className={styles["dashboard__section-title"]}>
-                Accesos Rápidos
-              </h3>
-              {canCreateActivity && (
-                <button
-                  type="button"
-                  className={`${styles.dashboard__button} ${shared["btn-primary"]}`}
-                >
-                  Crear Actividad
-                </button>
-              )}
-
-              <button
-                type="button"
-                className={`${styles.dashboard__button} ${shared["btn-secondary"]}`}
-              >
-                Obtener Informes
-              </button>
-            </div>
-          </div>
-
           <div className={styles["dashboard__sidebar-block"]}>
             <MiniCalendar
               events={activities}

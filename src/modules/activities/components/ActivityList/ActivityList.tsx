@@ -1,7 +1,6 @@
 import { Activity } from "../../types/activity";
 import ActivityCard from "../ActivityCard/ActivityCard";
 import styles from "./ActivityList.module.css";
-import shared from "@/styles/shared.module.css";
 
 interface ActivityListProps {
   title: string;
@@ -21,7 +20,7 @@ export default function ActivityList({
   onDetailsClick,
 }: ActivityListProps) {
   return (
-    <div className={`${shared.card} ${styles.container}`}>
+    <div className={`${styles.container}`}>
       {loading ? (
         <p className={styles.emptyMessage}>Cargando actividades…</p>
       ) : error ? (
@@ -37,6 +36,7 @@ export default function ActivityList({
                 title={activity.title}
                 type={activity.activityType}
                 location={activity.location}
+                color={activity.color}
                 onDetailsClick={() => onDetailsClick?.(activity)}
               />
             ))}

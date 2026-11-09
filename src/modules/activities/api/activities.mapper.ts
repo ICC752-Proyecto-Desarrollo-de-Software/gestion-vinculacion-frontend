@@ -45,6 +45,7 @@ export function toActivity(dto: ActivityDTO): Activity {
     end: toLocalCalendarString(endDate, isAllDay),
     description: dto.description ?? undefined,
     location: dto.location ?? undefined,
+    color: dto.color ?? undefined,
     attendees: dto.attendees ?? [],
     htmlLink: dto.html_link ?? undefined,
     activityType: dto.activity_type,

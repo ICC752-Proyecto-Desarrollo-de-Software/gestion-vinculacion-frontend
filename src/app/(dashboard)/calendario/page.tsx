@@ -105,11 +105,6 @@ export default function CalendarioPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className={shared["page__title"]}>
-            Calendario
-          </h1>
-        </div>
         {loading && (
           <span className="text-xs text-zinc-500 animate-pulse">
             Sincronizando actividades…

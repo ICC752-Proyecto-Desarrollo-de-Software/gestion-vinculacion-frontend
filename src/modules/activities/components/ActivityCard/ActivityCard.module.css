@@ -10,7 +10,7 @@
 }
 
 .activity:hover {
-  background-color: var(--color-hover);
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
 }
 
 /* Contenido: título y detalles */
@@ -24,22 +24,29 @@
 }
 
 .date {
+  --activity-color: var(--color-surface-info);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--color-border);
-  padding-right: 1rem;
+  padding: .5rem;
+  border-radius: .75rem;
   flex-shrink: 0;
+  background: color-mix(in srgb, var(--activity-color) 20%, var(--color-bg));
+  color: color-mix(in srgb, var(--activity-color) 75%, var(--color-text-primary));
+}
+
+.date:hover {
+  background: color-mix(in srgb, var(--activity-color) 28%, var(--color-bg));
 }
 
 .day {
   font-size: var(--font-size-xl);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: inherit;
 }
 
 .week-day {
   font-size: var(--font-size-base);
-  color: var(--color-text-muted);
+  color: inherit;
   min-width: 3.5rem;
 }
 

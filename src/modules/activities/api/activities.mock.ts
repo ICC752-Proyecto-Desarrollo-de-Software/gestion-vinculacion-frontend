@@ -52,6 +52,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: todayAt(10, 0),
       end_datetime: todayAt(11, 30),
       activity_type: "charla",
+      color: "#3b5bdb",
       attendees: ["ana.perez@ufromail.cl", "coordinador@ufrontera.cl"],
     },
     {
@@ -63,6 +64,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(DAY_MS),
       end_datetime: fromNow(DAY_MS + 2 * HOUR_MS),
       activity_type: "taller_vocacional",
+      color: "#2f9e6e",
       activity_payment: 20000,
       attendees: ["ana.perez@ufromail.cl", "laborante1@ufromail.cl"],
     },
@@ -75,6 +77,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(2 * DAY_MS),
       end_datetime: fromNow(2 * DAY_MS + 90 * MINUTE_MS),
       activity_type: "conversatorio",
+      color: "#d98a1c",
       attendees: ["ana.perez@ufromail.cl", "laborante2@ufromail.cl"],
     },
     {
@@ -86,6 +89,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(4 * DAY_MS),
       end_datetime: fromNow(4 * DAY_MS + 4 * HOUR_MS),
       activity_type: "feria",
+      color: "#d4509a",
       activity_payment: 15000,
       attendees: [
         "ana.perez@ufromail.cl",
@@ -102,6 +106,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(6 * DAY_MS),
       end_datetime: fromNow(6 * DAY_MS + 3 * HOUR_MS),
       activity_type: "conversatorio",
+      color: "#8a5cf5",
       activity_payment: 18000,
       attendees: ["ana.perez@ufromail.cl", "laborante3@ufromail.cl"],
     },
@@ -114,6 +119,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: todayAt(10, 30),
       end_datetime: todayAt(12, 30),
       activity_type: "pasantia",
+      color: "#e0564a",
       attendees: ["laborante1@ufromail.cl"],
     },
     {
@@ -125,6 +131,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       start_datetime: fromNow(DAY_MS + 10 * HOUR_MS + 30 * MINUTE_MS),
       end_datetime: fromNow(DAY_MS + 12 * HOUR_MS + 30 * MINUTE_MS),
       activity_type: "pasantia",
+      color: "#e0564a",
       attendees: ["laborante2@ufromail.cl"],
     },
   ];
@@ -181,7 +188,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
 
       items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
 
-      // La baja es lógica: el backend sigue devolviendo las canceladas.
+      // La baja es lógica: el backend sigue devoliendo las canceladas.
       return items
         .filter((e) => e.activity_status !== "cancelada")
         .map(toActivity);
