@@ -18,15 +18,16 @@
  * Cada facultad es un ítem expandible (colapsado por defecto) con checkbox
  * tri-estado: tildado si tiene todas sus carreras, indeterminado si algunas.
  *
- * Los datos salen de `academicApi.listDegrees` (mismo catálogo del onboarding).
+ * Los datos salen de `useAcademicCatalog` (catálogo compartido con el
+ * onboarding y el formulario de actividad, con caché por sesión).
  * No renderiza `<form>`: se usa dentro de uno (ActivityForm /
  * ConvocatoriaFormModal), por lo que los toggles son `type="button"`.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { academicApi, type Degree } from "@/modules/academics/api";
+import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
+import type { Degree } from "@/modules/academics/api";
 import styles from "./DegreeMultiselect.module.css";
 
 export interface DegreeMultiselectProps {
@@ -71,32 +72,11 @@ export default function DegreeMultiselect({
   disabled = false,
   legend = "Carreras destinatarias",
 }: DegreeMultiselectProps) {
-  const { user } = useAuth();
-  const [degrees, setDegrees] = useState<Degree[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { degrees, loading, error, reload } = useAcademicCatalog();
   /** Facultades abiertas en el árbol (colapsadas por defecto). */
   const [expandedFaculties, setExpandedFaculties] = useState<Set<number>>(
     new Set(),
   );
-
-  const load = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-    setError(null);
-    try {
-      setDegrees(await academicApi.listDegrees(user));
-    } catch (err: unknown) {
-      console.error("Error al cargar carreras:", err);
-      setError(err instanceof Error ? err.message : "No se pudieron cargar las carreras.");
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const allSelected = value === null;
   const selected = value ?? [];
@@ -161,7 +141,7 @@ export default function DegreeMultiselect({
       {!loading && error && (
         <p className={styles.deg__error} role="alert">
           {error}
-          <button type="button" className={styles.deg__retry} onClick={() => void load()}>
+          <button type="button" className={styles.deg__retry} onClick={() => void reload()}>
             Reintentar
           </button>
         </p>

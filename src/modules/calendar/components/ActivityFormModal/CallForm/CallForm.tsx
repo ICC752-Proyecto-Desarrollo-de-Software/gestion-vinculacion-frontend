@@ -1,9 +1,8 @@
 "use client";
 
-import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { academicApi, type Degree, type Faculty } from "@/modules/academics/api";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AcademicFilterGroup } from "../InviteLaborantes/AcademicFilterGroup";
+import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
 import shared from "@/styles/shared.module.css";
 import styles from "./CallForm.module.css";
 
@@ -15,46 +14,14 @@ interface CallFormProps {
 }
 
 export function CallForm({ open, value, onToggleOpen, onChange }: CallFormProps) {
-  const { user } = useAuth();
-  const [faculties, setFaculties] = useState<Faculty[]>([]);
-  const [degrees, setDegrees] = useState<Degree[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const {
+    faculties,
+    degrees,
+    loading: catalogLoading,
+    error: catalogError,
+  } = useAcademicCatalog();
   const [facultiesCollapsed, setFacultiesCollapsed] = useState(true);
   const [degreesCollapsed, setDegreesCollapsed] = useState(true);
-
-  useEffect(() => {
-    if (!user) {
-      setFaculties([]);
-      setDegrees([]);
-      return;
-    }
-
-    let cancelled = false;
-    setCatalogLoading(true);
-    setCatalogError(null);
-
-    void Promise.all([academicApi.listFaculties(user), academicApi.listDegrees(user)])
-      .then(([facultyList, degreeList]) => {
-        if (cancelled) return;
-        setFaculties(facultyList);
-        setDegrees(degreeList);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        console.error("Error al cargar catálogo académico para convocatoria:", err);
-        setCatalogError(
-          err instanceof Error ? err.message : "No se pudieron cargar las facultades y carreras.",
-        );
-      })
-      .finally(() => {
-        if (!cancelled) setCatalogLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
 
   const selectedDegreeSet = useMemo(() => new Set(value ?? []), [value]);
 

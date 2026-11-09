@@ -3,9 +3,11 @@
 /**
  * Decide a dónde va el usuario tras autenticarse.
  *
- * Vive en la capa `app` (no en `modules/auth`) porque necesita dos módulos a
- * la vez: la sesión de `auth` y el estado del perfil de `student-staff`. Así
- * `auth` no importa `student-staff` y no se crea un ciclo de dependencias.
+ * Vive en la capa `app` (no en `modules/auth`) porque decide el destino con
+ * dos datos transversales: la sesión de `auth` y el estado del perfil que
+ * publica `StaffStatusProvider` (`GET /student-staff/me`, montado en el
+ * layout raíz). Así `auth` no importa `student-staff` y no se crea un ciclo
+ * de dependencias.
  *
  * Reglas:
  *  - rol distinto de laborante (coordinador u otro) → `/` (dashboard).
@@ -17,7 +19,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useStaffProfileCheck } from "@/modules/student-staff/hooks/useStaffProfileCheck";
+import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 
 export default function PostLoginRedirect() {
   const router = useRouter();
@@ -27,7 +29,9 @@ export default function PostLoginRedirect() {
 
   // Laborantes: la ruta depende de si ya tienen perfil registrado
   // (GET /student-staff/me) → "sin_perfil" = formulario; si no, al dashboard.
-  const check = useStaffProfileCheck(isLaborante);
+  // Lee el estado compartido de `StaffStatusProvider` (layout raíz): no
+  // dispara una consulta propia.
+  const check = useStaffStatus();
 
   useEffect(() => {
     if (status !== "authenticated") return;

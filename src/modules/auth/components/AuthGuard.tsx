@@ -7,7 +7,7 @@
  * (Firebase + backend). Si no hay sesión válida, redirige a `/login`.
  *
  * Además enruta al laborante según el estado de su perfil
- * (`GET /student-staff/me`, vía `StaffStatusProvider`):
+ * (`GET /student-staff/me`, vía `StaffStatusProvider` del layout raíz):
  *  - `sin_perfil`  → `/paso-1` (formulario de registro).
  *  - `pendiente`   → `/status` (vista "en revisión").
  *  - `rechazado`   → `/status` (vista "rechazado").
@@ -30,10 +30,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "../providers/auth-provider";
-import {
-  StaffStatusProvider,
-  useStaffStatus,
-} from "../providers/staff-status-provider";
+import { useStaffStatus } from "../providers/staff-status-provider";
 import { routeForStaffStatus, shouldRedirect } from "../staff-routes";
 import { UserRole } from "../types/session";
 
@@ -70,14 +67,12 @@ export default function AuthGuard({
   requiredRole?: UserRole | UserRole[];
   fallback?: React.ReactNode;
 }) {
-  // El proveedor envuelve al guard para que este pueda leer el estado del
-  // perfil sin repetir la consulta en cada hijo (onboarding, /status, etc.).
+  // El estado del perfil lo publica `StaffStatusProvider` (layout raíz), que
+  // hace la consulta una sola vez por sesión; este guard solo lo lee.
   return (
-    <StaffStatusProvider>
-      <AuthGuardInner requiredRole={requiredRole} fallback={fallback}>
-        {children}
-      </AuthGuardInner>
-    </StaffStatusProvider>
+    <AuthGuardInner requiredRole={requiredRole} fallback={fallback}>
+      {children}
+    </AuthGuardInner>
   );
 }
 

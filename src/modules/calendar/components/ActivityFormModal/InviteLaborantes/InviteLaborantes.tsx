@@ -25,24 +25,13 @@ import { AcademicFilterGroup } from "./AcademicFilterGroup";
 import { LaboranteList } from "./LaboranteList";
 import { SelectedChips } from "./SelectedChips";
 import { useAcademicSelection } from "../hooks/useAcademicSelection";
-import { useAcademicCatalog } from "../hooks/useAcademicCatalog";
+import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
 import { useStaffAvailability } from "../hooks/useStaffAvailability";
 
 interface InviteLaborantesProps {
   startDateTime?: string;
   endDateTime?: string;
 }
-
-const MOCK_LABORANTES: StaffProfileResponse[] = [
-  { id_staff: 1, user_email: "camila.rojas@ufromail.cl", user_name: "Camila", user_lastname: "Rojas", status: "aprobado" },
-  { id_staff: 2, user_email: "diego.muñoz@ufromail.cl", user_name: "Diego", user_lastname: "Muñoz", status: "aprobado" },
-  { id_staff: 3, user_email: "fernanda.soto@ufromail.cl", user_name: "Fernanda", user_lastname: "Soto", status: "aprobado" },
-  { id_staff: 4, user_email: "ignacio.perez@ufromail.cl", user_name: "Ignacio", user_lastname: "Pérez", status: "aprobado" },
-  { id_staff: 5, user_email: "macarena.rios@ufromail.cl", user_name: "Macarena", user_lastname: "Ríos", status: "aprobado" },
-  { id_staff: 6, user_email: "rodrigo.fuentes@ufromail.cl", user_name: "Rodrigo", user_lastname: "Fuentes", status: "aprobado" },
-  { id_staff: 7, user_email: "sofia.herrera@ufromail.cl", user_name: "Sofía", user_lastname: "Herrera", status: "aprobado" },
-  { id_staff: 8, user_email: "valentina.castro@ufromail.cl", user_name: "Valentina", user_lastname: "Castro", status: "aprobado" },
-];
 
 function normalize(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -56,6 +45,7 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
   const [selected, setSelected] = useState<string[]>([]);
   const [laborantes, setLaborantes] = useState<StaffProfileResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const {
     faculties: catalogFaculties,
@@ -84,17 +74,20 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
 
   const load = useCallback(async () => {
     if (!user) {
-      setLaborantes(MOCK_LABORANTES);
+      setLaborantes([]);
+      setLoadError(null);
       return;
     }
 
     setLoading(true);
+    setLoadError(null);
     try {
       const all = await studentStaffApi.getAllStaff(user, ["aprobado"]);
       setLaborantes(all.filter((l) => l.status === "aprobado"));
     } catch (err: unknown) {
       console.error("Error al cargar laborantes:", err);
-      setLaborantes(MOCK_LABORANTES);
+      setLaborantes([]);
+      setLoadError("No se pudieron cargar los laborantes.");
     } finally {
       setLoading(false);
     }
@@ -284,6 +277,7 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
 
         <LaboranteList
           loading={loading}
+          error={loadError}
           filtered={filtered}
           selected={selected}
           onToggleLaborante={toggleLaborante}

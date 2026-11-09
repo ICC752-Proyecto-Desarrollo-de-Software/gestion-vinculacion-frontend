@@ -3,6 +3,8 @@ import styles from "./InviteLaborantes.module.css";
 
 export interface LaboranteListProps {
   loading: boolean;
+  /** Error al cargar la lista (mensaje a mostrar en lugar del estado vacío). */
+  error?: string | null;
   filtered: StaffProfileResponse[];
   selected: string[];
   onToggleLaborante: (email: string, checked: boolean) => void;
@@ -17,6 +19,7 @@ function displayName(laborante: StaffProfileResponse): string {
 
 export function LaboranteList({
   loading,
+  error,
   filtered,
   selected,
   onToggleLaborante,
@@ -27,7 +30,13 @@ export function LaboranteList({
     <div className={styles.inv__list} role="group" aria-label="Laborantes disponibles">
       {loading && <p className={styles.inv__hint}>Cargando laborantes…</p>}
 
-      {!loading && filtered.length === 0 && (
+      {!loading && error && (
+        <p className={styles.inv__hint} role="alert">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && filtered.length === 0 && (
         <p className={styles.inv__hint}>
           {laborantesLength === 0
             ? "No hay laborantes aprobados disponibles."

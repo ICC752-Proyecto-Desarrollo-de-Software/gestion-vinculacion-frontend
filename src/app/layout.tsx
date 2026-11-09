@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { AuthProvider } from "@/modules/auth/providers/auth-provider";
+import { StaffStatusProvider } from "@/modules/auth/providers/staff-status-provider";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -27,7 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
     >
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {/* Estado del perfil del laborante (`GET /student-staff/me`) una
+              sola vez por sesión, compartido por login, onboarding y
+              dashboard. */}
+          <StaffStatusProvider>{children}</StaffStatusProvider>
+        </AuthProvider>
       </body>
     </html>
   );
