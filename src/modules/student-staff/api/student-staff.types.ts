@@ -151,6 +151,19 @@ export interface StudentStaffApi {
   ): Promise<AvailabilityCheckResponse>;
 
   /**
+   * Consulta el horario completo y comentario de un laborante por ID.
+   *
+   * Se usa cuando el coordinador necesita mostrar observaciones del horario
+   * de un laborante individual sin depender del bulk check de disponibilidad.
+   */
+  getStaffAvailabilityById(
+    user: User,
+    staffId: number,
+    year: number,
+    semester: number,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
    * Obtiene la lista de todos los laborantes registrados.
    * Requiere permisos de coordinador.
    *

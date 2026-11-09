@@ -1,4 +1,4 @@
-import styles from "./InviteLaborantes.module.css";
+import styles from "./AcademicFilterGroup.module.css";
 
 export interface AcademicFilterGroupProps {
   title: string;
@@ -30,36 +30,36 @@ export function AcademicFilterGroup({
   emptyMessage,
 }: AcademicFilterGroupProps) {
   return (
-    <div className={styles.inv__filterGroup}>
-      <div className={styles.inv__filterHeader}>
+    <div className={styles["filter__group"]}>
+      <div className={styles["filter__header"]}>
         <button
           type="button"
-          className={styles.inv__filterToggle}
+          className={styles["filter__toggle"]}
           aria-expanded={!collapsed}
           onClick={onToggle}
         >
           <span>{title}</span>
-          <span className={styles.inv__filterCount}>({count})</span>
+          <span className={styles["filter__count"]}>({count})</span>
         </button>
-        <label className={styles.inv__filterAll}>
+        <label className={styles["filter__all"]}>
           <input type="checkbox" checked={allChecked} onChange={(e) => onToggleAll(e.target.checked)} />
           <span>Todas</span>
         </label>
       </div>
       {!collapsed && (
-        <div className={styles.inv__filterList}>
-          {loading && <p className={styles.inv__hint}>Cargando {title.toLowerCase()}…</p>}
+        <div className={styles["filter__list"]}>
+          {loading && <p className={styles.hint}>Cargando {title.toLowerCase()}…</p>}
           {!loading && error && (
-            <p className={styles.inv__hint} role="alert">
+            <p className={styles.hint} role="alert">
               {error}
             </p>
           )}
           {!loading && !error && options.length === 0 && (
-            <p className={styles.inv__hint}>{emptyMessage}</p>
+            <p className={styles.hint}>{emptyMessage}</p>
           )}
           {!loading && !error &&
             options.map((option) => (
-              <label key={option.id} className={styles.inv__filterItem}>
+              <label key={option.id} className={styles["filter__item"]}>
                 <input
                   type="checkbox"
                   checked={allChecked || selectedIds.includes(option.id)}

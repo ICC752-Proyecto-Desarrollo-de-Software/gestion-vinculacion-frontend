@@ -153,6 +153,98 @@ export function createStudentStaffMockApi(): StudentStaffApi {
     },
   ];
 
+  const completeScheduleSeed: Record<number, AcademicScheduleResponse> = {
+    1: {
+      id_schedule: 11,
+      schedule_id_staff: 1,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "Disponible solo en la tarde; no puede atender actividades antes de las 15:00.",
+      class_blocks: [
+        {
+          id_block: 1,
+          block_id_schedule: 11,
+          block_weekday: 2,
+          block_start_time: "09:00:00",
+          block_end_time: "10:30:00",
+          block_subject_name: "Programación II",
+          block_subject_code: "ICC210",
+        },
+      ],
+    },
+    3: {
+      id_schedule: 33,
+      schedule_id_staff: 3,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "La semana de evaluación no atiende actividades ni después de las 12:00.",
+      class_blocks: [
+        {
+          id_block: 3,
+          block_id_schedule: 33,
+          block_weekday: 3,
+          block_start_time: "11:00:00",
+          block_end_time: "12:30:00",
+          block_subject_name: "Didáctica",
+          block_subject_code: "PED120",
+        },
+      ],
+    },
+    5: {
+      id_schedule: 55,
+      schedule_id_staff: 5,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "Trae horario clínico en la tarde; solo disponible en horario de mañana por excepción.",
+      class_blocks: [
+        {
+          id_block: 5,
+          block_id_schedule: 55,
+          block_weekday: 2,
+          block_start_time: "15:00:00",
+          block_end_time: "17:00:00",
+          block_subject_name: "Anatomía",
+          block_subject_code: "MED310",
+        },
+      ],
+    },
+    7: {
+      id_schedule: 77,
+      schedule_id_staff: 7,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "Asiste a laboratorio temprano; no acepta actividades antes de las 10:30.",
+      class_blocks: [
+        {
+          id_block: 7,
+          block_id_schedule: 77,
+          block_weekday: 2,
+          block_start_time: "08:30:00",
+          block_end_time: "09:30:00",
+          block_subject_name: "Biología celular",
+          block_subject_code: "BIO110",
+        },
+      ],
+    },
+  };
+
+  /**
+   * Horario subido en esta sesión, por clave `${staffId}:${year}:${semester}`.
+   * Lo escribe `uploadAvailability` y lee `getMyAvailability` (equivalente a
+   * la tabla de horarios del backend).
+   */
+  const scheduleStore = new Map<string, AcademicScheduleResponse>();
+
+  /**
+   * Bloques ocupados del mock para probar la disponibilidad masiva.
+   *
+   * Todas las pruebas de ocupación caen en el mismo día fijo para que sea
+   * sencillo reproducir en la UI: 2026-11-05.
+   */
   const busyBlocksByStaffId = new Map<number, Array<{ start: string; end: string; subject_name: string; subject_code: string }>>([
     [1, [{ start: "2026-11-05T09:00:00", end: "2026-11-05T10:30:00", subject_name: "Programación II", subject_code: "ICC210" }]],
     [3, [{ start: "2026-11-05T11:00:00", end: "2026-11-05T12:30:00", subject_name: "Didáctica", subject_code: "PED120" }]],
@@ -173,11 +265,12 @@ export function createStudentStaffMockApi(): StudentStaffApi {
   };
 
   /**
-   * Horario subido en esta sesión, por clave `${staffId}:${year}:${semester}`.
-   * Lo escribe `uploadAvailability` y lee `getMyAvailability` (equivalente a
-   * la tabla de horarios del backend).
+   * La semilla de comentarios se inserta aquí para que nunca falle en runtime.
+   * Los horarios de ejemplo y los comentarios viven en la misma estructura.
    */
-  const scheduleStore = new Map<string, AcademicScheduleResponse>();
+  for (const [staffId, schedule] of Object.entries(completeScheduleSeed)) {
+    scheduleStore.set(`${Number(staffId)}:${schedule.schedule_year}:${schedule.schedule_semester}`, schedule);
+  }
 
   return {
     async getMyStaffProfile(user) {
@@ -347,6 +440,22 @@ export function createStudentStaffMockApi(): StudentStaffApi {
 
       // El backend elimina asignando `None` (nulo).
       schedule.schedule_comments = null;
+      return { ...schedule };
+    },
+
+    async getStaffAvailabilityById(user, staffId, year, semester) {
+      await user.getIdToken();
+      logger.debug("GET /student-staff/availability/staff/{staffId}");
+      await simulateLatency(250);
+
+      const schedule = scheduleStore.get(`${staffId}:${year}:${semester}`);
+      if (!schedule) {
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el laborante ${staffId} en el periodo ${year}-${semester}.`,
+        );
+      }
+
       return { ...schedule };
     },
 

@@ -19,14 +19,18 @@ import {
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { studentStaffApi } from "@/modules/student-staff/api";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
-import styles from "./InviteLaborantes.module.css";
-import shared from "@/styles/shared.module.css";
-import { AcademicFilterGroup } from "./AcademicFilterGroup";
-import { LaboranteList } from "./LaboranteList";
-import { SelectedChips } from "./SelectedChips";
+import { AcademicFilterGroup } from "./AcademicFilterGroup/AcademicFilterGroup";
+import { LaboranteList } from "./LaboranteList/LaboranteList";
+import { SelectedChips } from "./SelectedChips/SelectedChips";
 import { useAcademicSelection } from "../hooks/useAcademicSelection";
 import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
-import { useStaffAvailability } from "../hooks/useStaffAvailability";
+import { useStaffAvailability } from "@/modules/student-staff/hooks/useStaffAvailability";
+import { MessageSquareText } from "lucide-react";
+import { useStaffComments } from "@/modules/student-staff/hooks/useStaffComments";
+import { getCurrentAcademicPeriod } from "@/modules/student-staff/lib/period";
+
+import styles from "./InviteLaborantes.module.css";
+import shared from "@/styles/shared.module.css";
 
 interface InviteLaborantesProps {
   startDateTime?: string;
@@ -196,9 +200,35 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
     removeLaborante(selected[selected.length - 1]!);
   };
 
+  const getStaffComment = (laborante: StaffProfileResponse) => {
+    if (typeof laborante.id_staff !== "number") return null;
+    const comment = commentsByStaff.get(laborante.id_staff);
+    return comment && comment.trim() ? comment : null;
+  };
+
   const isBusy = (laborante: StaffProfileResponse) => {
     return typeof laborante.id_staff === "number" && busyStaffIds.has(laborante.id_staff);
   };
+
+  const activePeriod = useMemo(() => getCurrentAcademicPeriod(), []);
+
+  const staffIds = useMemo(
+    () =>
+      laborantes
+        .map((laborante) => laborante.id_staff)
+        .filter((id): id is number => typeof id === "number"),
+    [laborantes],
+  );
+
+  const {
+    commentsByStaff,
+    loading: commentsLoading,
+    error: commentsError,
+  } = useStaffComments({
+    staffIds,
+    year: activePeriod.year,
+    semester: activePeriod.semester,
+  });
 
   return (
     <fieldset className={shared.field}>
@@ -275,6 +305,16 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
           />
         </div>
 
+        {commentsError && (
+          <p className={styles.inv__hint} role="alert">
+            {commentsError}
+          </p>
+        )}
+
+        {commentsLoading && !busyLoading && (
+          <p className={styles.inv__hint}>Cargando comentarios…</p>
+        )}
+
         <LaboranteList
           loading={loading}
           error={loadError}
@@ -282,6 +322,7 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
           selected={selected}
           onToggleLaborante={toggleLaborante}
           onIsBusy={isBusy}
+          onGetComment={getStaffComment}
           laborantesLength={laborantes.length}
         />
       </div>

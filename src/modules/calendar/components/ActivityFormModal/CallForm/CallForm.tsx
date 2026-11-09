@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AcademicFilterGroup } from "../InviteLaborantes/AcademicFilterGroup";
+import { AcademicFilterGroup } from "../InviteLaborantes/AcademicFilterGroup/AcademicFilterGroup";
 import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
 import shared from "@/styles/shared.module.css";
 import styles from "./CallForm.module.css";

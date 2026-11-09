@@ -112,6 +112,18 @@ export const studentStaffHttpApi: StudentStaffApi = {
     });
   },
 
+  async getStaffAvailabilityById(user, staffId, year, semester) {
+    return await request<AcademicScheduleResponse>(`/student-staff/availability/staff/${staffId}`, {
+      user,
+      query: { year, semester },
+      errorMessages: {
+        403: "No tienes permisos para consultar el horario de este laborante",
+        401: SESSION_EXPIRED_MESSAGE,
+      },
+      fallbackMessage: "No se pudo cargar el horario del laborante",
+    });
+  },
+
   async getAllStaff(user, statuses) {
     // 1. Construir los parámetros de consulta (query params)
     const params = new URLSearchParams();
