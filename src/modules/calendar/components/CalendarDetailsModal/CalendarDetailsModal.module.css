@@ -18,9 +18,11 @@
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   line-height: 1.3;
-  border: 1px solid var(--color-border);
   box-shadow: 0 8px 24px var(--color-shadow, rgba(15, 23, 42, 0.12));
   overflow-y: auto;
+  /* Defensa: cualquier desborde futuro no muestra barra horizontal.
+   * El fix real es min-width: 0 en los <li> de la lista. */
+  overflow-x: hidden;
   animation: cal-rise 160ms ease-out;
 }
 
@@ -92,6 +94,9 @@
   font-weight: 650;
   letter-spacing: -0.01em;
   line-height: 1.25;
+  /* Fecha/palabra larga sin espacios: sin esto el h3 desborda y genera
+   * scroll horizontal en el diálogo. */
+  overflow-wrap: anywhere;
 }
 
 /* En modo detalle el margen lo pone el wrapper (reserva el botón de cierre). */
@@ -161,6 +166,13 @@
   list-style: none;
 }
 
+/* Sin esto el <li> (grid item) toma min-width: auto = min-content, que
+ * incluye el título entero en nowrap: la fila desborda el diálogo y aparece
+ * scroll horizontal. */
+.cal-dialog__list li {
+  min-width: 0;
+}
+
 .cal-dialog__item {
   display: flex;
   align-items: center;
@@ -183,8 +195,10 @@
   background: var(--activity-color);
 }
 
+/* Ancho = espacio restante tras el punto y la hora; al exceder, puntos
+ * suspensivos. flex-basis 0 evita que el contenido empuje la fila. */
 .cal-dialog__item-title {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   font-size: var(--font-size-base);
   overflow: hidden;
@@ -192,8 +206,10 @@
   text-overflow: ellipsis;
 }
 
+/* Nunca se comprime ni rompe línea: mantiene el gap uniforme con el título. */
 .cal-dialog__item-extra {
   flex: none;
+  white-space: nowrap;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }

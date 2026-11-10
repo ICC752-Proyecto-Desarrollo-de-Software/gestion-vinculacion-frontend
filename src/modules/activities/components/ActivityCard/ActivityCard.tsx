@@ -11,7 +11,6 @@ import {
 import { colorVars } from "@/modules/calendar/lib/colors";
 
 import styles from "./ActivityCard.module.css";
-import shared from "@/styles/shared.module.css";
 
 interface ActivityCardProps {
   date: string;
@@ -38,7 +37,7 @@ export default function ActivityCard({
     <button 
       type="button"
       onClick={onDetailsClick}
-      className={`${shared.card} ${styles.activity}`}
+      className={`${styles.activity}`}
     >
       <div className={styles.content}>
         <div

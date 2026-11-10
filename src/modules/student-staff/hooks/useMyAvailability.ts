@@ -9,9 +9,10 @@
  *
  * Lo usa `LaboranteDashboard`: de ahí el horario baja por props al card
  * `AcademicSchedule` y al de `ScheduleComment` (una sola petición para
- * toda la página). Expone además `period` y `setSchedule` para que el
- * comentario pueda mutarse (`PATCH`/`DELETE …/availability/comment`) sin
- * repetir el GET.
+ * toda la página). Orquesta además las mutaciones del comentario
+ * (`PATCH`/`DELETE …/availability/comment`) y el resultado de la subida de
+ * planilla, actualizando en memoria sin repetir el GET (salvo la
+ * confirmación de subida, que sí lo repite).
  *
  * Estados:
  *  - `loading`: petición en curso (arranca en `true` para no parpadear
@@ -22,11 +23,11 @@
  *    queda en `null`.
  *
  * @example
- * const { schedule, loading, error, refresh, period, setSchedule } = useMyAvailability();
+ * const { schedule, loading, error, refresh, period, saveComment, deleteComment, applyUploaded } = useMyAvailability();
  */
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { hasStatus } from "@/lib/api/errors";
+import { hasStatus, SESSION_EXPIRED_MESSAGE } from "@/lib/api/errors";
 import { studentStaffApi } from "../api";
 import { getCurrentAcademicPeriod } from "../lib/period";
 import type { AcademicScheduleResponse } from "../types/schedule";
@@ -43,10 +44,23 @@ type UseMyAvailabilityResult = {
   /** Periodo consultado (año + semestre): necesario para mutar ese mismo horario. */
   period: { year: number; semester: number };
   /**
-   * Sobrescribe el horario en memoria con la respuesta de una mutación
-   * (`PATCH`/`DELETE /availability/comment`): evita un refetch extra.
+   * Guarda (crea/edita) el comentario de disponibilidad (`PATCH`) y
+   * actualiza el horario en memoria con la respuesta del backend (sin
+   * refetch). Propaga errores al caller: exige sesión (`SESSION_EXPIRED_MESSAGE`)
+   * y `ScheduleComment` los muestra inline.
    */
-  setSchedule: (schedule: AcademicScheduleResponse | null) => void;
+  saveComment: (text: string) => Promise<void>;
+  /**
+   * Borra el comentario (`DELETE`, deja `schedule_comments` en `null`);
+   * mismas condiciones de sesión y propagación de errores que `saveComment`.
+   */
+  deleteComment: () => Promise<void>;
+  /**
+   * Aplica la respuesta de la subida de planilla (`POST`, cambio inmediato)
+   * y repite el `GET` de confirmación: el backend es la fuente de verdad,
+   * igual que al recargar la página.
+   */
+  applyUploaded: (schedule: AcademicScheduleResponse) => Promise<void>;
 };
 
 /**
@@ -96,12 +110,46 @@ export function useMyAvailability(
     await fetchSchedule();
   }, [fetchSchedule]);
 
+  const saveComment = useCallback(
+    async (text: string) => {
+      if (!user) throw new Error(SESSION_EXPIRED_MESSAGE);
+      const updated = await studentStaffApi.updateMyScheduleComment(
+        user,
+        year,
+        semester,
+        text,
+      );
+      setSchedule(updated);
+    },
+    [user, year, semester],
+  );
+
+  const deleteComment = useCallback(async () => {
+    if (!user) throw new Error(SESSION_EXPIRED_MESSAGE);
+    const updated = await studentStaffApi.deleteMyScheduleComment(
+      user,
+      year,
+      semester,
+    );
+    setSchedule(updated);
+  }, [user, year, semester]);
+
+  const applyUploaded = useCallback(
+    async (updated: AcademicScheduleResponse) => {
+      setSchedule(updated);
+      await fetchSchedule();
+    },
+    [fetchSchedule],
+  );
+
   return {
     schedule,
     loading,
     error,
     refresh,
     period: { year, semester },
-    setSchedule,
+    saveComment,
+    deleteComment,
+    applyUploaded,
   };
 }

@@ -4,18 +4,26 @@
   flex-direction: column;
   justify-content: space-between;
 
-  padding: 1.25rem;
-  gap: 1.2rem;
+  padding: 1.2rem;
+  gap: 1.75rem;
 
   background-color: var(--color-surface);
 
   /* Datos de UI → tipografía UI */
   font-family: var(--font-ui);
+
+  /* Animación */
+  transition: transform 250ms ease, box-shadow 250ms ease;
+
+  /* Evita conflictos visuales con otras tarjetas */
+  transform: scale(1);
 }
 
+
 .kpi:hover {
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
   cursor: pointer;
+  transform: scale(1.03);
+  z-index: 2;
 }
 
 /* Encabezado: título e icono */
@@ -49,8 +57,8 @@
   flex-shrink: 0;
   margin-right: auto;
   padding: 0.75rem;
-  color: var(--color-text-info);
-  background-color: var(--color-surface-info);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-muted);
   border-radius: 999px;
 }
 
@@ -65,9 +73,61 @@
   font-size: 2.25rem;
   font-weight: 500;
   line-height: 2.25rem;
+  padding-left: .25rem;
 
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+
+/* Comparación con el periodo anterior (opcional) */
+.kpi__delta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  margin-top: 0.375rem;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+/* Color del icono de tendencia por estado (la píldora del valor usa su propio fondo) */
+.kpi__delta--positive {
+  color: var(--color-text-success);
+}
+
+.kpi__delta--negative {
+  color: var(--color-text-danger);
+}
+
+.kpi__delta--neutral {
+  color: var(--color-text-muted);
+}
+
+.kpi__delta--positive .kpi__delta-value {
+  color: var(--color-text-success);
+  background-color: var(--color-surface-success);
+}
+
+.kpi__delta--negative .kpi__delta-value {
+  color: var(--color-text-danger);
+  background-color: var(--color-surface-danger);
+}
+
+.kpi__delta--neutral .kpi__delta-value {
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-muted);
+}
+
+.kpi__delta-value {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+}
+
+.kpi__delta-label {
+  color: var(--color-text-muted);
+  font-weight: 400;
 }
 
 /* Ajustes para pantallas pequeñas */

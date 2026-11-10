@@ -6,8 +6,9 @@
   --color-surface: #ffffff;
   --color-surface-focus: #dfe2e6;
   --color-surface-danger: #fef2f2;
+  --color-surface-success: #e6faf2;
   --color-surface-info: #e4ebf9;
-  --color-surface-muted: #e4e4e4;
+  --color-surface-muted: #e8edf3;
   --color-control: #e9eef6;
   --color-control-focus: #d7e2f3;
 
@@ -61,6 +62,7 @@
   --color-surface: #131314;
   --color-surface-focus: #2e3136;
   --color-surface-danger: #301d20;
+  --color-surface-success: #16332a;
   --color-surface-info: #19283a;
   --color-surface-muted: #2e2e2e;
   --color-control: #252e3d;
