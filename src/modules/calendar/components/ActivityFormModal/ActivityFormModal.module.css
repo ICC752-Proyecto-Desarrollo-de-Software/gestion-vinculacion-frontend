@@ -27,6 +27,15 @@
   animation: activity-rise 160ms ease-out;
 }
 
+/* El dropdown de InviteLaborantes se porta como hijo directo del <dialog>
+ * (position: absolute calculado en JS) y debe poder extenderse más allá del
+ * borde del modal sin recortarse. Los bordes redondeados siguen intactos:
+ * ningún hijo pinta fuera del diálogo salvo ese dropdown. Specificity doble
+ * para vencer a `.ui-dialog--structured { overflow: hidden }`. */
+.activity-dialog.activity-dialog {
+  overflow: visible;
+}
+
 .activity-dialog *,
 .activity-new {
   box-sizing: border-box;

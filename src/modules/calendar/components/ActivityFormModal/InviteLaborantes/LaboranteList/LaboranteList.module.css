@@ -14,15 +14,25 @@
   gap: 8px;
 }
 
+/* La fila es un <button>: se resetean los estilos nativos. El botón de
+ * comentario queda fuera de la fila (no se pueden anidar botones). */
 .item {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   align-items: flex-start;
   gap: 8px;
+  min-width: 0;
+  margin: 0;
   padding: 5px 4px;
+  border: 0;
   border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: var(--font-size-sm);
   line-height: 1.35;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -30,13 +40,27 @@
   background: var(--color-hover);
 }
 
-.item input {
+/* Teclado: el foco se ve en toda la fila. */
+.item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Avatar circular con la inicial del correo (mismo estilo que el sidebar). */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  width: 15px;
-  height: 15px;
-  margin: 2px 0 0;
-  accent-color: var(--color-accent);
-  cursor: pointer;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--color-brand-primary, #3b82f6);
+  color: #ffffff;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .item__text {
