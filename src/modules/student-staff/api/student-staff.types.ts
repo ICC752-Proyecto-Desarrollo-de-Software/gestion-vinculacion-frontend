@@ -5,6 +5,11 @@ import type {
   StaffProfileResponse,
   StaffProfileStatus,
 } from "@/modules/student-staff/types/student-profile";
+import type {
+  AcademicScheduleResponse,
+  AvailabilityCheckRequest,
+  AvailabilityCheckResponse,
+} from "@/modules/student-staff/types/schedule";
 
 /**
  * Contrato de la API del módulo `student-staff` (perfil del laborante).
@@ -41,6 +46,122 @@ export interface StudentStaffApi {
     user: User,
     profile: StaffProfileCreate,
   ): Promise<StaffProfileResponse>;
+
+  /**
+   * Sube la planilla de horario académico (.xlsx/.xls) del laborante autenticado.
+   *
+   * Requiere que el perfil de laborante YA exista (`POST /student-staff/profile`
+   * debe haberse completado antes): el backend valida el rol y el perfil.
+   * Reemplaza los bloques del periodo indicado (idempotente por año+semestre).
+   *
+   * @param file Planilla de horario en formato `.xlsx` o `.xls`.
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @param comments Comentarios opcionales sobre el horario.
+   * @returns El horario procesado con sus bloques extraídos.
+   * @throws {ApiError} Si el formato no es soportado (400), no hay perfil (404)
+   *                    o falla la red; con un mensaje apto para la UI.
+   *
+   * @example
+   * const schedule = await studentStaffApi.uploadAvailability(user, file, 2026, 1);
+   * schedule.class_blocks.length;
+   */
+  uploadAvailability(
+    user: User,
+    file: File,
+    year: number,
+    semester: number,
+    comments?: string,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
+   * Consulta el horario académico del laborante autenticado para un periodo.
+   *
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @returns El horario con sus bloques.
+   * @throws {ApiError} Con `status === 404` si aún no hay horario para el
+   *   periodo (el caller lo trata como "vacío", no como fallo); con un
+   *   mensaje apto para la UI para el resto de los errores.
+   *
+   * @example
+   * const schedule = await studentStaffApi.getMyAvailability(user, 2026, 1);
+   * schedule.class_blocks;
+   */
+  getMyAvailability(
+    user: User,
+    year: number,
+    semester: number,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
+   * Actualiza o agrega exclusivamente el comentario del horario del periodo.
+   *
+   * Requiere que YA exista un horario cargado para el periodo (el backend
+   * responde 404 si no hay planilla registrada).
+   *
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @param comment Nuevo comentario (máx. 500 caracteres según el backend).
+   * @returns El horario completo con el comentario actualizado.
+   * @throws {ApiError} Con `status === 404` si aún no hay horario para el
+   *   periodo; con un mensaje apto para la UI para el resto de los errores.
+   *
+   * @example
+   * const updated = await studentStaffApi.updateMyScheduleComment(user, 2026, 1, "Disponible tarde");
+   * updated.schedule_comments; // "Disponible tarde"
+   */
+  updateMyScheduleComment(
+    user: User,
+    year: number,
+    semester: number,
+    comment: string,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
+   * Elimina el comentario del horario del periodo (lo deja en `null`).
+   *
+   * Requiere que YA exista un horario cargado para el periodo.
+   *
+   * @param year Año académico (ej: 2026).
+   * @param semester Semestre académico (1 o 2).
+   * @returns El horario completo con el comentario en `null`.
+   * @throws {ApiError} Con `status === 404` si aún no hay horario para el
+   *   periodo; con un mensaje apto para la UI para el resto de los errores.
+   *
+   * @example
+   * const cleared = await studentStaffApi.deleteMyScheduleComment(user, 2026, 1);
+   * cleared.schedule_comments; // null
+   */
+  deleteMyScheduleComment(
+    user: User,
+    year: number,
+    semester: number,
+  ): Promise<AcademicScheduleResponse>;
+
+  /**
+   * Consulta la ocupación de laborantes para un rango horario.
+   *
+   * La respuesta marca `busy` para cada laborante que tiene al menos un
+   * bloque superpuesto con el intervalo solicitado.
+   */
+  checkStaffAvailability(
+    user: User,
+    request: AvailabilityCheckRequest,
+  ): Promise<AvailabilityCheckResponse>;
+
+  /**
+   * Consulta el horario completo y comentario de un laborante por ID.
+   *
+   * Se usa cuando el coordinador necesita mostrar observaciones del horario
+   * de un laborante individual sin depender del bulk check de disponibilidad.
+   */
+  getStaffAvailabilityById(
+    user: User,
+    staffId: number,
+    year: number,
+    semester: number,
+  ): Promise<AcademicScheduleResponse>;
 
   /**
    * Obtiene la lista de todos los laborantes registrados.

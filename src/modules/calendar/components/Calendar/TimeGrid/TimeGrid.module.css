@@ -17,6 +17,7 @@
 .cal-allday,
 .cal-tg__body {
   display: grid;
+  background-color: var(--color-surface);
 }
 
 .cal-tg__inner {
@@ -64,7 +65,6 @@
   align-items: center;
   gap: 2px;
   padding: 8px 0 6px;
-  border-left: 1px solid var(--color-line);
 }
 
 .cal-head__dow {
@@ -132,8 +132,7 @@
   align-items: flex-start;
   gap: 1px;
   padding: 3px 6px;
-  border-left: 3px solid var(--activity-color);
-  border-radius: 5px;
+  border-radius: .5rem;
   background: color-mix(in srgb, var(--activity-color) 20%, var(--color-bg));
   color: color-mix(in srgb, var(--activity-color) 70%, var(--color-text-primary));
   font-size: var(--font-size-xs);

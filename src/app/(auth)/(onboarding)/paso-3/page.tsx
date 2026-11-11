@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import { UploadCloud, FileText } from "lucide-react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
@@ -10,8 +9,12 @@ import {
   FIELD_LABELS,
   validateDraft,
 } from "@/modules/student-staff/validation";
-import { StaffProfileCreate } from "@/modules/student-staff/types/student-profile";
+import { StaffProfileCreate, StaffProfileStatus } from "@/modules/student-staff/types/student-profile";
+import type { AcademicScheduleResponse } from "@/modules/student-staff/types/schedule";
 import { studentStaffApi } from "@/modules/student-staff/api";
+import { getCurrentAcademicPeriod } from "@/modules/student-staff/lib/period";
+import { validateScheduleFile } from "@/modules/student-staff/lib/schedule-file";
+import ScheduleDropzone from "@/modules/student-staff/components/ScheduleDropzone/ScheduleDropzone";
 import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 import { routeForStaffStatus } from "@/modules/auth/staff-routes";
 
@@ -25,16 +28,26 @@ function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth
 }
 
 /**
- * Paso 3 del onboarding: documentación y envío final.
+ * Paso 3 del onboarding: documentación, horario y envío final.
  *
- * Al "Finalizar registro" revalida TODO el borrador (pasos 1 y 2), arma el
- * `StaffProfileCreate` completo y lo envía en una sola llamada a
- * `POST /student-staff/profile`. Si algún campo es inválido, muestra la lista
- * de errores y no llama al backend.
+ * El flujo de envío tiene DOS fases, en este orden (lo exige el backend):
  *
- * Con éxito: limpia el borrador, refresca el estado del perfil (nace en
- * `"pendiente"`) y manda directo a `/status` para que el laborante vea de
- * inmediato la pantalla de "en revisión" en vez del dashboard.
+ *  1. `POST /student-staff/profile` — crea el perfil y el rol "laborante",
+ *     sin los cuales `POST /student-staff/availability/upload` responde 403/404.
+ *  2. Upload de la planilla de horario (.xlsx/.xls) con el periodo académico
+ *     vigente derivado de la fecha actual (`getCurrentAcademicPeriod`).
+ *
+ * La validación del archivo (extensión/tamaño, también en drag & drop) vive
+ * en `ScheduleDropzone` → `lib/schedule-file.ts`; acá se re-valida al enviar
+ * por si el usuario nunca eligió archivo.
+ *
+ * Si la fase 2 falla después de crear el perfil, NO se re-intenta crear el
+ * perfil (daría 409 por RUT/matrícula duplicados): se queda en esta página y
+ * el botón pasa a "Reintentar subida de horario", que repite solo el upload.
+ *
+ * Al terminar: limpia el borrador, refresca el estado del perfil (nace en
+ * `"pendiente"` en el backend real) y navega según el estado devuelto
+ * (`routeForStaffStatus`): a `/status` si quedó "pendiente".
  */
 export default function OnboardingPaso3() {
   const router = useRouter();
@@ -44,12 +57,28 @@ export default function OnboardingPaso3() {
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  /**
+   * `true` cuando el perfil ya quedó creado en el backend y solo falta
+   * (o queda reintentar) la subida del horario.
+   */
+  const [profileCreated, setProfileCreated] = useState(false);
+  /** Estado devuelto por `createStaffProfile`; se reutiliza al navegar tras el reintento. */
+  const [createdStatus, setCreatedStatus] = useState<StaffProfileStatus>("pendiente");
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFile(e.dataTransfer.files[0]);
-    }
+  /**
+   * Archivo válido del dropzone: lo guarda y limpia errores previos.
+   * Cambiar la planilla tras crear el perfil es válido: el reintento sube
+   * el archivo nuevo (el backend reemplaza los bloques del periodo).
+   */
+  const handleFile = (next: File) => {
+    setFile(next);
+    setErrors([]);
+  };
+
+  /** Archivo rechazado (formato o tamaño): sin archivo y mensaje en pantalla. */
+  const handleFileError = (message: string) => {
+    setFile(null);
+    setErrors([message]);
   };
 
   const handleFinalizar = async () => {
@@ -58,8 +87,8 @@ export default function OnboardingPaso3() {
       return;
     }
 
-    // Revalida todo el borrador: si algo quedó inválido o vacío (ej. al volver
-    // atrás), ni siquiera se llama al backend.
+    // 1. Revalida todo el borrador (pasos 1 y 2): si algo quedó inválido o
+    //    vacío, ni siquiera se llama al backend.
     const fieldErrors = validateDraft(draft, ALL_FIELDS);
     if (Object.keys(fieldErrors).length > 0) {
       setErrors(
@@ -70,19 +99,51 @@ export default function OnboardingPaso3() {
       return;
     }
 
-    const profile: StaffProfileCreate = {
-      rut: draft.rut!.trim(),
-      birth_date: buildBirthDate(draft),
-      phone: draft.phone!.trim(),
-      enrollment_number: draft.enrollment_number!.trim(),
-      id_degree: draft.id_degree!,
-    };
+    // 2. El horario es obligatorio: sin planilla válida no se finaliza.
+    const fileError = validateScheduleFile(file);
+    if (fileError) {
+      setErrors([fileError]);
+      return;
+    }
 
     setSubmitting(true);
     setErrors([]);
+
+    // 3. Fase A: crear el perfil (solo la primera vez; el reintento la salta
+    //    porque el perfil ya existe en el backend).
+    if (!profileCreated) {
+      const profile: StaffProfileCreate = {
+        rut: draft.rut!.trim(),
+        birth_date: buildBirthDate(draft),
+        phone: draft.phone!.trim(),
+        enrollment_number: draft.enrollment_number!.trim(),
+        id_degree: draft.id_degree!,
+      };
+      try {
+        const created = await studentStaffApi.createStaffProfile(user, profile);
+        console.log("[onboarding] perfil creado", created.status); // TEMP: imprimir respuesta del backend
+        // Perfil creado: a partir de acá los reintentos NO lo re-crean.
+        setCreatedStatus(created.status);
+        setProfileCreated(true);
+      } catch (err) {
+        setErrors([err instanceof Error ? err.message : "No se pudo guardar tu perfil."]);
+        setSubmitting(false);
+        return;
+      }
+    }
+
+    // 4. Fase B: subir la planilla de horario con el periodo vigente.
     try {
-      const created = await studentStaffApi.createStaffProfile(user, profile);
-      console.log("[onboarding] perfil creado", created); // TEMP: imprimir respuesta del backend
+      const { year, semester } = getCurrentAcademicPeriod();
+      const schedule: AcademicScheduleResponse = await studentStaffApi.uploadAvailability(
+        user,
+        file!,
+        year,
+        semester,
+      );
+      console.log("[onboarding] horario cargado", schedule.id_schedule); // TEMP: imprimir respuesta del backend
+      console.log(schedule);
+
       clearDraft(); // Éxito: el borrador ya no se necesita
 
       // El estado del perfil acaba de pasar a "pendiente": refresca el
@@ -90,10 +151,17 @@ export default function OnboardingPaso3() {
       // el valor viejo ("sin_perfil") y nos devuelva al formulario.
       await refresh();
 
-      // De inmediato, a la pantalla de "en revisión" (`/status`).
-      router.replace(routeForStaffStatus(created.status));
+      // De inmediato, a la pantalla de estado (`/status` o dashboard según
+      // el estado que devolvió el backend; en mock nace "aprobado").
+      router.replace(routeForStaffStatus(createdStatus));
     } catch (err) {
-      setErrors([err instanceof Error ? err.message : "No se pudo guardar tu perfil."]);
+      // Fallo parcial: el perfil ya existe (fase A superada). Se queda en esta
+      // página y el botón ofrece reintentar SOLO la subida del horario.
+      setErrors([
+        err instanceof Error
+          ? err.message
+          : "No se pudo subir tu horario. Tu perfil ya quedó guardado; reintenta la subida.",
+      ]);
       setSubmitting(false);
     }
   };
@@ -103,44 +171,18 @@ export default function OnboardingPaso3() {
       <div className={styles.page__header}>
         <h2 className={styles.page__title}>Documentación inicial</h2>
         <p className={styles.page__description}>
-          Arrastra y suelta tu documento de habilitación o certificado para
-          finalizar tu perfil.
+          Sube tu planilla de horario académico (.xlsx o .xls) para completar
+          tu perfil de laborante.
         </p>
       </div>
 
-      {/* Área de Drag and Drop */}
-      <div
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={handleDrop}
-        className={styles.page__dropzone}
-      >
-        <input
-          type="file"
-          className={styles["page__dropzone-input"]}
-          onChange={(e) => e.target.files && setFile(e.target.files[0])}
-        />
-        <div className={styles["page__dropzone-icon"]}>
-          <UploadCloud size={24} />
-        </div>
-        {file ? (
-          <div className={styles["page__file-info"]}>
-            <FileText size={18} className={styles["page__file-icon"]} />
-            <span>{file.name}</span>
-          </div>
-        ) : (
-          <>
-            <p className={styles["page__dropzone-text"]}>
-              Arrastra tu archivo aquí o{" "}
-              <span className={styles["page__dropzone-link"]}>
-                búscalo en tu equipo
-              </span>
-            </p>
-            <p className={styles["page__dropzone-hint"]}>
-              PDF, DOCX o imágenes de hasta 10MB
-            </p>
-          </>
-        )}
-      </div>
+      {/* Área de Drag and Drop (planilla de horario) */}
+      <ScheduleDropzone
+        file={file}
+        onFile={handleFile}
+        onError={handleFileError}
+        disabled={submitting}
+      />
 
       {errors.length > 0 && (
         <div role="alert" className={styles.page__errors}>
@@ -158,7 +200,11 @@ export default function OnboardingPaso3() {
         disabled={submitting}
         className={`${styles["page__button"]} ${shared["btn-primary"]}`}
       >
-        {submitting ? "Guardando…" : "Finalizar registro"}
+        {submitting
+          ? "Guardando…"
+          : profileCreated
+            ? "Reintentar subida de horario"
+            : "Finalizar registro"}
       </button>
     </div>
   );

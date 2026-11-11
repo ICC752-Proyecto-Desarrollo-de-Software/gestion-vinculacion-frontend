@@ -21,6 +21,7 @@ export interface ActivityDTO {
   end_datetime: string; // ISO 8601
   activity_type: ActivityType;
   activity_status: ActivityStatus;
+  color?: string | null;
   activity_payment?: number | null;
   id_coordinator: number;
   coordinator_name?: string | null;
@@ -36,6 +37,7 @@ export interface ActivityCreateDTO {
   start_datetime: string; // ISO 8601
   end_datetime: string; // ISO 8601
   activity_type: ActivityType;
+  color?: string | null;
   attendees?: string[];
 }
 

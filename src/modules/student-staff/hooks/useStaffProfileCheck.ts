@@ -78,5 +78,15 @@ export function useStaffProfileCheck(enabled: boolean): StaffProfileCheck {
     void execute();
   }, [enabled, user, execute]);
 
+  // Sin sesión (o rol distinto de laborante): olvida el estado anterior. La
+  // instancia vive en el layout raíz y no se desmonta entre sesiones, así que
+  // sin este reinicio un segundo inicio de sesión leería el estado viejo.
+  useEffect(() => {
+    if (enabled) return;
+    started.current = false;
+    setState("idle");
+    setProfileStatus(null);
+  }, [enabled]);
+
   return { state, profileStatus, refresh: execute };
 }

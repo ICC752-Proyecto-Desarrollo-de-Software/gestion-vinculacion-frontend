@@ -6,7 +6,7 @@ import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { routeForStaffStatus } from "@/modules/auth/staff-routes";
-import { useStaffProfileCheck } from "@/modules/student-staff/hooks/useStaffProfileCheck";
+import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 import { useRouter } from "next/navigation";
 
 import styles from "./LoginForm.module.css";
@@ -27,8 +27,9 @@ export default function LoginForm() {
 
   // Laborantes: la ruta depende del estado del perfil (GET /student-staff/me):
   // "sin_perfil" = formulario; "pendiente"/"rechazado" = vista /status;
-  // "aprobado" = dashboard.
-  const check = useStaffProfileCheck(status === "authenticated" && isLaborante);
+  // "aprobado" = dashboard. El estado lo publica `StaffStatusProvider`
+  // (layout raíz): una sola petición por sesión para toda la app.
+  const check = useStaffStatus();
 
   useEffect(() => {
     if (check.state === "error") {

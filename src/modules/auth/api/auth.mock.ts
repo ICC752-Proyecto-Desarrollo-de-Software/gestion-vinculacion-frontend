@@ -8,6 +8,7 @@
  */
 
 import { simulateLatency } from "@/lib/api/mock";
+import { MOCK_SESSION_EMAIL, MOCK_SESSION_ROLE } from "@/lib/api/config";
 
 import type { AuthApi } from "./auth.types";
 import { createLogger } from "@/lib/api/logger";
@@ -22,11 +23,10 @@ export function createAuthMockApi(): AuthApi {
       await simulateLatency(500);
 
       // Payload igual al del backend real (UserResponse no envía `status`).
-      // Cambia el email para probar el rechazo.
       return {
-        email: "ana.perez@ufromail.cl",
-        name: "Ana Perez",
-        role: "laborante",
+        email: MOCK_SESSION_EMAIL,
+        name: MOCK_SESSION_ROLE === "coordinador" ? "Ana Perez" : "Ana Laborante",
+        role: MOCK_SESSION_ROLE,
       };
     },
   };

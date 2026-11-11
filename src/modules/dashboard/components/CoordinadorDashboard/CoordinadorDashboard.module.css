@@ -38,29 +38,6 @@
   min-width: 0;
 }
 
-.dashboard__section-title {
-  font-size: var(--font-size-base);
-  line-height: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin-top: 0;
-  margin-bottom: 0.75rem;
-}
-
-/* Metrics cards */
-.dashboard__metrics-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-/* Tablet: two metric cards per row */
-@media (min-width: 640px) {
-  .dashboard__metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* Desktop: main content gets 2/3, sidebar gets 1/3 */
 @media (min-width: 1280px) {
   .dashboard__grid {
@@ -75,34 +52,4 @@
 .dashboard__sidebar-block {
   display: flex;
   flex-direction: column;
-}
-
-.dashboard__quick-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 1.25rem;
-}
-
-.dashboard__button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.dashboard__button--secondary {
-  background-color: var(--color-surface-info);
-  color: var(--color-brand-primary);
-  border-color: var(--color-border-focus);
-}
-
-.dashboard__button--secondary:hover {
-  background-color: var(--color-surface-info);
-}
-
-.dashboard__button-icon {
-  color: var(--color-brand-primary);
 }

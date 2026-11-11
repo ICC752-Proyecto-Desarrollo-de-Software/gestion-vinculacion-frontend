@@ -1,56 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
+import { useUpcomingActivities } from "@/modules/activities/hooks/useUpcomingActivities";
 import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
+import ScheduleComment from "@/modules/student-staff/components/ScheduleComment/ScheduleComment";
+import ScheduleUploadModal from "@/modules/student-staff/components/ScheduleUploadModal/ScheduleUploadModal";
 import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
+import { useMyAvailability } from "@/modules/student-staff/hooks/useMyAvailability";
 
+import shared from "@/styles/shared.module.css";
 import styles from "./LaboranteDashboard.module.css";
-import AnotacionesSection from "@/modules/student-staff/components/AnotationsSection/AnotationsSection";
-
-const anotacionesIniciales = [
-  { id: 1, texto: "En noviembre tengo disponibilidad adicional los viernes." },
-  {
-    id: 2,
-    texto: "Aunque los miércoles no tengo clases, ocupo ese día para trabajar.",
-  },
-];
 
 export default function LaboranteDashboard() {
   // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
   const { openActivityDetail } = useActivityDetail();
-  const [anotaciones, setAnotaciones] = useState(anotacionesIniciales);
+  // Horario del periodo vigente: fuente única para el card de horario y el
+  // de comentario (una sola petición GET para toda la página). Las
+  // mutaciones del comentario y la subida de planilla viven en el hook
+  // (capa `student-staff`), no en esta vista.
+  const {
+    schedule,
+    loading,
+    error,
+    refresh,
+    period,
+    saveComment,
+    deleteComment,
+    applyUploaded,
+  } = useMyAvailability();
   const { date, setDate } = useCalendarState();
+  // Modal de carga de planilla (botón "Actualizar" del card de horario).
+  const [uploadOpen, setUploadOpen] = useState(false);
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
-  const { activities, loading, error } = useActivities(monthWindow(date));
-
-  const eliminarAnotacion = (id: number) => {
-    setAnotaciones(anotaciones.filter((nota) => nota.id !== id));
-  };
-
-  const agregarAnotacion = () => {
-    const nuevaNota = {
-      id: Date.now(),
-      texto: "Nueva anotación de disponibilidad registrada.",
-    };
-    setAnotaciones([...anotaciones, nuevaNota]);
-  };
-
-  // "Próximas": las del rango del mes que aún no empezaron, en orden ascendente.
-  const proximas = useMemo(() => {
-    const ahora = Date.now();
-    return activities
-      .filter((activity) => new Date(activity.start).getTime() >= ahora)
-      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
-  }, [activities]);
-
+  const { activities, loading: loadingActivities, error: errorActivities } =
+    useActivities(monthWindow(date));
+  // "Próximas": regla de negocio de `activities` (compartida con el
+  // dashboard del coordinador, sin duplicar el filtrado aquí).
+  const proximas = useUpcomingActivities(activities);
 
   return (
-     <div className={styles.dashboard}>
+    <div className={styles.dashboard}>
       <h2 className={styles.dashboard__title}>Inicio</h2>
 
       <div className={styles.dashboard__grid}>
@@ -59,33 +53,60 @@ export default function LaboranteDashboard() {
           <ActivityList
             title={"Próximas actividades"}
             activities={proximas}
-            loading={loading}
-            error={error}
+            loading={loadingActivities}
+            error={errorActivities}
             onDetailsClick={(activity) => {
               if (activity.id !== undefined) {
                 openActivityDetail(activity.id);
               }
             }}
           />
-          
-          <HorarioAcademico />
+
+          <HorarioAcademico
+            schedule={schedule}
+            loading={loading}
+            error={error}
+            onRefresh={() => void refresh()}
+            onUpdateClick={() => setUploadOpen(true)}
+          />
         </div>
 
         {/* Columna Derecha (Ocupa 1 columna) */}
-        <div className={styles.dashboard__sidebar}>
+        <div className={styles["dashboard__sidebar"]}>
           <MiniCalendar
             events={activities}
             date={date}
             onDateChange={setDate}
             onOpenDetails={(ev) => openActivityDetail(ev.id)}
           />
-          <AnotacionesSection
-            anotaciones={anotaciones}
-            onDelete={eliminarAnotacion}
-            onAddClick={agregarAnotacion}
-          />
+
+          {/* Comentario: solo con horario cargado; sin horario (404) el
+              backend rechazaría PATCH/DELETE, así que se ofrece subirlo. */}
+          {!loading && schedule && (
+            <ScheduleComment
+              comment={schedule.schedule_comments}
+              onSave={saveComment}
+              onDelete={deleteComment}
+            />
+          )}
+          {!loading && !schedule && !error && (
+            <p className={`${shared.card} ${styles["dashboard__comment-hint"]}`}>
+              Usa “Actualizar” en la tarjeta de horario para cargar tu planilla
+              y poder agregar un comentario sobre tu disponibilidad.
+            </p>
+          )}
         </div>
       </div>
+
+      {/* Subida de planilla: `applyUploaded` aplica la respuesta en memoria
+          y repite el GET de confirmación con el backend. */}
+      <ScheduleUploadModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        year={period.year}
+        semester={period.semester}
+        onUploaded={applyUploaded}
+      />
     </div>
   );
 }

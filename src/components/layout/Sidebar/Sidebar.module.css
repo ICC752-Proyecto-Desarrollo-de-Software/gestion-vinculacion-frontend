@@ -1,23 +1,48 @@
 /* =================================================================atea
    1. CONTENEDOR PRINCIPAL Y ESTADOS
    ================================================================ */
-.sidebar {
+.sidebar__shell {
   position: sticky;
   top: 0;
+  align-self: flex-start;
+  z-index: 50;
+  --margin-sidebar: .5rem;
+  margin: var(--margin-sidebar);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0.5rem;
   z-index: 50;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;
-  width: 18rem;
-  height: 100vh;
-  padding: 1.5rem 1rem .5rem;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background-color: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  width: 16rem;
+  height: calc(100vh - var(--margin-sidebar)*2);
+  max-height: calc(100dvh - var(--margin-sidebar)*2);
+  box-sizing: border-box;
+  padding: 1.5rem .5rem 0;
+  overflow: visible;
+
+  /*
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  */
+  
+  border-radius: 1rem;
+  
   transform: translateX(0);
   transition: transform 300ms ease-in-out;
+}
+
+/* Zona con scroll (header + nav): mantiene el scroll largo del menú sin que
+   el sidebar recorte el modal del perfil cuando está contraído. */
+.sidebar__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Estados del sidebar en móviles */
@@ -68,7 +93,7 @@
   width: 100%;
   padding: 0.625rem 0.875rem;
   border: none;
-  border-radius: 0.75rem;
+  border-radius: 999px;
   background-color: transparent;
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
@@ -104,7 +129,12 @@
 }
 
 .sidebar__link--active {
+  color: var(--color-text-primary);
   background-color: var(--color-surface-focus);
+}
+
+.sidebar__item-button--active {
+  background-color: transparent;
 }
 
 /* Texto interno protegido contra saltos */
@@ -166,8 +196,8 @@
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 999px;
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
   font-weight: 500;
@@ -187,7 +217,7 @@
 
 .sidebar__submenu-link--active {
   color: var(--color-text-primary);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-focus);
   font-weight: 700;
 }
 
@@ -199,18 +229,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
+  padding-top: .5rem;
 }
 
 /* ===== Modal emergente (Config & Cerrar sesión) ===== */
 .sidebar__footer-modal {
   position: absolute;
-  bottom: calc(100% - 1rem);
+  bottom: calc(100% + .05rem);
   left: 0;
   right: 0;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   box-shadow: 0 4px 12px var(--color-shadow, rgba(0, 0, 0, 0.1));
   padding: 0.5rem;
@@ -218,6 +246,35 @@
   flex-direction: column;
   gap: 0.25rem;
   z-index: 50;
+}
+
+.sidebar__theme-switch {
+  display: inline-flex;
+  justify-content: space-between;
+  padding: 0.625rem 1.5rem;
+  background-color: var(--color-bg);
+  width: 100%;
+  border-radius: 0.5rem;
+  min-height: 2.5rem;
+}
+
+.sidebar__theme-option {
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sidebar__theme-option:hover {
+  color: var(--color-text-primary);
+}
+
+.sidebar__theme-option--active {
+  color: var(--color-text-primary);
 }
 
 .sidebar__modal-item {
@@ -228,6 +285,7 @@
   padding: 0.625rem 0.875rem;
   border: none;
   border-radius: 0.5rem;
+  min-height: 2.5rem;
   background-color: transparent;
   color: var(--color-text-secondary);
   font-family: var(--font-ui);
@@ -266,11 +324,10 @@
 .sidebar__profile {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
-  margin-bottom: 0.5rem;
+  min-height: 3.5rem;
   padding: 0.5rem;
-  border: none;
   border-radius: 0.75rem;
   background-color: transparent;
   font-family: var(--font-ui);
@@ -310,13 +367,14 @@
   flex-direction: column;
   overflow: hidden;
   flex: 1;
+  gap: .125rem;
 }
 
 .sidebar__profile-email {
   margin: 0;
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1rem;
   text-overflow: ellipsis;
@@ -326,14 +384,13 @@
 .sidebar__profile-status {
   display: flex;
   align-items: center;
-  margin-top: 0.125rem;
 }
 
 .sidebar__profile-role {
   overflow: hidden;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1rem;
   text-transform: capitalize;
   text-overflow: ellipsis;
@@ -461,6 +518,18 @@
     justify-content: center;
   }
 
+  .sidebar--collapsed .sidebar__item-button--active {
+    background-color: var(--color-surface-focus);
+  }
+
+  /* Modal del perfil: ancho fijo = footer expandido (18rem − 2×1rem),
+     desbordado sobre el contenido en vez de aplastarse a 4.5rem. */
+  .sidebar--collapsed .sidebar__footer-modal {
+    right: auto;
+    left: 0.25rem; /* 0.75rem (padding contraído) + 0.25rem = 1rem: alineado al expandido */
+    width: 16rem;
+  }
+
   /* AQUÍ: Cambiamos .sidebar__profile por .sidebar__profile-info para no ocultar el avatar */
   .sidebar--collapsed .sidebar__brand,
   .sidebar--collapsed .sidebar__item-content > span,
@@ -490,9 +559,12 @@
     left: 0;
     height: 100dvh;
     height: 100vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     box-shadow: 4px 0 24px var(--color-shadow);
+  }
+
+  /* El scroll es del wrapper; ahí también evita el overscroll de la página */
+  .sidebar__scroll {
+    overscroll-behavior: contain;
   }
 
   .sidebar--open {

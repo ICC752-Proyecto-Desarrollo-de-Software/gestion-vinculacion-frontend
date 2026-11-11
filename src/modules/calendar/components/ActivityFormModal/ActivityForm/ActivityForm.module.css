@@ -1,55 +1,16 @@
-/* ---------- form ---------- */
 .activity-form {
   display: grid;
   gap: 16px;
-  padding: 22px;
-
-  width: 100%;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
-.activity-form__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.activity-form__title {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-.activity-form__close {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin: -4px -6px 0 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-lg);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.activity-form__close:hover {
-  background: var(--color-hover);
-  color: var(--color-text-primary);
+.field__title {
+  margin-top: 1rem;
 }
 
 .activity-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 128px;
-  gap: 8px;
+  gap: 1.5rem;
 }
 
 .activity-row--date-only {
@@ -125,14 +86,35 @@
   color: var(--color-now);
 }
 
-.activity-form__actions {
+.activity-form__stepper {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.activity-form__footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding-top: 4px;
+  margin-top: 8px;
 }
 
-.activity-btn {
-  display: inline-flex;
-  gap: 6px;
+.activity-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  padding: .5rem 0;
+}
+
+.activity-toggle__label {
+  color: var(--color-text-primary);
+  font-weight: 600;
 }

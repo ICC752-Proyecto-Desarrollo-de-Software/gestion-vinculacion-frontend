@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { Montserrat, Roboto } from "next/font/google";
-import "./globals.css";
+import { Roboto } from "next/font/google";
 import { AuthProvider } from "@/modules/auth/providers/auth-provider";
-
-const montserrat = Montserrat({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
+import { StaffStatusProvider } from "@/modules/auth/providers/staff-status-provider";
+import "./globals.css";
 
 const roboto = Roboto({
   weight: ["400", "500", "700", "900"],
@@ -30,11 +24,31 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${roboto.variable}`}
+      className={`${roboto.variable}`}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var t = localStorage.getItem("vct.theme");
+                var d = (t === "light" || t === "dark") ? t
+                  : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.setAttribute("data-theme", d);
+              } catch (e) {}
+            `,
+          }}
+        />
+      </head>
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {/* Estado del perfil del laborante (`GET /student-staff/me`) una
+              sola vez por sesión, compartido por login, onboarding y
+              dashboard. */}
+          <StaffStatusProvider>{children}</StaffStatusProvider>
+        </AuthProvider>
       </body>
     </html>
   );

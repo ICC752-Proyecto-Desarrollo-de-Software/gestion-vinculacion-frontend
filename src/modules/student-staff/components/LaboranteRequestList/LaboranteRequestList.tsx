@@ -5,7 +5,7 @@ import styles from "./LaboranteRequestList.module.css";
 import shared from "@/styles/shared.module.css";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { StaffProfileResponse, StaffProfileStatus } from "../../types/student-profile";
-import { studentStaffHttpApi } from "../../api/student-staff.api";
+import { studentStaffApi } from "../../api";
 
 
 export default function LaboranteRequestList() {
@@ -24,7 +24,7 @@ export default function LaboranteRequestList() {
       try {
         setIsLoading(true);
         // Hacemos la llamada filtrando solo por "pendiente"
-        const pendingStaff = await studentStaffHttpApi.getAllStaff(user, ["pendiente"]);
+        const pendingStaff = await studentStaffApi.getAllStaff(user, ["pendiente"]);
         setItems(pendingStaff);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error al cargar las solicitudes");
@@ -43,7 +43,7 @@ export default function LaboranteRequestList() {
       setProcessingId(id); // Bloqueamos los botones de este ítem
       
       // 1. Llamada real al backend (PATCH /student-staff/{id}/status)
-      await studentStaffHttpApi.updateStaffStatus(user, id, newStatus);
+      await studentStaffApi.updateStaffStatus(user, id, newStatus);
       
       // 2. Si es exitoso, quitamos al laborante de la lista local
       setItems((currentItems) => currentItems.filter((request) => request.id_staff !== id));

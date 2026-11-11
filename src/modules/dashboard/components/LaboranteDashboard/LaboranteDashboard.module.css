@@ -65,3 +65,13 @@
   flex-direction: column;
   gap: 0.75rem;
 }
+
+/* Aviso cuando aún no hay horario cargado (no hay comentario posible) */
+.dashboard__comment-hint {
+  margin: 0;
+  padding: 1rem;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}

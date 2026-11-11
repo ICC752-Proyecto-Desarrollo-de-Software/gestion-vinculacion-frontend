@@ -8,15 +8,16 @@ import {
   activityDayNumber, 
   activityWeekdayShort 
 } from "@/modules/activities/lib/date";
+import { colorVars } from "@/modules/calendar/lib/colors";
 
 import styles from "./ActivityCard.module.css";
-import shared from "@/styles/shared.module.css";
 
 interface ActivityCardProps {
   date: string;
   title: string;
   type?: ActivityType;
   location?: string;
+  color?: string;
   onDetailsClick?: () => void;
 }
 
@@ -25,6 +26,7 @@ export default function ActivityCard({
   title,
   type,
   location,
+  color,
   onDetailsClick,
 }: ActivityCardProps) {
   const formattedDate = formatActivityDate(date);
@@ -35,10 +37,13 @@ export default function ActivityCard({
     <button 
       type="button"
       onClick={onDetailsClick}
-      className={`${shared.card} ${styles.activity}`}
+      className={`${styles.activity}`}
     >
       <div className={styles.content}>
-        <div className={styles.date}>
+        <div
+          className={styles.date}
+          style={color ? colorVars(color) : undefined}
+        >
           <span className={styles.day}>{day}</span>
           <span className={styles["week-day"]}>{weekDay}</span>
         </div>

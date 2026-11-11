@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus } from "lucide-react";
 import type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import { addDays, fromKey, startOfWeek, toKey } from "@/modules/calendar/lib/date";
@@ -13,7 +14,7 @@ import {
 } from "@/modules/calendar/lib/events";
 import { useNow } from "@/modules/calendar/hooks/useNow";
 import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/modules/calendar/lib/metrics";
-import CalendarDetailsModal from "../CalendarDetailsModal/CalendarDetailsModal";
+import CalendarDetailsModal from "@/modules/calendar/components/CalendarDetailsModal/CalendarDetailsModal";
 import MonthView from "./MonthView/MonthView";
 import TimeGrid from "./TimeGrid/TimeGrid";
 import styles from "./Calendar.module.css";
@@ -41,22 +42,13 @@ export interface CalendarProps {
   /** Height of the calendar. Defaults to 100% of its parent (min 560px). */
   height?: number | string;
   /**
-   * Zona de acciones del detalle de un evento (slot `actions` de
-   * `CalendarDetailsModal`), p. ej. el estado de convocatoria del coordinador.
-   * Se ignora en la vista de lista por día.
-   */
-  eventActions?: (ev: NormalizedEvent) => ReactNode;
-  /**
    * Abre el detalle completo de un evento en el side sheet. Si se pasa, el
-   * modal del evento muestra el botón «Ver detalle completo».
+   * calendario salta directamente al detalle sin abrir una modal intermedia.
    */
   onOpenDetails?: (ev: NormalizedEvent) => void;
+  /** Permite agregar una acción especial al header del calendario. */
+  onCreateActivity?: () => void;
 }
-
-type ModalState =
-  | { type: "event"; ev: NormalizedEvent; dayKey?: string }
-  | { type: "day"; key: string }
-  | null;
 
 const NO_EVENTS: Activity[] = [];
 const VIEWS: { id: CalendarView; label: string }[] = [
@@ -64,6 +56,8 @@ const VIEWS: { id: CalendarView; label: string }[] = [
   { id: "week", label: "Semana" },
   { id: "month", label: "Mes" },
 ];
+
+type ModalState = { type: "item"; item: NormalizedEvent; dayKey?: string } | { type: "day"; key: string } | null;
 
 export default function Calendar({
   events = NO_EVENTS,
@@ -77,12 +71,13 @@ export default function Calendar({
   weekStartsOn = 0,
   locale = "es-CL",
   height = "100%",
-  eventActions,
   onOpenDetails,
+  onCreateActivity,
 }: CalendarProps) {
   const now = useNow();
   const [innerDate, setInnerDate] = useState<Date>(() => initialDate ?? new Date());
   const [innerView, setInnerView] = useState<CalendarView>(defaultView);
+  const [isViewMenuOpen, setIsViewMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const closeModal = useCallback(() => setModal(null), []);
 
@@ -117,6 +112,12 @@ export default function Calendar({
     return Array.from({ length: weeks * 7 }, (_, i) => addDays(first, i - offset));
   }, [view, cursor, weekStartsOn]);
 
+  const byDay = useMemo(() => {
+    const map: Record<string, NormalizedEvent[]> = {};
+    for (const d of days) map[toKey(d)] = eventsOnDay(evs, toKey(d));
+    return map;
+  }, [days, evs]);
+
   /* ---- navigation ---- */
   const shift = (dir: 1 | -1) => {
     if (view === "month") {
@@ -132,8 +133,17 @@ export default function Calendar({
     setDate(d);
     setView("day");
   };
-  const openEvent = (ev: NormalizedEvent) => setModal({ type: "event", ev });
-  const openMore = (d: Date) => setModal({ type: "day", key: toKey(d) });
+  const openEvent = (ev: NormalizedEvent) => {
+    onOpenDetails?.(ev);
+  };
+  const openMore = (d: Date) => {
+    setModal({ type: "day", key: toKey(d) });
+  };
+
+  const itemModal = modal?.type === "item" ? modal : null;
+  const dayModal = modal?.type === "day" ? modal : null;
+  const backKey = itemModal?.dayKey;
+  const dayKey = dayModal?.key;
 
   const rootStyle = {
     height,
@@ -149,13 +159,6 @@ export default function Calendar({
       : view === "week"
         ? fmt.range(days[0]!, days[6]!)
         : fmt.dayTitle.format(cursor);
-
-  /* ---- modal data (consts so TypeScript keeps narrowing inside callbacks) ---- */
-  const eventModal = modal?.type === "event" ? modal : null;
-  const dayModal = modal?.type === "day" ? modal : null;
-  const backKey = eventModal?.dayKey;
-  const dayKey = dayModal?.key;
-  const when = eventModal ? whenText(eventModal.ev, fmt) : null;
 
   return (
     <section
@@ -174,7 +177,7 @@ export default function Calendar({
             onClick={() => shift(-1)}
             aria-label={`Previous ${view}`}
           >
-            ‹
+            <ChevronLeft size={18}/>
           </button>
           <button
             type="button"
@@ -182,25 +185,49 @@ export default function Calendar({
             onClick={() => shift(1)}
             aria-label={`Next ${view}`}
           >
-            ›
+            <ChevronRight size={18}/>
           </button>
         </div>
         <h2 className={styles.cal__title} aria-live="polite">
           {title}
         </h2>
-        <div className={styles.cal__views} role="group" aria-label="Calendar view">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
+        <div className={styles.cal__views}>
+          <div className={styles["cal__view-wrap"]}>
+            <select
               className={styles.cal__view}
-              aria-pressed={view === v.id}
-              onClick={() => setView(v.id)}
+              aria-label="Calendar view"
+              value={view}
+              onFocus={() => setIsViewMenuOpen(true)}
+              onBlur={() => setIsViewMenuOpen(false)}
+              onMouseDown={() => setIsViewMenuOpen((open) => !open)}
+              onChange={(event) => {
+                setView(event.target.value as CalendarView);
+                setIsViewMenuOpen(false);
+              }}
             >
-              {v.label}
-            </button>
-          ))}
+              {VIEWS.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+            {isViewMenuOpen ? (
+              <ChevronUp className={styles["cal__view-chevron"]} size={14} />
+            ) : (
+              <ChevronDown className={styles["cal__view-chevron"]} size={14} />
+            )}
+          </div>
         </div>
+        {onCreateActivity && (
+          <button
+            type="button"
+            className={`${shared["btn-primary"]} ${shared["btn--icon"]} ${styles["cal__new-activity"]}`}
+            onClick={onCreateActivity}
+          >
+            <Plus size={18} />
+            <span>Crear Actividad</span>
+          </button>
+        )}
       </header>
 
       {view === "month" ? (
@@ -231,24 +258,22 @@ export default function Calendar({
         />
       )}
 
-      {eventModal && when ? (
+      {itemModal ? (
         <CalendarDetailsModal
           open
           onClose={closeModal}
           noun="actividad"
-          accent={eventModal.ev.color}
-          focusKey={`e${eventModal.ev.id}`}
-          heading={eventModal.ev.title}
-          headingTag={when.time || undefined}
-          meta={detailMeta(eventModal.ev, fmt)}
-          description={eventModal.ev.description}
-          actions={eventActions ? eventActions(eventModal.ev) : undefined}
+          accent={itemModal.item.color}
+          focusKey={`t${itemModal.item.id}`}
+          heading={itemModal.item.title}
+          headingTag={whenText(itemModal.item, fmt).time || undefined}
+          meta={detailMeta(itemModal.item, fmt)}
+          description={itemModal.item.description}
           onOpenDetails={
             onOpenDetails
               ? () => {
-                  // Cierra este modal antes de montar el side sheet encima.
                   closeModal();
-                  onOpenDetails(eventModal.ev);
+                  onOpenDetails(itemModal.item);
                 }
               : undefined
           }
@@ -261,19 +286,19 @@ export default function Calendar({
           noun="actividad"
           focusKey={`d${dayKey}`}
           heading={fmt.dayLongTitle.format(fromKey(dayKey))}
-          items={eventsOnDay(evs, dayKey).map((e) => ({
-            id: e.id,
-            title: e.title,
-            color: e.color,
-            extra: dayItemExtra(e, fmt),
-            payload: e,
+          items={(byDay[dayKey] ?? []).map((t) => ({
+            id: t.id,
+            title: t.title,
+            color: t.color,
+            extra: dayItemExtra(t, fmt),
+            payload: t,
           }))}
           onOpenItem={(item) => {
             if (onOpenDetails) {
               closeModal();
               onOpenDetails(item.payload);
             } else {
-              setModal({ type: "event", ev: item.payload, dayKey });
+              setModal({ type: "item", item: item.payload, dayKey });
             }
           }}
         />

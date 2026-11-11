@@ -1,15 +1,26 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useState } from "react";
+import Modal from "@/components/ui/Modal/Modal";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import styles from "./ActivityFormModal.module.css";
 import { ActivityForm } from "./ActivityForm/ActivityForm";
 
+/** Título del modal según el paso activo de ActivityForm.
+ *  Sin `showCallSection` el formulario tiene un solo paso (el 0); con él,
+ *  los pasos son: 0 datos, 1 invitaciones, 2 convocatoria. */
+const STEP_TITLES = [
+  "Nueva Actividad",
+  "Invitar laborantes",
+  "Abrir convocatoria",
+] as const;
+
 /* ------------------------------------------------------------------ *
- *  Modal (native <dialog>: focus trap, Escape and inert background    *
- *  come from the browser)                                             *
+ *  Modal compartido (native <dialog>: focus trap, Escape and inert    *
+ *  background come from the browser). Aquí solo se aporta el título,  *
+ *  el contenido del formulario y el aspecto propio de este diálogo.   *
  * ------------------------------------------------------------------ */
 export interface ActivityFormModalProps {
   open: boolean;
@@ -32,44 +43,34 @@ export default function ActivityFormModal({
   slot,
   showCallSection = false,
 }: ActivityFormModalProps) {
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const formId = useId();
 
+  /** Paso activo, reportado por ActivityForm. */
+  const [step, setStep] = useState(0);
+
+  // Modal desmonta sus hijos al cerrarse, pero este componente sigue montado:
+  // sin este reinicio, la siguiente apertura mostraría el título del último
+  // paso visitado en lugar del primero.
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
+    if (!open) setStep(0);
   }, [open]);
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles["activity-dialog"]}
-      aria-labelledby={titleId}
-      // fires for Escape too; ignored when we closed it ourselves
-      onClose={() => {
-        if (open) onClose();
-      }}
-      // pressing the dimmed backdrop (the dialog element itself) closes it
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={STEP_TITLES[step] ?? STEP_TITLES[0]}
+      dialogClassName={styles["activity-dialog"]}
     >
-      {/* mounted only while open, so every opening starts with a fresh form */}
-      {open && (
-        <ActivityForm
-          slot={slot}
-          titleId={titleId}
-          onCancel={onClose}
-          onSubmit={onSubmit}
-          showCallSection={showCallSection}
-        />
-      )}
-    </dialog>
+      {/* Modal monta los hijos solo mientras está abierto, así que cada apertura
+          empieza con un formulario limpio. */}
+      <ActivityForm
+        id={formId}
+        slot={slot}
+        onSubmit={onSubmit}
+        showCallSection={showCallSection}
+        onStepChange={setStep}
+      />
+    </Modal>
   );
 }

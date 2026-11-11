@@ -6,25 +6,34 @@
   transform: translate(-50%, -50%);
   left: 50%;
   top: 50%;
-  width: min(460px, calc(100vw - 32px));
+  width: min(460px, calc(100vw - 24px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
-  border-radius: 14px;
-  background: var(--color-bg);
+  box-shadow: 0 8px 24px var(--color-shadow, rgba(15, 23, 42, 0.12));
+  border-radius: 1.5rem;
+  background: var(--color-surface);
   color: var(--color-text-primary);
-  box-shadow: 0 24px 60px var(--color-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .activity-dialog::backdrop {
-  background: var(--color-overlay);
+  background: transparent;
 }
 
 .activity-dialog[open] {
   animation: activity-rise 160ms ease-out;
+}
+
+/* El dropdown de InviteLaborantes se porta como hijo directo del <dialog>
+ * (position: absolute calculado en JS) y debe poder extenderse más allá del
+ * borde del modal sin recortarse. Los bordes redondeados siguen intactos:
+ * ningún hijo pinta fuera del diálogo salvo ese dropdown. Specificity doble
+ * para vencer a `.ui-dialog--structured { overflow: hidden }`. */
+.activity-dialog.activity-dialog {
+  overflow: visible;
 }
 
 .activity-dialog *,

@@ -9,8 +9,12 @@
   overflow: hidden;
 }
 
-.activity:hover {
-  background-color: var(--color-hover);
+.activity:hover .date{
+  background: color-mix(in srgb, var(--activity-color) 28%, var(--color-bg));
+}
+
+.activity:hover .title {
+  text-decoration: underline;
 }
 
 /* Contenido: título y detalles */
@@ -20,26 +24,35 @@
   width: 100%;
   gap: 1rem;
   min-width: 0;
-  padding: 1rem 1rem;
+  padding: 1rem 0;
 }
 
 .date {
+  --activity-color: var(--color-surface-info);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--color-border);
-  padding-right: 1rem;
+  padding: .5rem;
+  border-radius: .75rem;
   flex-shrink: 0;
+  background: color-mix(in srgb, var(--activity-color) 20%, var(--color-bg));
+  color: color-mix(in srgb, var(--activity-color) 75%, var(--color-text-primary));
+
+  transition: background-color 100ms ease;
+}
+
+.date:hover {
+  background: color-mix(in srgb, var(--activity-color) 28%, var(--color-bg));
 }
 
 .day {
   font-size: var(--font-size-xl);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: inherit;
 }
 
 .week-day {
   font-size: var(--font-size-base);
-  color: var(--color-text-muted);
+  color: inherit;
   min-width: 3.5rem;
 }
 
@@ -54,6 +67,7 @@
   line-height: 1.25rem;
 
   overflow-wrap: anywhere;
+  transition: text-decoration 200ms ease;
 }
 
 .details {

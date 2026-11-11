@@ -9,11 +9,13 @@
 
 import { ApiError } from "@/lib/api/errors";
 import { simulateLatency } from "@/lib/api/mock";
+import { MOCK_SESSION_EMAIL, MOCK_SESSION_ROLE } from "@/lib/api/config";
 
 import type { StudentStaffApi } from "./student-staff.types";
 import { createLogger } from "@/lib/api/logger";
 import { MOCK_DEGREES } from "@/modules/academics/api/academic.mock";
 import type { StaffProfileResponse } from "../types/student-profile";
+import type { AcademicScheduleResponse, AvailabilityCheckResponse } from "../types/schedule";
 
 const logger = createLogger("mock api");
 
@@ -45,10 +47,230 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       rut: "20.000.002-8",
       degree: null,
     },
+    {
+      id_staff: 1,
+      user_email: "camila.rojas@ufromail.cl",
+      user_name: "Camila",
+      user_lastname: "Rojas",
+      status: "aprobado",
+      degree: {
+        id_degree: 1,
+        degree_name: "Ingeniería Civil Informática",
+        faculty_name: "Ingeniería",
+        faculty_alias: "ING",
+      },
+    },
+    {
+      id_staff: 2,
+      user_email: "diego.muñoz@ufromail.cl",
+      user_name: "Diego",
+      user_lastname: "Muñoz",
+      status: "aprobado",
+      degree: {
+        id_degree: 2,
+        degree_name: "Contador Público Auditor",
+        faculty_name: "Economía y Administración",
+        faculty_alias: "EYA",
+      },
+    },
+    {
+      id_staff: 3,
+      user_email: "fernanda.soto@ufromail.cl",
+      user_name: "Fernanda",
+      user_lastname: "Soto",
+      status: "aprobado",
+      degree: {
+        id_degree: 3,
+        degree_name: "Pedagogía en Educación Básica",
+        faculty_name: "Educación",
+        faculty_alias: "EDU",
+      },
+    },
+    {
+      id_staff: 4,
+      user_email: "ignacio.perez@ufromail.cl",
+      user_name: "Ignacio",
+      user_lastname: "Pérez",
+      status: "aprobado",
+      degree: {
+        id_degree: 4,
+        degree_name: "Derecho",
+        faculty_name: "Derecho",
+        faculty_alias: "DER",
+      },
+    },
+    {
+      id_staff: 5,
+      user_email: "macarena.rios@ufromail.cl",
+      user_name: "Macarena",
+      user_lastname: "Ríos",
+      status: "aprobado",
+      degree: {
+        id_degree: 5,
+        degree_name: "Medicina",
+        faculty_name: "Medicina",
+        faculty_alias: "MED",
+      },
+    },
+    {
+      id_staff: 6,
+      user_email: "rodrigo.fuentes@ufromail.cl",
+      user_name: "Rodrigo",
+      user_lastname: "Fuentes",
+      status: "aprobado",
+      degree: {
+        id_degree: 6,
+        degree_name: "Psicología",
+        faculty_name: "Humanidades",
+        faculty_alias: "HUM",
+      },
+    },
+    {
+      id_staff: 7,
+      user_email: "sofia.herrera@ufromail.cl",
+      user_name: "Sofía",
+      user_lastname: "Herrera",
+      status: "aprobado",
+      degree: {
+        id_degree: 7,
+        degree_name: "Biología",
+        faculty_name: "Ciencias",
+        faculty_alias: "CIE",
+      },
+    },
+    {
+      id_staff: 8,
+      user_email: "valentina.castro@ufromail.cl",
+      user_name: "Valentina",
+      user_lastname: "Castro",
+      status: "aprobado",
+      degree: {
+        id_degree: 8,
+        degree_name: "Arquitectura",
+        faculty_name: "Ingeniería",
+        faculty_alias: "ING",
+      },
+    },
   ];
+
+  const completeScheduleSeed: Record<number, AcademicScheduleResponse> = {
+    1: {
+      id_schedule: 11,
+      schedule_id_staff: 1,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "Disponible solo en la tarde; no puede atender actividades antes de las 15:00.",
+      class_blocks: [
+        {
+          id_block: 1,
+          block_id_schedule: 11,
+          block_weekday: 2,
+          block_start_time: "09:00:00",
+          block_end_time: "10:30:00",
+          block_subject_name: "Programación II",
+          block_subject_code: "ICC210",
+        },
+      ],
+    },
+    3: {
+      id_schedule: 33,
+      schedule_id_staff: 3,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "La semana de evaluación no atiende actividades ni después de las 12:00.",
+      class_blocks: [
+        {
+          id_block: 3,
+          block_id_schedule: 33,
+          block_weekday: 3,
+          block_start_time: "11:00:00",
+          block_end_time: "12:30:00",
+          block_subject_name: "Didáctica",
+          block_subject_code: "PED120",
+        },
+      ],
+    },
+    5: {
+      id_schedule: 55,
+      schedule_id_staff: 5,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "Trae horario clínico en la tarde; solo disponible en horario de mañana por excepción.",
+      class_blocks: [
+        {
+          id_block: 5,
+          block_id_schedule: 55,
+          block_weekday: 2,
+          block_start_time: "15:00:00",
+          block_end_time: "17:00:00",
+          block_subject_name: "Anatomía",
+          block_subject_code: "MED310",
+        },
+      ],
+    },
+    7: {
+      id_schedule: 77,
+      schedule_id_staff: 7,
+      schedule_year: 2026,
+      schedule_semester: 2,
+      schedule_uploaded_at: new Date("2026-03-01T09:00:00").toISOString(),
+      schedule_comments: "Asiste a laboratorio temprano; no acepta actividades antes de las 10:30.",
+      class_blocks: [
+        {
+          id_block: 7,
+          block_id_schedule: 77,
+          block_weekday: 2,
+          block_start_time: "08:30:00",
+          block_end_time: "09:30:00",
+          block_subject_name: "Biología celular",
+          block_subject_code: "BIO110",
+        },
+      ],
+    },
+  };
+
+  /**
+   * Horario subido en esta sesión, por clave `${staffId}:${year}:${semester}`.
+   * Lo escribe `uploadAvailability` y lee `getMyAvailability` (equivalente a
+   * la tabla de horarios del backend).
+   */
+  const scheduleStore = new Map<string, AcademicScheduleResponse>();
+
+  /**
+   * Bloques ocupados del mock para probar la disponibilidad masiva.
+   *
+   * Todas las pruebas de ocupación caen en el mismo día fijo para que sea
+   * sencillo reproducir en la UI: 2026-11-05.
+   */
+  const busyBlocksByStaffId = new Map<number, Array<{ start: string; end: string; subject_name: string; subject_code: string }>>([
+    [1, [{ start: "2026-11-05T09:00:00", end: "2026-11-05T10:30:00", subject_name: "Programación II", subject_code: "ICC210" }]],
+    [3, [{ start: "2026-11-05T11:00:00", end: "2026-11-05T12:30:00", subject_name: "Didáctica", subject_code: "PED120" }]],
+    [5, [{ start: "2026-11-05T15:00:00", end: "2026-11-05T17:00:00", subject_name: "Anatomía", subject_code: "MED310" }]],
+    [7, [{ start: "2026-11-05T08:30:00", end: "2026-11-05T09:30:00", subject_name: "Biología celular", subject_code: "BIO110" }]],
+  ]);
 
   /** Ids para los perfiles creados en modo mock (los semillas usan 10 y 11). */
   let nextId = 100;
+
+  const overlaps = (start: string, end: string, blockStart: string, blockEnd: string) => {
+    const aStart = new Date(start).getTime();
+    const aEnd = new Date(end).getTime();
+    const bStart = new Date(blockStart).getTime();
+    const bEnd = new Date(blockEnd).getTime();
+
+    return aStart < bEnd && aEnd > bStart;
+  };
+
+  /**
+   * La semilla de comentarios se inserta aquí para que nunca falle en runtime.
+   * Los horarios de ejemplo y los comentarios viven en la misma estructura.
+   */
+  for (const [staffId, schedule] of Object.entries(completeScheduleSeed)) {
+    scheduleStore.set(`${Number(staffId)}:${schedule.schedule_year}:${schedule.schedule_semester}`, schedule);
+  }
 
   return {
     async getMyStaffProfile(user) {
@@ -56,10 +278,19 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       logger.debug("GET /student-staff/me");
       await simulateLatency(300);
 
-      const email = user.email ?? "ana.perez@ufromail.cl";
+      const email = user.email ?? MOCK_SESSION_EMAIL;
       const stored = staffStore.find((s) => s.user_email === email);
 
       // Sin perfil registrado aún → el onboarding parte en /paso-1.
+      // Si el rol mock es coordinador, se fuerza un estado vacio para probar
+      // permisos del coordinador sin entrar al onboarding.
+      if (MOCK_SESSION_ROLE === "coordinador") {
+        return {
+          user_email: email,
+          status: "sin_perfil",
+        };
+      }
+
       return stored ? { ...stored } : { user_email: email, status: "sin_perfil" };
     },
 
@@ -68,18 +299,14 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       logger.debug("POST /student-staff/profile → 201");
       await simulateLatency(500);
 
-      // Respuesta igual a la del backend real (StaffProfileResponse),
-      // con la carrera resuelta desde el catálogo mock.
+      const email = user.email ?? MOCK_SESSION_EMAIL;
       const degree = MOCK_DEGREES.find((d) => d.id_degree === profile.id_degree);
       const created: StaffProfileResponse = {
         id_staff: nextId++,
-        user_email: user.email ?? "ana.perez@ufromail.cl",
-        user_name: "Ana",
-        user_lastname: "Perez",
+        user_email: email,
+        user_name: MOCK_SESSION_ROLE === "coordinador" ? "Ana" : "Ana",
+        user_lastname: MOCK_SESSION_ROLE === "coordinador" ? "Coordinador" : "Perez",
         user_phone: profile.phone ?? null,
-        // El backend real nace "pendiente" (y un coordinador aprueba). En mock
-        // se aprueba de inmediato: tras finalizar, paso-3 va directo al
-        // dashboard sin pasar por /status ni requerir otro rol para aprobar.
         status: "aprobado",
         rut: profile.rut,
         birth_date: profile.birth_date,
@@ -94,10 +321,179 @@ export function createStudentStaffMockApi(): StudentStaffApi {
           : null,
       };
 
-      // Persiste en el store: /student-staff/me y el listado del coordinador
-      // lo ven, y las decisiones de estado (aprobar/rechazar) lo actualizan.
       staffStore.push(created);
       return { ...created };
+    },
+
+    async uploadAvailability(user, file, year, semester, comments) {
+      await user.getIdToken();
+      logger.debug("POST /student-staff/availability/upload → 201");
+      await simulateLatency(600);
+
+      // Mismo guard que el backend real: exige perfil de laborante creado.
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      if (!staff?.id_staff) {
+        throw new ApiError(
+          404,
+          "El usuario autenticado no posee un perfil de laborante activo.",
+        );
+      }
+
+      // El backend valida la extensión antes de parsear.
+      if (!/\.(xlsx|xls)$/i.test(file.name)) {
+        throw new ApiError(
+          400,
+          "Formato de archivo no soportado. Debe subir un archivo .xlsx o .xls",
+        );
+      }
+
+      // Bloques de ejemplo: la "planilla" mock tiene una clase el lunes.
+      const now = new Date().toISOString();
+      const schedule: AcademicScheduleResponse = {
+        id_schedule: staff.id_staff * 10 + semester,
+        schedule_id_staff: staff.id_staff,
+        schedule_year: year,
+        schedule_semester: semester,
+        schedule_uploaded_at: now,
+        schedule_comments: comments ?? null,
+        class_blocks: [
+          {
+            id_block: 1,
+            block_id_schedule: staff.id_staff * 10 + semester,
+            block_weekday: 1,
+            block_start_time: "08:30:00",
+            block_end_time: "09:30:00",
+            block_subject_name: "DIS. PROY. ING.",
+            block_subject_code: "ICC755-1",
+          },
+        ],
+      };
+      // Reemplaza lo previo del periodo (mismo comportamiento que
+      // `save_or_replace_schedule` del backend).
+      scheduleStore.set(`${staff.id_staff}:${year}:${semester}`, schedule);
+      return schedule;
+    },
+
+    async getMyAvailability(user, year, semester) {
+      await user.getIdToken();
+      logger.debug("GET /student-staff/availability");
+      await simulateLatency(300);
+
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      const schedule = staff?.id_staff
+        ? scheduleStore.get(`${staff.id_staff}:${year}:${semester}`)
+        : undefined;
+
+      if (!schedule) {
+        // Mismo 404 que el backend real cuando no hay horario del periodo.
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el periodo ${year}-${semester}.`,
+        );
+      }
+      return { ...schedule };
+    },
+
+    async updateMyScheduleComment(user, year, semester, comment) {
+      await user.getIdToken();
+      logger.debug("PATCH /student-staff/availability/comment");
+      await simulateLatency(300);
+
+      // Mismo guard que el backend real: sin horario del periodo → 404.
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      const schedule = staff?.id_staff
+        ? scheduleStore.get(`${staff.id_staff}:${year}:${semester}`)
+        : undefined;
+
+      if (!schedule) {
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el periodo ${year}-${semester}.`,
+        );
+      }
+
+      // `ScheduleCommentUpdate` del backend: solo muta el comentario.
+      schedule.schedule_comments = comment;
+      return { ...schedule };
+    },
+
+    async deleteMyScheduleComment(user, year, semester) {
+      await user.getIdToken();
+      logger.debug("DELETE /student-staff/availability/comment");
+      await simulateLatency(300);
+
+      const email = user.email ?? "ana.perez@ufromail.cl";
+      const staff = staffStore.find((s) => s.user_email === email);
+      const schedule = staff?.id_staff
+        ? scheduleStore.get(`${staff.id_staff}:${year}:${semester}`)
+        : undefined;
+
+      if (!schedule) {
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el periodo ${year}-${semester}.`,
+        );
+      }
+
+      // El backend elimina asignando `None` (nulo).
+      schedule.schedule_comments = null;
+      return { ...schedule };
+    },
+
+    async getStaffAvailabilityById(user, staffId, year, semester) {
+      await user.getIdToken();
+      logger.debug("GET /student-staff/availability/staff/{staffId}");
+      await simulateLatency(250);
+
+      const schedule = scheduleStore.get(`${staffId}:${year}:${semester}`);
+      if (!schedule) {
+        throw new ApiError(
+          404,
+          `No existe un horario registrado para el laborante ${staffId} en el periodo ${year}-${semester}.`,
+        );
+      }
+
+      return { ...schedule };
+    },
+
+    async checkStaffAvailability(user, payload) {
+      await user.getIdToken();
+      logger.debug("POST /student-staff/availability/check");
+      await simulateLatency(300);
+
+      const requestedStaffIds = payload.staff_ids ?? [];
+      const results = requestedStaffIds.map((id) => {
+        const blocks = busyBlocksByStaffId.get(id) ?? [];
+        const overlappingBlocks = blocks
+          .filter((block) => overlaps(payload.start_datetime, payload.end_datetime, block.start, block.end))
+          .map((block) => ({
+            subject_code: block.subject_code,
+            subject_name: block.subject_name,
+            block_start_time: block.start.slice(11, 19),
+            block_end_time: block.end.slice(11, 19),
+          }));
+
+        return {
+          id_staff: id,
+          staff_name: "Laborante",
+          staff_email: `staff-${id}@ufromail.cl`,
+          busy: overlappingBlocks.length > 0,
+          overlapping_blocks: overlappingBlocks,
+        };
+      });
+
+      return {
+        check_date: new Date().toISOString(),
+        start_time: payload.start_datetime,
+        end_time: payload.end_datetime,
+        year: payload.year ?? 2026,
+        semester: payload.semester ?? 1,
+        results,
+        missing_staff_ids: [],
+      } satisfies AvailabilityCheckResponse;
     },
 
     async getAllStaff(user, statuses) {

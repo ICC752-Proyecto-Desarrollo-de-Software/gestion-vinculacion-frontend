@@ -2,11 +2,12 @@
 
 /**
  * Comparte el estado del perfil del laborante (`GET /student-staff/me`)
- * con toda la ruta protegida que lo envuelve.
+ * con toda la aplicación.
  *
- * `AuthGuard` hace la consulta una sola vez y la publica aquí; de ese valor
- * beben:
- *  - `AuthGuard` mismo, para enrutar (formulario / `/status` / dashboard),
+ * Se monta una sola vez en el layout raíz (`app/layout.tsx`), así que la
+ * petición se hace **una vez por sesión** y de este valor beben:
+ *  - `LoginForm` y `PostLoginRedirect`, para enrutar tras iniciar sesión,
+ *  - `AuthGuard`, para enrutar (formulario / `/status` / dashboard),
  *  - `OnboardingGate`, para limpiar el borrador de quien ya registró,
  *  - la página `/status`, para mostrar "pendiente" o "rechazado",
  *  - `paso-3`, para refrescar el estado después de crear el perfil.

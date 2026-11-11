@@ -1,17 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useOnboarding } from "@/modules/student-staff/providers/onboarding-provider";
-import FieldError from "@/modules/student-staff/components/FieldError/FieldError";
+import FieldError from "@/components/ui/FieldError/FieldError";
 import {
   FIELD_IDS,
   STEP2_FIELDS,
   validateDraft,
   type FieldErrors,
 } from "@/modules/student-staff/validation";
-import { academicApi, type Degree, type Faculty } from "@/modules/academics/api";
+import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
 
 import styles from "./page.module.css";
 import shared from "@/styles/shared.module.css";
@@ -34,34 +33,24 @@ type CatalogState = "loading" | "ready" | "error";
  */
 export default function Paso2Page() {
   const router = useRouter();
-  const { user } = useAuth();
   const { draft, updateDraft } = useOnboarding();
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  const [faculties, setFaculties] = useState<Faculty[]>([]);
-  const [degrees, setDegrees] = useState<Degree[]>([]);
-  const [catalog, setCatalog] = useState<CatalogState>("loading");
+  // Catálogo compartido (caché por sesión): una sola petición por pestaña,
+  // reutilizada por el resto de consumidores del catálogo.
+  const {
+    faculties,
+    degrees,
+    loading: catalogLoading,
+    error: catalogError,
+    reload,
+  } = useAcademicCatalog();
 
-  const loadCatalog = useCallback(async () => {
-    if (!user) return;
-    setCatalog("loading");
-    try {
-      const [facultyList, degreeList] = await Promise.all([
-        academicApi.listFaculties(user),
-        academicApi.listDegrees(user),
-      ]);
-      setFaculties(facultyList);
-      setDegrees(degreeList);
-      setCatalog("ready");
-    } catch (err) {
-      console.warn("[onboarding] no se pudo cargar el catálogo académico", err);
-      setCatalog("error");
-    }
-  }, [user]);
-
-  useEffect(() => {
-    void loadCatalog();
-  }, [loadCatalog]);
+  const catalog: CatalogState = catalogLoading
+    ? "loading"
+    : catalogError
+      ? "error"
+      : "ready";
 
   // Carreras de la facultad seleccionada.
   const degreeOptions = degrees.filter((d) => d.id_faculty === draft.faculty_id);
@@ -123,7 +112,7 @@ export default function Paso2Page() {
           </p>
           <button
             type="button"
-            onClick={() => void loadCatalog()}
+            onClick={() => void reload()}
             className={styles["page__catalog-retry"]}
           >
             Reintentar
