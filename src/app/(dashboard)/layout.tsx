@@ -3,6 +3,7 @@ import Sidebar from "@/components/layout/Sidebar/Sidebar";
 import PageSkeleton from "@/components/layout/PageSkeleton/PageSkeleton";
 import { CalendarStateProvider } from "@/modules/calendar/providers/calendar-store";
 import { ActivityDetailProvider } from "@/modules/activities/providers/activity-detail-provider";
+import { AttendanceProvider } from "@/modules/attendance/providers/attendance-provider";
 import styles from "./layout.module.css";
 
 export default function DashboardLayout({
@@ -16,8 +17,9 @@ export default function DashboardLayout({
     // contenido de `<main>`, de modo que una carga dura no muestre pantalla
     // en blanco sino el skeleton de la página.
     <CalendarStateProvider>
-      <ActivityDetailProvider>
-        <div className={styles["dashboard-layout"]}>
+      <AttendanceProvider>
+        <ActivityDetailProvider>
+          <div className={styles["dashboard-layout"]}>
           {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
           <Sidebar />
 
@@ -49,8 +51,9 @@ export default function DashboardLayout({
               </footer>
             </main>
           </div>
-        </div>
-      </ActivityDetailProvider>
+          </div>
+        </ActivityDetailProvider>
+      </AttendanceProvider>
     </CalendarStateProvider>
   );
 }
