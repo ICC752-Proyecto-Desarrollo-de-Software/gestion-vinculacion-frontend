@@ -35,42 +35,25 @@ const MENU_COORDINADOR: MenuItem[] = [
     href: "/", 
     icon: Home 
   },
-  {
-    name: "Actividades",
-    icon: LayoutGrid,
-    subItems: [
-      { 
-        name: "Calendario", 
-        href: "/calendario", 
-        icon: Calendar 
-      },
-      { 
-        name: "Línea de tiempo", 
-        href: "/linea-tiempo", 
-        icon: Clock 
-      },
-      { 
-        name: "Invitaciones", 
-        href: "/invitaciones", 
-        icon: Mail 
-      },
-    ],
+  { 
+    name: "Calendario", 
+    href: "/calendario", 
+    icon: Calendar 
   },
-  {
-    name: "Equipo",
-    icon: BriefcaseBusiness,
-    subItems: [
-      { 
-        name: "Miembros", 
-        href: "/miembros", 
-        icon: Users 
-      },
-      { 
-        name: "Solicitudes", 
-        href: "/solicitudes", 
-        icon: UserPlus 
-      },
-    ],
+  { 
+    name: "Línea de tiempo", 
+    href: "/linea-tiempo", 
+    icon: Clock 
+  },
+  { 
+    name: "Invitaciones", 
+    href: "/invitaciones", 
+    icon: Mail 
+  },
+  { 
+    name: "Solicitudes", 
+    href: "/solicitudes", 
+    icon: UserPlus 
   },
   { 
     name: "Trazabilidad", 
@@ -91,25 +74,19 @@ const MENU_LABORANTE: MenuItem[] = [
     icon: Home 
   },
   {
-    name: "Actividades",
-    icon: LayoutGrid,
-    subItems: [
-      { 
-        name: "Calendario", 
-        href: "/calendario", 
-        icon: Calendar 
-      },
-      { 
-        name: "Invitaciones", 
-        href: "/invitaciones", 
-        icon: Mail 
-      },
-      { 
-        name: "Historial", 
-        href: "/historial", 
-        icon: History 
-      },
-    ],
+    name: "Calendario", 
+    href: "/calendario", 
+    icon: Calendar 
+  },
+  { 
+    name: "Invitaciones", 
+    href: "/invitaciones", 
+    icon: Mail 
+  },
+  { 
+    name: "Historial", 
+    href: "/historial", 
+    icon: History 
   },
   { 
     name: "Constancias", 
