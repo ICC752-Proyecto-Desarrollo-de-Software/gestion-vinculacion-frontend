@@ -18,6 +18,8 @@
  *  - Postuladas: ya postulé y espero la selección del coordinador.
  *  - Asignadas: el coordinador ya me seleccionó (o hubo asignación directa).
  *
+ * Las actividades ya terminadas no se muestran aquí: pertenecen a Historial.
+ *
  * «Invitaciones recibidas» se mantiene como placeholder: la asignación directa
  * del backend es inmediata y no requiere que el laborante acepte/rechace.
  */
@@ -35,7 +37,11 @@ import {
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
 import type { ApplicationCall } from "@/modules/application-calls/api";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
-import { formatActivityDate } from "@/modules/activities/lib/date";
+import {
+  formatActivityDate,
+  isActivityEnded,
+  isActivityFinished,
+} from "@/modules/activities/lib/date";
 import type { Activity } from "@/modules/activities/types/activity";
 import styles from "./LaboranteInvitations.module.css";
 
@@ -81,21 +87,30 @@ export default function LaboranteInvitations() {
 
   const abiertas = useMemo(
     () =>
-      calls.filter(
-        (call) => call.callStatus === "abierta" && !!call.activitySummary,
-      ),
+      calls.filter((call) => {
+        const summary = call.activitySummary;
+        if (call.callStatus !== "abierta" || !summary) return false;
+        // Lo que ya terminó pertenece a Historial, no a Invitaciones.
+        return !isActivityEnded(summary.start, summary.end);
+      }),
     [calls],
+  );
+
+  // Las asignaciones terminadas no se muestran aquí (pertenecen a Historial).
+  const asignadasVigentes = useMemo(
+    () => asignadas.filter((activity) => !isActivityFinished(activity)),
+    [asignadas],
   );
 
   const assignedIds = useMemo(
     () =>
       new Set(
-        asignadas
+        asignadasVigentes
           .map((activity) => activity.id)
           .filter((id): id is string | number => id !== undefined)
           .map(String),
       ),
-    [asignadas],
+    [asignadasVigentes],
   );
 
   // Una convocatoria abierta cuya actividad ya está asignada no debe aparecer
@@ -135,10 +150,10 @@ export default function LaboranteInvitations() {
   );
 
   const counts: Record<FilterType, number> = {
-    todas: pendientes.length + postuladas.length + asignadas.length,
+    todas: pendientes.length + postuladas.length + asignadasVigentes.length,
     pendientes: pendientes.length,
     postuladas: postuladas.length,
-    asignadas: asignadas.length,
+    asignadas: asignadasVigentes.length,
   };
 
   const convocatoriasVisibles =
@@ -385,7 +400,7 @@ export default function LaboranteInvitations() {
                 <span
                   className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--success"]}`}
                 >
-                  {asignadas.length} asignadas
+                  {asignadasVigentes.length} asignadas
                 </span>
               )}
             </div>
@@ -420,16 +435,16 @@ export default function LaboranteInvitations() {
 
             {!loadingAsignadas &&
               !errorAsignadas &&
-              asignadas.length === 0 && (
+              asignadasVigentes.length === 0 && (
                 <p className={styles.invitaciones__empty}>
-                  Aún no tienes actividades asignadas. Cuando el coordinador
-                  confirme tu participación, aparecerán aquí.
+                  Aún no tienes actividades asignadas vigentes. Cuando el
+                  coordinador confirme tu participación, aparecerán aquí.
                 </p>
               )}
 
             {!loadingAsignadas &&
               !errorAsignadas &&
-              asignadas.map((activity, index) => (
+              asignadasVigentes.map((activity, index) => (
                 <ActividadAsignada
                   key={String(activity.id ?? index)}
                   activity={activity}
