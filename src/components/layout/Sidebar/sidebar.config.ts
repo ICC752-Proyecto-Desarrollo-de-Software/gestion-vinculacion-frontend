@@ -1,7 +1,6 @@
 import type { ElementType } from "react";
 import {
-  Home, LayoutGrid, Calendar, Clock, Mail, BriefcaseBusiness,
-  Users, Send, UserPlus, BarChart3, History, FileCheck, Settings,
+  Home, Calendar, Clock, Mail, Send, UserPlus, BarChart3, History, FileCheck, Settings
 } from "lucide-react";
 
 export interface NavLinkItem {
