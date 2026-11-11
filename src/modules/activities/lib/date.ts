@@ -6,6 +6,8 @@
  * meses vecinos; historial/trazabilidad/home pedirán rangos distintos.
  */
 
+import type { Activity } from "../types/activity";
+
 /**
  * Ventana de un mes visible: desde el día 1 del mes anterior hasta el final
  * del mes siguiente (misma cobertura que usaba el store del calendario, para
@@ -44,6 +46,41 @@ function parseActivityDate(start: string): Date | null {
   }
   const date = new Date(start);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * `true` si el rango ya terminó respecto de `now`.
+ *
+ * - Con hora: compara el término exacto (`end`, o `start` si no hay `end`).
+ * - Día completo (`YYYY-MM-DD`): el día es inclusivo, así que compara contra
+ *   el final de ese día en hora local.
+ */
+export function isActivityEnded(
+  start: string,
+  end?: string,
+  now: Date = new Date(),
+): boolean {
+  const last = end ?? start;
+  const parsed = parseActivityDate(last);
+  if (!parsed) return false;
+
+  const limit = last.includes("T")
+    ? parsed
+    : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 23, 59, 59, 999);
+
+  return limit.getTime() < now.getTime();
+}
+
+/**
+ * `true` si la actividad ya terminó (por fecha o porque está `finalizada`).
+ * Las actividades de hoy en curso se consideran vigentes.
+ */
+export function isActivityFinished(
+  activity: Activity,
+  now: Date = new Date(),
+): boolean {
+  if (activity.status === "finalizada") return true;
+  return isActivityEnded(activity.start, activity.end, now);
 }
 
 /**

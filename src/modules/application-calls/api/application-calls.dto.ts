@@ -5,17 +5,15 @@
  * Son el contrato con el servidor y NO deben usarse en componentes: la UI
  * trabaja con `ApplicationCall`. La conversión vive en `application-calls.mapper.ts`.
  *
- * Endpoints reales (hoy):
+ * Endpoints reales:
  *  - POST /api/application-call/                      → crea (coordinador, 201)
  *  - GET  /api/application-call/                      → lista con counts (coordinador)
+ *  - GET  /api/application-call/available             → lista del laborante
+ *    (`AvailableCallResponse`: sin counts ni resumen de actividad)
  *  - POST /api/application-call/{id}/applications     → acepta/rechaza (laborante, 201)
  *  - PATCH /api/application-call/{id}/applications/{application_id}
  *    → cambia el estado de una postulación (coordinador; ver
  *      `application_call_service.update_application_status`)
- *
- * Endpoint acordado pero AÚN NO entregado por backend:
- *  - GET  /api/application-call/available             → lista del laborante
- *    (ver README.md del módulo: contrato a confirmar)
  */
 
 /** Conteos por estado de postulación (`CallCounts` del backend). */
@@ -72,8 +70,10 @@ export interface ApplicationStatusUpdateDTO {
 
 
 /**
- * Resumen de la actividad dentro de `GET /available` (contrato pendiente).
- * Snake_case asumido por convención del backend; ver README.md.
+ * Resumen de la actividad que arma el frontend a partir de `GET /activities/`.
+ *
+ * `GET /application-call/available` solo devuelve `activity_id`; el resumen se
+ * cruza por ese id para no mostrar convocatorias sin datos de la actividad.
  */
 export interface ActivitySummaryDTO {
   id_activity: string;
@@ -85,13 +85,14 @@ export interface ActivitySummaryDTO {
 }
 
 /**
- * Elemento de `GET /application-call/available` (contrato pendiente):
- * `ApplicationCallResponse` + actividad embebida + mi respuesta inline.
- * Ver README.md del módulo.
+ * Elemento de `GET /application-call/available` (`AvailableCallResponse`):
+ * convocatoria + mi respuesta inline. No incluye `counts` ni el resumen de la
+ * actividad; `applicationCallsHttpApi.listAvailable` completa el resumen
+ * cruzando `GET /activities/`.
  */
-export interface AvailableApplicationCallDTO extends ApplicationCallDTO {
-  activity_summary: ActivitySummaryDTO;
-  my_application_status?:
+export interface AvailableApplicationCallDTO
+  extends Omit<ApplicationCallDTO, "counts"> {
+  my_status?:
     | "aceptada"
     | "rechazada"
     | "seleccionada"

@@ -8,9 +8,9 @@
  *    expone `byActivity` (`activity_id → convocatoria`) para el detalle del
  *    calendario.
  *  - `"laborante"` → `GET /application-call/available` (lista aplicable al
- *    perfil, con `activitySummary` y `myApplicationStatus` inline) y fusiona
- *    cada estado con lo persistido en `localStorage`
- *    (ver `lib/call-responses.storage.ts`).
+ *    perfil; `my_status` inline y `activitySummary` compuesto con
+ *    `GET /activities/`) y fusiona cada estado con lo persistido en
+ *    `localStorage` (ver `lib/call-responses.storage.ts`).
  *  - `null` → inactivo (no consulta nada; útil en pantallas compartidas entre
  *    roles, p. ej. el calendario cuando la sesión aún no es coordinadora).
  *  - sin argumento → se deriva del rol de la sesión.

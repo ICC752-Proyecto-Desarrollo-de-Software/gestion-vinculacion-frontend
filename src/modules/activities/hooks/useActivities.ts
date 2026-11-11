@@ -43,7 +43,10 @@ function toKey(value?: Date | string): string | undefined {
 }
 
 export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
+  // El laborante solo ve las actividades en las que está asignado (endpoint
+  // /application-call/my-activities). El coordinador sigue viendo todas.
+  const onlyMine = session?.role === "laborante";
   const timeMin = toKey(range?.timeMin);
   const timeMax = toKey(range?.timeMax);
 
@@ -61,7 +64,9 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     setLoading(true);
     setError(null);
     try {
-      const backendEvents = await activitiesApi.list(user, { timeMin, timeMax });
+      const backendEvents = onlyMine
+        ? await activitiesApi.listMine(user, { timeMin, timeMax })
+        : await activitiesApi.list(user, { timeMin, timeMax });
       setActivities(backendEvents);
     } catch (err: unknown) {
       console.error("Error al cargar actividades:", err);
@@ -71,7 +76,7 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     } finally {
       setLoading(false);
     }
-  }, [user, timeMin, timeMax]);
+  }, [user, onlyMine, timeMin, timeMax]);
 
   useEffect(() => {
     void fetchActivities();

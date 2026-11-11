@@ -8,6 +8,8 @@
  *  - GET    /api/activities/             → lista ({ items, total_count })
  *  - POST   /api/activities/             → crea (requiere rol coordinador)
  *  - DELETE /api/activities/{id_activity} → cancelación lógica
+ *  - GET    /api/application-call/my-activities → actividades asignadas al
+ *    laborante autenticado (`MyActivityResponse`; solo laborante aprobado)
  */
 
 import type { ActivityStatus, ActivityType } from "../types/activity";
@@ -44,4 +46,19 @@ export interface ActivityCreateDTO {
 export interface ActivityListDTO {
   items: ActivityDTO[];
   total_count: number;
+}
+
+/**
+ * Elemento de `GET /application-call/my-activities` (`MyActivityResponse`).
+ * Solo trae la referencia a la actividad; el detalle se obtiene de `/activities/`.
+ */
+export interface MyActivityDTO {
+  /** `id_activity` de Google Calendar (string). */
+  activity_id: string;
+  /** ISO 8601. */
+  assigned_at: string;
+  /** `null` = sin registrar; `true` = asistió; `false` = no asistió o se dio de baja. */
+  attended: boolean | null;
+  /** Estado de la convocatoria asociada; `null` si la asignación fue directa. */
+  call_status: "abierta" | "cerrada" | null;
 }
