@@ -29,6 +29,7 @@ import { useStaffAvailability } from "@/modules/student-staff/hooks/useStaffAvai
 import { X } from "lucide-react";
 import { useStaffComments } from "@/modules/student-staff/hooks/useStaffComments";
 import { getCurrentAcademicPeriod } from "@/modules/student-staff/lib/period";
+import Switch from "@/components/ui/Switch/Switch";
 
 import styles from "./InviteLaborantes.module.css";
 import shared from "@/styles/shared.module.css";
@@ -379,22 +380,8 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
 
   return (
     <fieldset className={shared.field}>
-      <legend className={shared["field__label"]}>Invitar laborantes</legend>
-      <div className={styles.inv__panel}>
-        <div className={styles.inv__busyRow}>
-          <label className={styles.inv__busyToggle}>
-            <input
-              type="checkbox"
-              checked={busyOnly}
-              onChange={(e) => setBusyOnly(e.target.checked)}
-              disabled={!startDateTime || !endDateTime || busyLoading}
-            />
-            <span>Solo disponibles</span>
-          </label>
-          {busyLoading && <span className={styles.inv__hint}>Verificando ocupación…</span>}
-        </div>
-
-        <div className={styles.inv__filters}>
+      <div className={styles["inv__panel"]}>
+        <div className={styles["inv__filters"]}>
           <AcademicFilterGroup
             title="Facultades"
             count={facultyCount}
@@ -432,11 +419,22 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
           />
         </div>
 
+        <div className={styles["inv__toggle"]}>
+          <span className={styles["inv__toggle-label"]} id="only-not-busy">
+            Sólo disponibles
+          </span>
+          <Switch
+            checked={busyOnly}
+            onToggle={(isChecked) => setBusyOnly(isChecked)}
+            aria-labelledby="only-not-busy"
+          />
+        </div>
+
         {/* Campo + dropdown: el wrapper es la ancla y el origen del portal. */}
-        <div ref={searchRef} className={styles.inv__search} onBlur={handleSearchBlur}>
+        <div ref={searchRef} className={styles["inv__search"]} onBlur={handleSearchBlur}>
           <div
             ref={boxRef}
-            className={styles.inv__box}
+            className={styles["inv__box"]}
             onClick={() => {
               focusInput();
               openDropdown();
@@ -445,7 +443,7 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
             <input
               ref={inputRef}
               type="search"
-              className={styles.inv__input}
+              className={styles["inv__input"]}
               placeholder="Buscar laborante…"
               aria-label="Buscar laborante"
               role="combobox"
@@ -466,7 +464,7 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
               <div
                 ref={dropdownRef}
                 id={panelId}
-                className={styles.inv__dropdown}
+                className={styles["inv__dropdown"]}
                 style={{
                   top: pos.top,
                   left: pos.left,
@@ -476,19 +474,19 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
                 onKeyDown={handleDropdownKeyDown}
               >
                 {busyError && (
-                  <p className={styles.inv__hint} role="alert">
+                  <p className={styles["inv__hint"]} role="alert">
                     {busyError}
                   </p>
                 )}
 
                 {commentsError && (
-                  <p className={styles.inv__hint} role="alert">
+                  <p className={styles["inv__hint"]} role="alert">
                     {commentsError}
                   </p>
                 )}
 
                 {commentsLoading && !busyLoading && (
-                  <p className={styles.inv__hint}>Cargando comentarios…</p>
+                  <p className={styles["inv__hint"]}>Cargando comentarios…</p>
                 )}
 
                 <LaboranteList
@@ -508,7 +506,7 @@ export default function InviteLaborantes({ startDateTime, endDateTime }: InviteL
         </div>
 
         {/* Sección en flujo con los laborantes ya elegidos. */}
-        <div className={styles.inv__invitados}>
+        <div className={styles["inv__invitados"]}>
           <span className={styles["inv__invitados-title"]}>Invitados</span>
 
           {selectedItems.length === 0 ? (

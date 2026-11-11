@@ -16,7 +16,6 @@ import type { Activity } from "@/modules/activities/types/activity";
 import type { NormalizedEvent } from "@/modules/calendar/lib/events";
 
 import styles from "./page.module.css";
-import shared from "@/styles/shared.module.css";
 
 /** Aviso no bloqueante bajo el título (éxito parcial / duplicado). */
 type Notice = { tone: "warning" | "error"; text: string };

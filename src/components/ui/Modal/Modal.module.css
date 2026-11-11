@@ -33,7 +33,7 @@
 
 .ui-dialog__inner {
   position: relative;
-  padding: 24px 22px 22px;
+  padding: 1.75rem;
 }
 
 .ui-dialog *,
@@ -114,7 +114,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: var(--dialog-header-padding, 16px 16px 12px 22px);
+  padding: var(--dialog-header-padding, 1.5rem);
 }
 
 .ui-dialog__title {

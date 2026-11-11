@@ -99,7 +99,7 @@ export default function Modal({
       onClick={onClose}
       aria-label={closeLabel}
     >
-      <X size={16} />
+      <X size={20} />
     </button>
   );
 

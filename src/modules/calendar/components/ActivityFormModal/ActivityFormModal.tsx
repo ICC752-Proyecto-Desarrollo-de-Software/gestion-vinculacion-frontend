@@ -1,12 +1,21 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import Modal from "@/components/ui/Modal/Modal";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import styles from "./ActivityFormModal.module.css";
 import { ActivityForm } from "./ActivityForm/ActivityForm";
+
+/** Título del modal según el paso activo de ActivityForm.
+ *  Sin `showCallSection` el formulario tiene un solo paso (el 0); con él,
+ *  los pasos son: 0 datos, 1 invitaciones, 2 convocatoria. */
+const STEP_TITLES = [
+  "Nueva Actividad",
+  "Invitar laborantes",
+  "Abrir convocatoria",
+] as const;
 
 /* ------------------------------------------------------------------ *
  *  Modal compartido (native <dialog>: focus trap, Escape and inert    *
@@ -36,11 +45,21 @@ export default function ActivityFormModal({
 }: ActivityFormModalProps) {
   const formId = useId();
 
+  /** Paso activo, reportado por ActivityForm. */
+  const [step, setStep] = useState(0);
+
+  // Modal desmonta sus hijos al cerrarse, pero este componente sigue montado:
+  // sin este reinicio, la siguiente apertura mostraría el título del último
+  // paso visitado en lugar del primero.
+  useEffect(() => {
+    if (!open) setStep(0);
+  }, [open]);
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Nueva Actividad"
+      title={STEP_TITLES[step] ?? STEP_TITLES[0]}
       dialogClassName={styles["activity-dialog"]}
     >
       {/* Modal monta los hijos solo mientras está abierto, así que cada apertura
@@ -50,6 +69,7 @@ export default function ActivityFormModal({
         slot={slot}
         onSubmit={onSubmit}
         showCallSection={showCallSection}
+        onStepChange={setStep}
       />
     </Modal>
   );

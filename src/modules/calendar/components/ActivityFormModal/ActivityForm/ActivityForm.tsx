@@ -9,6 +9,7 @@ import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
 import { CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./ActivityForm.module.css";
 import shared from "@/styles/shared.module.css";
+import Switch from "@/components/ui/Switch/Switch";
 
 interface FormValues {
   title: string;
@@ -58,6 +59,7 @@ export function ActivityForm({
   slot,
   onSubmit,
   showCallSection = false,
+  onStepChange,
 }: {
   /**
    * Id del <form>. El botón «Guardar» vive en el footer fijo del Modal (fuera
@@ -69,11 +71,16 @@ export function ActivityForm({
   onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
   /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */
   showCallSection?: boolean;
+  onStepChange?: (step: number) => void;
 }) {
   const [values, setValues] = useState<FormValues>(() => initialValues(slot));
   const [error, setError] = useState<string | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    onStepChange?.(step);
+  }, [step, onStepChange]);
 
   // Convocatoria (solo coordinador): `null` en `callDegrees` = todas las carreras.
   const [openCall, setOpenCall] = useState(false);
@@ -108,7 +115,7 @@ export function ActivityForm({
     const title = values.title.trim();
     const activityType = values.activityType;
     if (!title) {
-      setError("Add a title for the activity.");
+      setError("Añade un título a la actividad.");
       return false;
     }
     if (!activityType) {
@@ -305,18 +312,16 @@ export function ActivityForm({
             </div>
           </fieldset>
 
-          <label className={styles["activity-toggle"]}>
-            <span className={styles["activity-toggle__label"]}>Todo el día</span>
-            <span className={styles["activity-toggle__switch"]}>
-              <input
-                type="checkbox"
-                checked={values.allDay}
-                onChange={(e) => update({ allDay: e.target.checked })}
-                aria-label="Todo el día"
-              />
-              <span className={styles["activity-toggle__slider"]} />
+          <div className={styles["activity-toggle"]}>
+            <span className={styles["activity-toggle__label"]} id="allday-label">
+              Todo el día
             </span>
-          </label>
+            <Switch 
+              checked={values.allDay} 
+              onToggle={(isChecked) => update({ allDay: isChecked })}
+              aria-labelledby="allday-label" 
+            />
+          </div>
 
           <label className={shared.field}>
             <span className={shared["field__label"]}>Descripción</span>

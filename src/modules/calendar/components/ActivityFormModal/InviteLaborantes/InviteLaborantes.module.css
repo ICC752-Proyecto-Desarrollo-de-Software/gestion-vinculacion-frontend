@@ -106,13 +106,14 @@
 /* ---------- Sección «Invitados» (siempre en flujo) ---------- */
 
 .inv__invitados {
+  margin-top: 1rem;
   display: grid;
   gap: 6px;
   min-width: 0;
 }
 
 .inv__invitados-title {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--color-text-secondary);
 }
@@ -131,7 +132,6 @@
   gap: 8px;
   min-width: 0;
   padding: 5px 8px;
-  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 
@@ -180,7 +180,6 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -192,46 +191,11 @@
   color: var(--color-text-primary);
 }
 
-
-
 .inv__hint {
   margin: 0;
-  padding: 4px;
+  padding: 4px 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-.inv__busyRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.inv__busyToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.inv__busyToggle input {
-  accent-color: var(--color-accent);
-}
-
-.inv__busyTag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
-  color: var(--color-warning-strong, #9a5b00);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.2;
 }
 
 .inv__filters {
@@ -239,6 +203,25 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
 }
+
+.inv__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  padding: .5rem 0;
+}
+
+.inv__toggle-label {
+  padding-left: .5rem;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
 
 @media (max-width: 640px) {
   .inv__filters {
