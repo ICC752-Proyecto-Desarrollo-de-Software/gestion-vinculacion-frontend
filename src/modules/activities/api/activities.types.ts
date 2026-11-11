@@ -26,6 +26,12 @@ export interface ActivitiesApi {
   /** GET /activities/ */
   list(user: User, options?: ListActivitiesOptions): Promise<Activity[]>;
 
+  /**
+   * GET /application-call/my-activities — actividades en las que el laborante
+   * autenticado está asignado. Debe usarlo solo el rol `laborante`.
+   */
+  listMine(user: User, options?: ListActivitiesOptions): Promise<Activity[]>;
+
   /** GET /activities/{id_activity}. Detalle completo (estado, responsable, etc.). */
   get(user: User, activityId: string): Promise<Activity>;
 

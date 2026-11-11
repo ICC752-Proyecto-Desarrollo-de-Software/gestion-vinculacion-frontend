@@ -147,6 +147,13 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
 const activitiesRegistry = new Map<string, ActivityDTO>();
 let seedsRegistered = false;
 
+/**
+ * Actividades "asignadas" al laborante de la sesión mock. En el backend real
+ * lo resuelve `GET /application-call/my-activities`; aquí se usa un conjunto
+ * fijo para que el filtro del dashboard/calendario sea observable en desarrollo.
+ */
+const assignedActivityIds = new Set<string>(["mock-2", "mock-4", "mock-6"]);
+
 /** Registra las actividades semilla una sola vez. Idempotente. */
 function ensureSeedsRegistered(): void {
   if (seedsRegistered) return;
@@ -189,6 +196,28 @@ export function createActivitiesMockApi(): ActivitiesApi {
       items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
 
       // La baja es lógica: el backend sigue devoliendo las canceladas.
+      return items
+        .filter((e) => e.activity_status !== "cancelada")
+        .map(toActivity);
+    },
+
+    async listMine(_user, { timeMin, timeMax } = {}) {
+      logger.debug("GET /application-call/my-activities");
+      await simulateLatency(300);
+
+      let items = store.filter((e) => assignedActivityIds.has(e.id_activity));
+
+      if (timeMin) {
+        const min = toMillis(timeMin);
+        items = items.filter((e) => toMillis(e.end_datetime) >= min);
+      }
+      if (timeMax) {
+        const max = toMillis(timeMax);
+        items = items.filter((e) => toMillis(e.start_datetime) <= max);
+      }
+
+      items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
+
       return items
         .filter((e) => e.activity_status !== "cancelada")
         .map(toActivity);

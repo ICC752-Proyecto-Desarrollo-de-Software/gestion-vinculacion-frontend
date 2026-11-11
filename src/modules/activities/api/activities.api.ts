@@ -6,27 +6,74 @@
  * El manejo de token, headers, errores y `detail` de FastAPI vive en `@/lib/api`.
  */
 
+import type { User } from "firebase/auth";
 import { request } from "@/lib/api/http";
-import type { ActivityDTO, ActivityListDTO } from "./activities.dto";
+import type {
+  ActivityDTO,
+  ActivityListDTO,
+  MyActivityDTO,
+} from "./activities.dto";
 import { toActivity, toCreateDto } from "./activities.mapper";
-import type { ActivitiesApi } from "./activities.types";
+import type {
+  ActivitiesApi,
+  ListActivitiesOptions,
+} from "./activities.types";
 
 /** La ruta de listado/creación es `/activities/` (con barra final; sin ella el backend redirige 307). */
 const BASE_PATH = "/activities";
+/** El endpoint de actividades asignadas vive en el módulo `application_call`. */
+const MY_ACTIVITIES_PATH = "/application-call/my-activities";
+
+/**
+ * Consulta el listado de actividades del rango y lo normaliza a dominio.
+ * La baja es lógica: el backend sigue devolviendo las canceladas, se descartan.
+ */
+async function fetchActivities(
+  user: User,
+  { timeMin, timeMax, signal }: ListActivitiesOptions = {},
+) {
+  const data = await request<ActivityListDTO>(`${BASE_PATH}/`, {
+    user,
+    signal,
+    query: { time_min: timeMin, time_max: timeMax },
+    fallbackMessage: "Error al obtener actividades",
+  });
+
+  return (data?.items ?? [])
+    .filter((item) => item.activity_status !== "cancelada")
+    .map(toActivity);
+}
+
+/** IDs de las actividades en las que el laborante autenticado está asignado. */
+async function fetchAssignedActivityIds(
+  user: User,
+  signal?: AbortSignal,
+): Promise<Set<string>> {
+  const data = await request<MyActivityDTO[]>(MY_ACTIVITIES_PATH, {
+    user,
+    signal,
+    fallbackMessage: "Error al obtener tus actividades asignadas",
+  });
+
+  return new Set((data ?? []).map((item) => item.activity_id));
+}
 
 export const activitiesHttpApi: ActivitiesApi = {
-  async list(user, { timeMin, timeMax, signal } = {}) {
-    const data = await request<ActivityListDTO>(`${BASE_PATH}/`, {
-      user,
-      signal,
-      query: { time_min: timeMin, time_max: timeMax },
-      fallbackMessage: "Error al obtener actividades",
-    });
+  list(user, options) {
+    return fetchActivities(user, options);
+  },
 
-    // La baja es lógica: el backend sigue devolviendo las canceladas.
-    return (data?.items ?? [])
-      .filter((item) => item.activity_status !== "cancelada")
-      .map(toActivity);
+  async listMine(user, options) {
+    // El endpoint de asignaciones no filtra por rango: se cruza con el listado
+    // del rango pedido para evitar una petición de detalle por actividad.
+    const [assignedIds, activities] = await Promise.all([
+      fetchAssignedActivityIds(user, options?.signal),
+      fetchActivities(user, options),
+    ]);
+
+    return activities.filter(
+      (activity) => activity.id !== undefined && assignedIds.has(String(activity.id)),
+    );
   },
 
   async get(user, activityId) {
