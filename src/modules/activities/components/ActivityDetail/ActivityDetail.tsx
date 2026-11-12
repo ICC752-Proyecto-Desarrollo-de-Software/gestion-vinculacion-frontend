@@ -18,7 +18,8 @@ import { useMemo, useState } from "react";
 import {
   CalendarIcon,
   TagIcon,
-  InfoIcon
+  InfoIcon,
+  ClipboardCheck
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
@@ -31,6 +32,8 @@ import {
 } from "@/modules/activities/types/activity";
 import { formatActivityDate } from "@/modules/activities/lib/date";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
+import { useAttendanceModal } from "@/modules/attendance/providers/attendance-provider";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
 import CallDetailActions from "@/modules/application-calls/components/CallDetailActions/CallDetailActions";
 import ConvocatoriaFormModal from "@/modules/application-calls/components/ConvocatoriaFormModal/ConvocatoriaFormModal";
@@ -52,6 +55,8 @@ export default function ActivityDetail({
 }: ActivityDetailProps) {
   const { activity, loading, error, notFound, refresh } = result;
   const { session, user } = useAuth();
+  const { closeActivityDetail } = useActivityDetail();
+  const { openAttendance } = useAttendanceModal();
   const isCoordinator = session?.role === "coordinador";
   const { byActivity, refresh: refreshCalls, error: callsError } = useApplicationCalls(
     isCoordinator ? "coordinador" : null,
@@ -73,6 +78,24 @@ export default function ActivityDetail({
       degreeIds: degreeIds ?? [],
     });
     await refreshCalls();
+  };
+
+  /**
+   * Cierra el side sheet antes de abrir el modal de asistencia: ambos son
+   * `<dialog>` y no conviene dejar dos abiertos a la vez.
+   */
+  const handleOpenAttendance = () => {
+    if (!activity || activity.id == null) return;
+
+    closeActivityDetail();
+    openAttendance(String(activity.id), {
+      title: activity.title,
+      start: activity.start,
+      end: activity.end,
+      location: activity.location,
+      status: activity.status,
+      payment: activity.payment,
+    });
   };
 
   if (loading) {
@@ -201,10 +224,20 @@ export default function ActivityDetail({
             {callsError ? (
               <p className={styles.description}>{callsError}</p>
             ) : (
-              <CallDetailActions
-                call={call}
-                onOpen={() => setCallFormOpen(true)}
-              />
+              <div className={styles["coordination-actions"]}>
+                <CallDetailActions
+                  call={call}
+                  onOpen={() => setCallFormOpen(true)}
+                />
+                <button
+                  type="button"
+                  className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
+                  onClick={handleOpenAttendance}
+                >
+                  <ClipboardCheck size={16} aria-hidden="true" />
+                  Registrar asistencia
+                </button>
+              </div>
             )}
           </section>
         )}
