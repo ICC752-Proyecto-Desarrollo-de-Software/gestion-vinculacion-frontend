@@ -45,8 +45,8 @@ const MENU_COORDINADOR: MenuItem[] = [
     icon: Clock 
   },
   { 
-    name: "Invitaciones", 
-    href: "/invitaciones", 
+    name: "Convocatorias", 
+    href: "/convocatorias", 
     icon: Mail 
   },
   { 
@@ -78,8 +78,8 @@ const MENU_LABORANTE: MenuItem[] = [
     icon: Calendar 
   },
   { 
-    name: "Invitaciones", 
-    href: "/invitaciones", 
+    name: "Convocatorias", 
+    href: "/convocatorias", 
     icon: Mail 
   },
   { 
