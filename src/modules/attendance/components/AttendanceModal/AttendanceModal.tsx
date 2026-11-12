@@ -302,7 +302,7 @@ export default function AttendanceModal({
               <p className={styles.emptyText}>
                 Asigna laborantes desde{" "}
                 <Link href="/convocatorias" className={styles.link} onClick={onClose}>
-                  Invitaciones
+                  Convocatorias
                 </Link>{" "}
                 para poder registrar su asistencia.
               </p>
