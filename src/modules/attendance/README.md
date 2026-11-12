@@ -7,7 +7,7 @@ un solo `PATCH` por lote.
 ## Rutas y acceso
 
 - Panel: `/actividades` (`src/app/(dashboard)/(coordinador)/actividades/page.tsx`).
-- Acceso desde el sidebar: **Registro de asistencia**.
+  Por ahora no tiene una entrada propia en el sidebar.
 - Acceso desde el detalle de una actividad: botón **Registrar asistencia** en
   “Acciones de coordinación” (cierra el side sheet antes de abrir el modal).
 - La ruta está protegida por el `RoleGuard` del route group `(coordinador)`.
@@ -99,7 +99,7 @@ npm run build
 
 No hay runner de tests en el repositorio. La verificación funcional es manual:
 
-1. Abrir `/actividades` como coordinador.
+1. Abrir el detalle de una actividad como coordinador.
 2. Abrir el modal desde una actividad con laborantes.
 3. Marcar asistencia, guardar y confirmar que los totales cambian.
 4. Cerrar y reabrir: los cambios persisten (mock en memoria o backend real).

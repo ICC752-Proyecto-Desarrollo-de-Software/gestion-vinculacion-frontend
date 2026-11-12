@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 import {
-  Home, Calendar, ClipboardCheck, Clock, Mail, Send, UserPlus, BarChart3, History, FileCheck, Settings
+  Home, Calendar, Clock, Mail, Send, UserPlus, BarChart3, History, FileCheck, Settings
 } from "lucide-react";
 
 export interface NavLinkItem {
@@ -38,11 +38,6 @@ const MENU_COORDINADOR: MenuItem[] = [
     name: "Calendario", 
     href: "/calendario", 
     icon: Calendar 
-  },
-  { 
-    name: "Registro de asistencia", 
-    href: "/actividades", 
-    icon: ClipboardCheck 
   },
   { 
     name: "Línea de tiempo", 
