@@ -12,6 +12,7 @@ import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { useMyAvailability } from "@/modules/student-staff/hooks/useMyAvailability";
+import LaboranteKpis from "@/modules/dashboard/components/LaboranteKpis/LaboranteKpis";
 
 import shared from "@/styles/shared.module.css";
 import styles from "./LaboranteDashboard.module.css";
@@ -50,6 +51,8 @@ export default function LaboranteDashboard() {
       <div className={styles.dashboard__grid}>
         {/* Columna Izquierda (Ocupa 2 columnas) */}
         <div className={styles["dashboard__main-content"]}>
+          <LaboranteKpis />
+
           <ActivityList
             title={"Próximas actividades"}
             activities={proximas}
