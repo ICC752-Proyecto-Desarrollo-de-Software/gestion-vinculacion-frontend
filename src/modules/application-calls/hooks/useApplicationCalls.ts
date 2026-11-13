@@ -23,7 +23,7 @@
  * @example (coordinador, calendario)
  * const { byActivity, refresh } = useApplicationCalls("coordinador");
  *
- * @example (laborante, /invitaciones)
+ * @example (laborante, /convocatorias)
  * const { calls, apply, cancelApply } = useApplicationCalls("laborante");
  */
 

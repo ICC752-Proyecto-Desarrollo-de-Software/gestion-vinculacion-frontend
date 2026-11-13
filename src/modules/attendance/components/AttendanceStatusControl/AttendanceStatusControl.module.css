@@ -1,0 +1,56 @@
+.control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-muted);
+}
+
+.option {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  padding: 0.375rem 0.625rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1rem;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.option:hover:not(:disabled) {
+  background-color: var(--color-hover);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.option:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.option--attended {
+  border-color: var(--color-text-success);
+  background-color: var(--color-surface-success);
+  color: var(--color-text-success);
+}
+
+.option--absent {
+  border-color: var(--color-text-danger);
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}
+
+.option--pending {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+}

@@ -74,7 +74,7 @@ export default function CoordinadorInvitations() {
       {/* Encabezado */}
       <header className={styles.invitaciones__header}>
         <div className={styles["invitaciones__header-text"]}>
-          <h1 className={styles.invitaciones__title}>Invitaciones y Convocatorias</h1>
+          <h1 className={styles.invitaciones__title}>Convocatorias e Invitaciones</h1>
         </div>
 
         {/* Filtros de la vista */}

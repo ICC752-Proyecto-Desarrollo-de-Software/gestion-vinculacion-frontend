@@ -209,7 +209,7 @@ export default function LaboranteInvitations() {
       {/* Encabezado */}
       <header className={styles["invitaciones__header"]}>
         <div className={styles["invitaciones__header-text"]}>
-          <h1 className={styles.invitaciones__title}>Invitaciones</h1>
+          <h1 className={styles.invitaciones__title}>Convocatorias</h1>
         </div>
         <div className={styles.invitaciones__filters}>
           {FILTERS.map(({ id, label }) => (

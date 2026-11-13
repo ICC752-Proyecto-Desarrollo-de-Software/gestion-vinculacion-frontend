@@ -120,6 +120,13 @@ export default function Modal({
       onClose={() => {
         if (open) onClose();
       }}
+      onCancel={(event) => {
+        // Escape: se previene el cierre nativo para que el caller pueda
+        // interceptarlo (p. ej. confirmar cambios sin guardar). El cierre real
+        // ocurre cuando el estado `open` pasa a false.
+        event.preventDefault();
+        if (open) onClose();
+      }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

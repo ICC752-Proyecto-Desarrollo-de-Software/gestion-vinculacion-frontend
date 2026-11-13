@@ -73,4 +73,4 @@ localStorage.removeItem("vct.mock.calls.force-403")       // desactivar
 ## Dependencias
 
 `application-calls` puede importar de `activities` y `academics`; jamás al
-revés. La UI (calendario, `/invitaciones`) consume este módulo, no sus DTOs.
+revés. La UI (calendario, `/convocatorias`) consume este módulo, no sus DTOs.

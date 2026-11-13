@@ -4,7 +4,7 @@ import { useAuth } from "@/modules/auth/providers/auth-provider";
 import LaboranteInvitations from "@/modules/invitations/components/LaboranteInvitations/LaboranteInvitations";
 import CoordinadorInvitations from "@/modules/invitations/components/CoordinadorInvitations/CoordinadorInvitations";
 
-export default function InvitacionesPage() {
+export default function ConvocatoriasPage() {
   const { session } = useAuth();
 
   // El `AuthGuard` del layout solo monta children con la sesión resuelta:
