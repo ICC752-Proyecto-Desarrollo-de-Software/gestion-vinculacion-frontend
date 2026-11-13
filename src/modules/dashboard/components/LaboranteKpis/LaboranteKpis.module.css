@@ -4,6 +4,16 @@
   gap: 0.5rem;
 }
 
+/* Carga o fallo de la consulta de KPIs (mismo tratamiento que ActivityList) */
+.status {
+  margin: 0;
+  padding: 1rem;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
 /* Metrics cards: una sola fila (3 columnas) desde tablet */
 .kpis {
   display: grid;
