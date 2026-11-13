@@ -103,5 +103,6 @@ export function toCreateDto(
     end_datetime: end,
     activity_type: activity.activityType ?? "otros",
     attendees,
+    activity_payment: activity.payment ?? null,
   };
 }

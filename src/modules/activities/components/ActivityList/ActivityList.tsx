@@ -10,6 +10,7 @@ interface ActivityListProps {
   loading?: boolean;
   /** Mensaje de fallo de la consulta; si hay, se muestra en vez de la lista. */
   error?: string | null;
+  noActivitiesLabel?: string;
   onDetailsClick?: (activity: Activity) => void;
 }
 
@@ -18,6 +19,7 @@ export default function ActivityList({
   activities,
   loading = false,
   error = null,
+  noActivitiesLabel = "No tienes actividades",
   onDetailsClick,
 }: ActivityListProps) {
   return (
@@ -45,7 +47,7 @@ export default function ActivityList({
         </>
       ) : (
         <p className={styles.emptyMessage}>
-          No tienes actividades
+          {noActivitiesLabel}
         </p>
       )}
     </div>

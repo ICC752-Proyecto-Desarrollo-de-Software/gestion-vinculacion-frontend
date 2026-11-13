@@ -66,7 +66,7 @@ export interface Activity {
   /** Responsable de la actividad (solo lectura; lo entrega el backend). */
   coordinatorName?: string;
   coordinatorEmail?: string;
-  /** Monto a pagar por la actividad, si corresponde. */
+  /** Pago por hora de la actividad, en pesos chilenos (CLP), si corresponde. */
   payment?: number;
 }
 

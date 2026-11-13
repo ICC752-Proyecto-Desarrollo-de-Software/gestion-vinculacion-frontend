@@ -34,6 +34,7 @@ export default function CoordinadorDashboard() {
             activities={proximas}
             loading={loading}
             error={error}
+            noActivitiesLabel="No tienes actividades programadas próximamente."
             onDetailsClick={(activity) => {
               if (activity.id !== undefined) {
                 openActivityDetail(activity.id);

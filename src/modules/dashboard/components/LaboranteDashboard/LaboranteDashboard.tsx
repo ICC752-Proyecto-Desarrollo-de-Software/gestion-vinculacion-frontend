@@ -58,6 +58,7 @@ export default function LaboranteDashboard() {
             activities={proximas}
             loading={loadingActivities}
             error={errorActivities}
+            noActivitiesLabel="No tienes actividades programadas próximamente."
             onDetailsClick={(activity) => {
               if (activity.id !== undefined) {
                 openActivityDetail(activity.id);

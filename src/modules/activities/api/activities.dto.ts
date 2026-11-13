@@ -41,6 +41,8 @@ export interface ActivityCreateDTO {
   activity_type: ActivityType;
   color?: string | null;
   attendees?: string[];
+  /** Pago por hora en pesos chilenos (`null` cuando la UI no lo envía). */
+  activity_payment: number | null;
 }
 
 export interface ActivityListDTO {

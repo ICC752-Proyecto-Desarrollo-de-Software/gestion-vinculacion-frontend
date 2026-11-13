@@ -19,7 +19,8 @@ import {
   CalendarIcon,
   TagIcon,
   InfoIcon,
-  ClipboardCheck
+  ClipboardCheck,
+  Wallet
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
@@ -31,6 +32,7 @@ import {
   ACTIVITY_TYPE_LABELS,
 } from "@/modules/activities/types/activity";
 import { formatActivityDate } from "@/modules/activities/lib/date";
+import { formatPayment } from "@/modules/activities/lib/payment";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { useAttendanceModal } from "@/modules/attendance/providers/attendance-provider";
@@ -160,6 +162,15 @@ export default function ActivityDetail({
               <span className={`${styles.tag} ${styles["tag--type"]}`}>
                 {ACTIVITY_TYPE_LABELS[activity.activityType]}
               </span>
+            </div>
+          )}
+          {typeof activity.payment === "number" && (
+            <div className={styles["detail__row"]}>
+              <span className={styles["detail__label"]}>
+                <Wallet size={16} />
+                Pago por hora
+              </span>
+              <span className={styles.tag}>{formatPayment(activity.payment)}</span>
             </div>
           )}
           {activity.start && (

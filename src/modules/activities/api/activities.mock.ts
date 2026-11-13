@@ -249,7 +249,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
         end_datetime: payload.end_datetime,
         activity_type: payload.activity_type,
         activity_status: "programada",
-        activity_payment: null,
+        activity_payment: payload.activity_payment,
         id_coordinator: 1,
         coordinator_name: "Coordinación VCT",
         coordinator_email: "coordinador@ufrontera.cl",

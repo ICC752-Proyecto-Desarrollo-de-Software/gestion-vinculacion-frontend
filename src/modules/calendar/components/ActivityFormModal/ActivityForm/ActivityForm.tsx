@@ -20,8 +20,22 @@ interface FormValues {
   endDate: string;
   endTime: string;
   color: string;
+  /** Pago por hora en CLP, crudo del input (`""` = sin informar). */
+  payment: string;
   /** "" = sin seleccionar (obligatorio antes de enviar). */
   activityType: ActivityType | "";
+}
+
+/**
+ * Parsea el pago por hora del formulario.
+ * Acepta separadores de miles chilenos ("5.000") y devuelve `null` si el valor
+ * no es un número finito mayor a 0.
+ */
+function parsePayment(raw: string): number | null {
+  const normalized = raw.trim().replace(/\./g, "").replace(",", ".");
+  if (!normalized) return null;
+  const value = Number(normalized);
+  return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 function plusOneHour(time: string): string {
@@ -50,6 +64,7 @@ function initialValues(slot?: CalendarSlot): FormValues {
     endDate: toDateInput(allDay ? start : end),
     endTime: toTimeInput(end),
     color: EVENT_COLORS[0]!,
+    payment: "",
     activityType: "",
   };
 }
@@ -122,6 +137,10 @@ export function ActivityForm({
       setError("Selecciona un tipo de actividad.");
       return false;
     }
+    if (parsePayment(values.payment) === null) {
+      setError("Ingresa un pago por hora mayor a 0.");
+      return false;
+    }
     if (values.allDay) {
       if (values.endDate < values.startDate) {
         setError("La fecha de término no puede ser anterior a la de inicio.");
@@ -180,6 +199,9 @@ export function ActivityForm({
     if (!title) return setError("Add a title for the activity.");
     if (!activityType) return setError("Selecciona un tipo de actividad.");
 
+    const payment = parsePayment(v.payment);
+    if (payment === null) return setError("Ingresa un pago por hora mayor a 0.");
+
     if (v.allDay) {
       if (v.endDate < v.startDate) return setError("The end date can't be before the start date.");
     } else if (`${v.endDate}T${v.endTime}` <= `${v.startDate}T${v.startTime}`) {
@@ -198,6 +220,7 @@ export function ActivityForm({
       description: v.description.trim() || undefined,
       color: v.color,
       activityType,
+      payment,
     };
     const activity: Activity = v.allDay
       ? { ...common, start: v.startDate, end: v.endDate !== v.startDate ? v.endDate : undefined }
@@ -331,6 +354,22 @@ export function ActivityForm({
               placeholder="(Opcional)"
               value={values.description}
               onChange={(e) => update({ description: e.target.value })}
+            />
+          </label>
+
+          <label className={shared.field}>
+            <span className={shared["field__label"]}>Pago por hora</span>
+            <input
+              type="number"
+              className={shared.input}
+              required
+              min={1}
+              step={1}
+              inputMode="numeric"
+              aria-label="Pago por hora"
+              placeholder="Ej: 5000"
+              value={values.payment}
+              onChange={(e) => update({ payment: e.target.value })}
             />
           </label>
 
