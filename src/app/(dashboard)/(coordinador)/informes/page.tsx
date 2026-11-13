@@ -1,11 +1,5 @@
-import shared from "@/styles/shared.module.css";
+import InformesView from "@/modules/reports/components/InformesView/InformesView";
 
 export default function InformesPage() {
-  return (
-    <>
-      <h1 className={shared["page__title"]}>
-        Informes
-      </h1>
-    </>
-  );
+  return <InformesView />;
 }
