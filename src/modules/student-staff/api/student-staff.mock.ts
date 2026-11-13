@@ -53,6 +53,7 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       user_name: "Camila",
       user_lastname: "Rojas",
       status: "aprobado",
+      rut: "12.345.678-9",
       degree: {
         id_degree: 1,
         degree_name: "Ingeniería Civil Informática",
@@ -66,6 +67,7 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       user_name: "Diego",
       user_lastname: "Muñoz",
       status: "aprobado",
+      rut: "9.876.543-2",
       degree: {
         id_degree: 2,
         degree_name: "Contador Público Auditor",
@@ -79,6 +81,7 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       user_name: "Fernanda",
       user_lastname: "Soto",
       status: "aprobado",
+      rut: "15.432.109-K",
       degree: {
         id_degree: 3,
         degree_name: "Pedagogía en Educación Básica",
