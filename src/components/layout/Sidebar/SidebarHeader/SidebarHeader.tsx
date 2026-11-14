@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import styles from "../Sidebar.module.css";
+// El import del padre va primero: define .sidebar__icon y fija el orden de inyección.
+import baseStyles from "../Sidebar.module.css";
+import styles from "./SidebarHeader.module.css";
 
 interface SidebarHeaderProps {
   isCollapsed: boolean;
@@ -76,9 +78,9 @@ export default function SidebarHeader({ isCollapsed, onToggleCollapse }: Sidebar
         title={isCollapsed ? "Expandir menú" : "Contraer menú"}
       >
         {isCollapsed ? (
-          <ChevronsRight className={styles["sidebar__icon"]} />
+          <ChevronsRight className={baseStyles["sidebar__icon"]} />
         ) : (
-          <ChevronsLeft className={styles["sidebar__icon"]} />
+          <ChevronsLeft className={baseStyles["sidebar__icon"]} />
         )}
       </button>
     </div>

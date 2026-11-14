@@ -1,0 +1,85 @@
+/* =================================================================
+   ENLACE INDIVIDUAL DEL MENÚ
+
+   Ownership total: la base (.sidebar__link) y sus modificadores viven
+   en ESTE archivo. CSS Modules hashea por archivo, así que un selector
+   compuesto que cruce archivos nunca matchearía (el lado base tendría
+   el hash del padre y el modificador el del hijo).
+   ================================================================ */
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+
+  width: 100%;
+  /* Padding uniforme en los 4 lados — ver REGLA DE ORO en ../Sidebar.module.css:
+     al colapsar, alto = icono + 2p = interior → círculo perfecto con el icono
+     centrado; al expandir, es la píldora normal. Que vertical = horizontal es
+     intencional (círculo). Este var es el knob de tamaño del item. */
+  padding: var(--sidebar-item-padding-x);
+  margin-bottom: .25rem;
+  
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--color-text-primary);
+
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  
+  line-height: 1.25rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sidebar__link--default {
+  color: var(--color-text-secondary);
+}
+
+.sidebar__link--default:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
+}
+
+.sidebar__link--active {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-focus);
+}
+
+/* ===== Icono ===== */
+.sidebar__item-icon {
+  flex-shrink: 0;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+  transition: transform 250ms ease;
+}
+
+/* Focus (accesibilidad) */
+.sidebar__link:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ===== Estado contraído =====
+   [data-collapsed] no se hashea: permite cruzar archivos.
+   El padding NO cambia: el icono queda quieto y el ancho del item lo
+   manda el sidebar (width: 100%). Altos y gaps intactos. */
+@media (min-width: 768px) {
+  [data-collapsed="true"] .sidebar__link {
+    justify-content: flex-start;
+  }
+}
+
+/* Preferencias de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar__link,
+  .sidebar__item-icon {
+    transition: none;
+  }
+}

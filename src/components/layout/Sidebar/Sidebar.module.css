@@ -1,4 +1,4 @@
-/* =================================================================atea
+/* =================================================================
    1. CONTENEDOR PRINCIPAL Y ESTADOS
    ================================================================ */
 .sidebar__shell {
@@ -6,7 +6,43 @@
   top: 0;
   align-self: flex-start;
   z-index: 50;
-  --margin-sidebar: .5rem;
+
+  --margin-sidebar: 0.5rem;
+  --sidebar-width-expanded: 16rem;
+  --sidebar-padding-x: 0.5rem;
+  --sidebar-icon-size: 1.25rem;
+
+  /* ==================================================================
+     REGLA DE ORO del estado contraído. Una sola ecuación sostiene a la
+     vez las tres propiedades del enfoque:
+
+       1. círculo perfecto → alto del link = ancho del link
+       2. icono centrado  → padding igual a izquierda y derecha
+       3. icono quieto    → el mismo padding vale en ambos estados
+
+            interior = icono + 2 × padding-x
+
+     Con width:100% el link llena todo el interior, así que "centrado"
+     y "círculo" son la MISMA condición. Por eso el ancho colapsado se
+     DERIVA del padding: no pongas un número fijo en
+     --sidebar-width-collapsed ni cambies --sidebar-item-padding-x sin
+     que este calc lo siga (romperías círculo y centrado a la vez).
+
+     Al cambiar el padding, revisa quién más consume el interior
+     (= 2×padding-x + icono; 44px con .75rem):
+       - Header: botón contraer = icono 20 + padding .5rem×2 + margen
+         .25rem×2 = 44px. Con padding < .75rem reduce ese margen.
+       - Footer: avatar 32 + padding .375rem×2 = 44px. Con padding más
+         pequeño reduce el padding horizontal del perfil.
+     ================================================================== */
+  /* Knob libre: hace más o menos grande el item (y su círculo) en todos
+     los estados, sin tocar nada más. */
+  --sidebar-item-padding-x: .75rem;
+  --sidebar-width-collapsed: calc(
+    var(--sidebar-item-padding-x) * 2 +
+    var(--sidebar-icon-size) +
+    var(--sidebar-padding-x) * 2
+  ); /* .75rem → 60px (3.75rem): interior 44px = círculo 44×44 */
   margin: var(--margin-sidebar);
 }
 
@@ -18,22 +54,25 @@
   flex-direction: column;
   justify-content: space-between;
   flex-shrink: 0;
-  width: 16rem;
-  height: calc(100vh - var(--margin-sidebar)*2);
-  max-height: calc(100dvh - var(--margin-sidebar)*2);
+
+  width: var(--sidebar-width-expanded);
+  height: calc(100vh - var(--margin-sidebar) * 2);
+  max-height: calc(100dvh - var(--margin-sidebar) * 2);
   box-sizing: border-box;
-  padding: 1.5rem .5rem 0;
+  padding: 1.5rem var(--sidebar-padding-x) 0;
+
   overflow: visible;
 
   /*
   background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   */
-  
+
   border-radius: 1rem;
-  
   transform: translateX(0);
-  transition: transform 300ms ease-in-out;
+  transition:
+    width 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 300ms ease-in-out;
 }
 
 /* Zona con scroll (header + nav): mantiene el scroll largo del menú sin que
@@ -56,23 +95,40 @@
 
 
 /* ================================================================
-   2. ENCABEZADO Y NAVEGACIÓN GENERAL
+   2. CONTENIDO COMPARTIDO
+   .sidebar__item-content lo usa SidebarNavLink: se referencia como
+   clase entera (funciona entre archivos), nunca dentro de un selector
+   compuesto. El icono de los items (.sidebar__item-icon) vive en
+   SidebarNavLink.module.css: su regla hover nombrar link + icono y
+   necesita el MISMO hash en ambos (si cruzara archivos, fallaría
+   en silencio).
    ================================================================ */
-.sidebar__header {
+.sidebar__icon {
+  flex-shrink: 0;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+}
+
+.sidebar__item-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  height: 2.5rem;
-  margin-bottom: 2rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
-.sidebar__logo {
-  height: 2.5rem;
-  width: auto;
-  margin-left: 0.5rem;
+/* Texto del item: nowrap para que no se parta; al contraer se oculta con
+   display:none (como la referencia) para que el ancho quede libre y el
+   item siga el ancho animado del sidebar. */
+.sidebar__item-content > span {
+  white-space: nowrap;
 }
 
+/* Contenedor de la lista de enlaces (inline en Sidebar.tsx desde que se
+   eliminó el componente SidebarNav — ver README §7). */
 .sidebar__nav {
   display: flex;
   flex-direction: column;
@@ -81,332 +137,7 @@
 
 
 /* ================================================================
-   3. BOTONES, ENLACES Y ACCESORIOS DE INTERACCIÓN
-   ================================================================ */
-/* Estilos base compartidos para enlaces y botones principales */
-.sidebar__link,
-.sidebar__item-button,
-.sidebar__logout {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: none;
-  border-radius: 999px;
-  background-color: transparent;
-  font-family: var(--font-ui);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  line-height: 1.25rem;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.sidebar__link,
-.sidebar__item-button {
-  justify-content: space-between;
-  text-decoration: none;
-  color: var(--color-text-primary);
-}
-
-.sidebar__link--default,
-.sidebar__item-button--default,
-.sidebar__logout {
-  color: var(--color-text-secondary);
-}
-
-.sidebar__link--default:hover,
-.sidebar__item-button--default:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
-}
-
-.sidebar__link--active,
-.sidebar__item-button--active {
-  font-weight: 700;
-}
-
-.sidebar__link--active {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
-}
-
-.sidebar__item-button--active {
-  background-color: transparent;
-}
-
-/* Texto interno protegido contra saltos */
-.sidebar__item-content span,
-.sidebar__logout span {
-  white-space: nowrap;
-}
-
-
-/* ================================================================
-   4. ICONOS Y ELEMENTOS VISUALES
-   ================================================================ */
-.sidebar__item-icon,
-.sidebar__submenu-icon,
-.sidebar__icon {
-  flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.sidebar__logout-icon {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-}
-
-.sidebar__chevron {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-  color: var(--color-text-muted);
-  transition: transform 200ms ease;
-}
-
-.sidebar__chevron--open {
-  transform: rotate(180deg);
-}
-
-.sidebar__item-content {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-
-/* ================================================================
-   5. SUBMENÚS
-   ================================================================ */
-.sidebar__submenu {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0.25rem 0 0.25rem 1rem;
-  padding-left: 0.75rem;
-}
-
-.sidebar__submenu-link {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: 999px;
-  font-family: var(--font-ui);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  line-height: 1rem;
-  text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.sidebar__submenu-link--default {
-  color: var(--color-text-secondary);
-}
-
-.sidebar__submenu-link--default:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
-}
-
-.sidebar__submenu-link--active {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
-  font-weight: 700;
-}
-
-/* ================================================================
-   6. SECCIÓN INFERIOR Y PERFIL (ACTUALIZADO CON MODAL)
-   ================================================================ */
-.sidebar__footer {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-top: .5rem;
-}
-
-/* ===== Modal emergente (Config & Cerrar sesión) ===== */
-.sidebar__footer-modal {
-  position: absolute;
-  bottom: calc(100% + .05rem);
-  left: 0;
-  right: 0;
-  background-color: var(--color-surface);
-  border-radius: 0.75rem;
-  box-shadow: 0 4px 12px var(--color-shadow, rgba(0, 0, 0, 0.1));
-  padding: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  z-index: 50;
-}
-
-.sidebar__theme-switch {
-  display: inline-flex;
-  justify-content: space-between;
-  padding: 0.625rem 1.5rem;
-  background-color: var(--color-bg);
-  width: 100%;
-  border-radius: 0.5rem;
-  min-height: 2.5rem;
-}
-
-.sidebar__theme-option {
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.sidebar__theme-option:hover {
-  color: var(--color-text-primary);
-}
-
-.sidebar__theme-option--active {
-  color: var(--color-text-primary);
-}
-
-.sidebar__modal-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: none;
-  border-radius: 0.5rem;
-  min-height: 2.5rem;
-  background-color: transparent;
-  color: var(--color-text-secondary);
-  font-family: var(--font-ui);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  line-height: 1.25rem;
-  text-align: left;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.sidebar__modal-item:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
-}
-
-.sidebar__modal-item--active {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
-  font-weight: 700;
-}
-
-/* Hover rojo para cerrar sesión */
-.sidebar__modal-item:last-child:hover {
-  color: var(--color-text-danger);
-}
-
-.sidebar__modal-icon {
-  flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-/* ===== Botón del Perfil ===== */
-.sidebar__profile {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 3.5rem;
-  padding: 0.5rem;
-  border-radius: 0.75rem;
-  background-color: transparent;
-  font-family: var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-
-.sidebar__profile--button:hover {
-  background-color: var(--color-surface-focus);
-}
-
-/* Avatar circular tipo Google */
-.sidebar__avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background-color: var(--color-brand-primary, #3b82f6);
-  color: #ffffff;
-  font-weight: 600;
-  font-family: var(--font-ui);
-  font-size: var(--font-size-base);
-  flex-shrink: 0;
-}
-
-.sidebar__avatar-skeleton {
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-/* Contenedor de texto del perfil */
-.sidebar__profile-info {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  flex: 1;
-  gap: .125rem;
-}
-
-.sidebar__profile-email {
-  margin: 0;
-  overflow: hidden;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  line-height: 1rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sidebar__profile-status {
-  display: flex;
-  align-items: center;
-}
-
-.sidebar__profile-role {
-  overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  line-height: 1rem;
-  text-transform: capitalize;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sidebar__profile-skeleton-gap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  width: 100%;
-}
-
-
-/* ================================================================
-   7. BOTONES FLOTANTES, MÓVILES Y OVERLAY
+   4. BOTÓN FLOTANTE MÓVIL Y OVERLAY
    ================================================================ */
 .sidebar__mobile-toggle {
   display: none;
@@ -433,24 +164,6 @@
   background-color: var(--color-surface);
 }
 
-.sidebar__close-button,
-.sidebar__collapse-button {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem;
-  border: none;
-  border-radius: 0.5rem;
-  background-color: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.sidebar__close-button:hover,
-.sidebar__collapse-button:hover {
-  color: var(--color-text-primary);
-}
-
 .sidebar__overlay {
   position: fixed;
   inset: 0;
@@ -463,22 +176,16 @@
 
 
 /* ================================================================
-   8. ESTADOS DE FOCO (ACCESIBILIDAD)
+   5. ESTADOS DE FOCO (ACCESIBILIDAD)
    ================================================================ */
-.sidebar__link:focus-visible,
-.sidebar__item-button:focus-visible,
-.sidebar__submenu-link:focus-visible,
-.sidebar__logout:focus-visible,
-.sidebar__menu-button:focus-visible,
-.sidebar__close-button:focus-visible,
-.sidebar__collapse-button:focus-visible {
+.sidebar__menu-button:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
 
 /* ================================================================
-   9. ANIMACIONES
+   6. ANIMACIONES
    ================================================================ */
 @keyframes sidebar-fade-in {
   from { opacity: 0; }
@@ -487,7 +194,7 @@
 
 
 /* ================================================================
-   10. MEDIA QUERIES (RESPONSIVE)
+   7. MEDIA QUERIES (RESPONSIVE)
    ================================================================ */
 /* Escritorio: 768px en adelante */
 @media (min-width: 768px) {
@@ -498,56 +205,19 @@
   }
 
   .sidebar__mobile-toggle,
-  .sidebar__overlay,
-  .sidebar__close-button {
+  .sidebar__overlay {
     display: none;
   }
 
-  .sidebar__collapse-button {
-    display: flex;
-  }
-
-  /* ===== Sidebar contraído ===== */
+  /* ===== Sidebar contraído =====
+     Solo cambia el ancho: la transición la hereda de la base (300ms),
+     así ambos estados comparten timing. El texto desaparece de golpe. */
   .sidebar--collapsed {
-    width: 4.5rem;
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
+    width: var(--sidebar-width-collapsed);
   }
 
-  .sidebar--collapsed .sidebar__header {
-    justify-content: center;
-  }
-
-  .sidebar--collapsed .sidebar__item-button--active {
-    background-color: var(--color-surface-focus);
-  }
-
-  /* Modal del perfil: ancho fijo = footer expandido (18rem − 2×1rem),
-     desbordado sobre el contenido en vez de aplastarse a 4.5rem. */
-  .sidebar--collapsed .sidebar__footer-modal {
-    right: auto;
-    left: 0.25rem; /* 0.75rem (padding contraído) + 0.25rem = 1rem: alineado al expandido */
-    width: 16rem;
-  }
-
-  /* AQUÍ: Cambiamos .sidebar__profile por .sidebar__profile-info para no ocultar el avatar */
-  .sidebar--collapsed .sidebar__brand,
-  .sidebar--collapsed .sidebar__item-content > span,
-  .sidebar--collapsed .sidebar__logout > span,
-  .sidebar--collapsed .sidebar__chevron,
-  .sidebar--collapsed .sidebar__submenu,
-  .sidebar--collapsed .sidebar__profile-info {
+  .sidebar--collapsed .sidebar__item-content > span {
     display: none;
-  }
-
-  /* AQUÍ: Añadimos .sidebar__profile a los elementos que se centran */
-  .sidebar--collapsed .sidebar__link,
-  .sidebar--collapsed .sidebar__item-button,
-  .sidebar--collapsed .sidebar__logout,
-  .sidebar--collapsed .sidebar__profile {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
   }
 }
 
@@ -580,24 +250,11 @@
   .sidebar__mobile-toggle {
     display: block;
   }
-
-  .sidebar__close-button {
-    display: flex;
-  }
-
-  .sidebar__logo {
-    display: none;
-  }
 }
 
 /* Preferencias de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
-  .sidebar,
-  .sidebar__link,
-  .sidebar__item-button,
-  .sidebar__submenu-link,
-  .sidebar__logout,
-  .sidebar__chevron {
+  .sidebar {
     transition: none;
   }
 

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_KEY = "sidebar-collapsed";
-const DESKTOP_QUERY = "(min-width: 768px)";
 
 export function useSidebarCollapsed() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -26,14 +25,5 @@ export function useSidebarCollapsed() {
 
   const toggle = useCallback(() => setCollapsed(!isCollapsed), [isCollapsed, setCollapsed]);
 
-  // Si está contraído en escritorio, lo expande y devuelve true
-  const expandIfCollapsed = useCallback(() => {
-    if (isCollapsed && window.matchMedia(DESKTOP_QUERY).matches) {
-      setCollapsed(false);
-      return true;
-    }
-    return false;
-  }, [isCollapsed, setCollapsed]);
-
-  return { isCollapsed, toggle, expandIfCollapsed };
+  return { isCollapsed, toggle };
 }

@@ -52,7 +52,7 @@
 
   --font-calibri: Calibri, "Segoe UI", Arial, sans-serif;
 
-  --font-sans: var(--font-calibri);
+  --font-sans: var(--font-roboto);
   --font-ui: var(--font-roboto);
 }
 

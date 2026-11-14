@@ -9,18 +9,8 @@ export interface NavLinkItem {
   icon: ElementType;
 }
 
-export interface NavGroupItem {
-  name: string;
-  icon: ElementType;
-  subItems: NavLinkItem[];
-}
-
-export type MenuItem = NavLinkItem | NavGroupItem;
-
-export const isGroup = (item: MenuItem): item is NavGroupItem => "subItems" in item;
-
-export const isGroupActive = (group: NavGroupItem, pathname: string) =>
-  group.subItems.some((sub) => sub.href === pathname);
+/** Elementos del menú: solo enlaces planos (la agrupación se eliminó). */
+export type MenuItem = NavLinkItem;
 
 /**
  * Fuente de verdad de qué ruta pertenece a cuál rol: los route groups

@@ -6,19 +6,21 @@ import { Menu, X } from "lucide-react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { EMPTY_MENU, getMenuItems } from "./sidebar.config";
 import { useSidebarCollapsed } from "./hooks/useSidebarCollapsed";
+import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import SidebarHeader from "./SidebarHeader/SidebarHeader";
-import SidebarNav from "./SidebarNav/SidebarNav";
+import SidebarNavLink from "./SidebarNavLink/SidebarNavLink";
 import SidebarFooter from "./SidebarFooter/SidebarFooter";
 import styles from "./Sidebar.module.css";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const { session, status } = useAuth();
-  const { isCollapsed, toggle, expandIfCollapsed } = useSidebarCollapsed();
+  const { isCollapsed, toggle } = useSidebarCollapsed();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const isAuthenticated = status === "authenticated";
   const menuItems = isAuthenticated ? getMenuItems(session?.role) : EMPTY_MENU;
+  const isLoading = !isAuthenticated;
 
   // Cierra el drawer móvil al navegar a otra pantalla
   useEffect(() => {
@@ -48,9 +50,10 @@ export default function Sidebar() {
 
       <div className={styles["sidebar__shell"]}>
         <aside
+          data-collapsed={isCollapsed}
           className={`
-            ${styles.sidebar} 
-            ${isMobileOpen ? styles["sidebar--open"] : styles["sidebar--closed"]} 
+            ${styles.sidebar}
+            ${isMobileOpen ? styles["sidebar--open"] : styles["sidebar--closed"]}
             ${isCollapsed ? styles["sidebar--collapsed"] : ""}
           `}
         >
@@ -59,12 +62,24 @@ export default function Sidebar() {
               isCollapsed={isCollapsed}
               onToggleCollapse={toggle}
             />
-            <SidebarNav
-              menuItems={menuItems}
-              isLoading={!isAuthenticated}
-              isCollapsed={isCollapsed}
-              expandIfCollapsed={expandIfCollapsed}
-            />
+            {/* Nav inline: consumía exactamente estos datos (pathname,
+                isCollapsed, menuItems, isLoading) — el componente
+                SidebarNav sobraba. */}
+            <nav className={styles["sidebar__nav"]} aria-busy={isLoading}>
+              {isLoading
+                ? /* Sesión resolviendo: nunca pintar el menú de un rol equivocado */
+                  Array.from({ length: 4 }, (_, i) => (
+                    <Skeleton key={i} height="2.5rem" radius="0.75rem" />
+                  ))
+                : menuItems.map((item) => (
+                    <SidebarNavLink
+                      key={item.name}
+                      item={item}
+                      isActive={pathname === item.href}
+                      isCollapsed={isCollapsed}
+                    />
+                  ))}
+            </nav>
           </div>
 
           <SidebarFooter isCollapsed={isCollapsed} />
