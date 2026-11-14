@@ -25,8 +25,9 @@ import type {
   PaymentReportActivityDTO,
   PaymentReportItemDTO,
   PaymentReportPreviewDTO,
+  LaboranteKpiDTO,
 } from "./reports.dto";
-import { toPaymentReport } from "./reports.mapper";
+import { toPaymentReport, toLaboranteKpis } from "./reports.mapper";
 import type { PaymentExportType, ReportsApi } from "./reports.types";
 
 const logger = createLogger("mock api");
@@ -206,8 +207,57 @@ function buildExportText(
   ].join("\n");
 }
 
+/**
+ * Consolidado determinista de KPIs por (mes, año): la paridad del mes decide si
+ * hubo actividad, así se cubren los 3 estados del delta sin aleatoriedad.
+ */
+function buildKpiPeriod(month: number, year: number): LaboranteKpiDTO["current"] {
+  // Enero y julio sin datos → previous en zeros (delta absoluto en la UI).
+  const hasActivity = month !== 1 && month !== 7;
+  if (!hasActivity) {
+    return { activities_attended: 0, total_hours: 0, total_payment_clp: 0 };
+  }
+
+  const base = month + (year % 10);
+  const attended = (base % 7) + 2; // 2..8 actividades
+  const totalHours = Math.round(attended * 4.5 * 100) / 100; // ~4,5 h c/u
+  const totalPayment = attended * 18000; // $18.000 por actividad
+  return {
+    activities_attended: attended,
+    total_hours: totalHours,
+    total_payment_clp: totalPayment,
+  };
+}
+
+/** Mes/año cronológicos anteriores (enero → diciembre del año previo). */
+function previousMonth(month: number, year: number): { month: number; year: number } {
+  return month === 1 ? { month: 12, year: year - 1 } : { month: month - 1, year };
+}
+
 export function createReportsMockApi(): ReportsApi {
   return {
+    async getMyKpis(_user, month?, year?, signal?) {
+      logger.debug(`GET /reports/my-kpis?month=${month}&year=${year}`);
+      await simulateLatency(300);
+
+      if (signal?.aborted) {
+        throw new DOMException("Petición cancelada", "AbortError");
+      }
+
+      const now = new Date();
+      const resolvedMonth = month ?? now.getMonth() + 1;
+      const resolvedYear = year ?? now.getFullYear();
+      const prev = previousMonth(resolvedMonth, resolvedYear);
+
+      const dto: LaboranteKpiDTO = {
+        month: resolvedMonth,
+        year: resolvedYear,
+        current: buildKpiPeriod(resolvedMonth, resolvedYear),
+        previous: buildKpiPeriod(prev.month, prev.year),
+      };
+      return toLaboranteKpis(dto);
+    },
+
     async getPaymentReport(user, month, year, { signal } = {}) {
       await user.getIdToken();
       logger.debug(`GET /reports/payments?month=${month}&year=${year}`);
