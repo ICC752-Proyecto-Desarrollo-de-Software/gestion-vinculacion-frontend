@@ -96,7 +96,7 @@ export default function ActivityDetail({
       end: activity.end,
       location: activity.location,
       status: activity.status,
-      payment: activity.payment,
+      hourlyPayment: activity.hourlyPayment,
     });
   };
 
@@ -164,13 +164,13 @@ export default function ActivityDetail({
               </span>
             </div>
           )}
-          {typeof activity.payment === "number" && (
+          {typeof activity.hourlyPayment === "number" && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
                 <Wallet size={16} />
                 Pago por hora
               </span>
-              <span className={styles.tag}>{formatPayment(activity.payment)}</span>
+              <span className={styles.tag}>{formatPayment(activity.hourlyPayment)}</span>
             </div>
           )}
           {activity.start && (

@@ -52,7 +52,7 @@ export function toActivity(dto: ActivityDTO): Activity {
     status: dto.activity_status,
     coordinatorName: dto.coordinator_name ?? undefined,
     coordinatorEmail: dto.coordinator_email ?? undefined,
-    payment: dto.activity_payment ?? undefined,
+    hourlyPayment: dto.activity_hourly_payment ?? undefined,
   };
 }
 
@@ -103,6 +103,6 @@ export function toCreateDto(
     end_datetime: end,
     activity_type: activity.activityType ?? "otros",
     attendees,
-    activity_payment: activity.payment ?? null,
+    activity_hourly_payment: activity.hourlyPayment ?? null,
   };
 }

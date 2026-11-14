@@ -65,7 +65,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(DAY_MS + 2 * HOUR_MS),
       activity_type: "taller_vocacional",
       color: "#2f9e6e",
-      activity_payment: 20000,
+      activity_hourly_payment: 20000,
       attendees: ["ana.perez@ufromail.cl", "laborante1@ufromail.cl"],
     },
     {
@@ -90,7 +90,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(4 * DAY_MS + 4 * HOUR_MS),
       activity_type: "feria",
       color: "#d4509a",
-      activity_payment: 15000,
+      activity_hourly_payment: 15000,
       attendees: [
         "ana.perez@ufromail.cl",
         "laborante1@ufromail.cl",
@@ -107,7 +107,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(6 * DAY_MS + 3 * HOUR_MS),
       activity_type: "conversatorio",
       color: "#8a5cf5",
-      activity_payment: 18000,
+      activity_hourly_payment: 18000,
       attendees: ["ana.perez@ufromail.cl", "laborante3@ufromail.cl"],
     },
     {
@@ -249,7 +249,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
         end_datetime: payload.end_datetime,
         activity_type: payload.activity_type,
         activity_status: "programada",
-        activity_payment: payload.activity_payment,
+        activity_hourly_payment: payload.activity_hourly_payment,
         id_coordinator: 1,
         coordinator_name: "Coordinación VCT",
         coordinator_email: "coordinador@ufrontera.cl",

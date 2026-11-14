@@ -220,7 +220,7 @@ export function ActivityForm({
       description: v.description.trim() || undefined,
       color: v.color,
       activityType,
-      payment,
+      hourlyPayment: payment,
     };
     const activity: Activity = v.allDay
       ? { ...common, start: v.startDate, end: v.endDate !== v.startDate ? v.endDate : undefined }

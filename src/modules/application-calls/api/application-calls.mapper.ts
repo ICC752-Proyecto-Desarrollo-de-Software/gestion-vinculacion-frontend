@@ -49,7 +49,7 @@ export function toActivitySummary(dto: ActivitySummaryDTO): ActivitySummary {
     start: dto.start_datetime,
     end: dto.end_datetime,
     location: dto.location ?? null,
-    activityPayment: dto.activity_payment ?? null,
+    activityHourlyPayment: dto.activity_hourly_payment ?? null,
   };
 }
 

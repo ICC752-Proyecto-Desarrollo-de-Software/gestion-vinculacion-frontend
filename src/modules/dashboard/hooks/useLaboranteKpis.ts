@@ -34,7 +34,7 @@ export type LaboranteKpiMetrics = {
   activities: LaboranteKpiMetric;
   /** Σ horas de esas actividades. */
   hours: LaboranteKpiMetric;
-  /** Σ `activity_payment` de esas actividades (CLP). */
+  /** Σ ingresos reportados por esas actividades (CLP). */
   income: LaboranteKpiMetric;
 };
 

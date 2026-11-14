@@ -38,8 +38,8 @@ export interface ActivitySummary {
   /** ISO 8601. */
   end: string;
   location?: string | null;
-  /** Pago por asistencia a la actividad (si la tiene). */
-  activityPayment?: number | null;
+  /** Valor en CLP por hora de trabajo en la actividad (si lo tiene). */
+  activityHourlyPayment?: number | null;
 }
 
 /** Convocatoria tal como la consume la UI (tras el mapper desde los DTOs). */
