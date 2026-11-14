@@ -17,7 +17,14 @@ export {
   hasStatus,
   isAbortError,
 } from "./errors";
-export { request } from "./http";
-export type { HttpMethod, Query, QueryValue, RequestOptions } from "./http";
+export { request, requestFile } from "./http";
+export type {
+  DownloadFile,
+  HttpMethod,
+  Query,
+  QueryValue,
+  RequestFileOptions,
+  RequestOptions,
+} from "./http";
 export { createLogger } from "./logger";
 export type { Logger } from "./logger";
