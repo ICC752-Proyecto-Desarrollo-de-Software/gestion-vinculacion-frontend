@@ -1,34 +1,44 @@
 /**
- * DTOs: forma exacta de la respuesta que envía el backend (FastAPI).
+ * DTOs del reporte de pagos: espejo exacto del JSON del backend (`snake_case`).
  *
- * `GET /api/reports/my-kpis?month&year` (router `report_router`, guard
- * `student_staff_guard`: solo laborante aprobado). Son el contrato con el
- * servidor y NO deben usarse en componentes: la UI trabaja con
- * `LaboranteKpis` (dominio). La conversión vive en `reports.mapper.ts`.
+ * Endpoints reales:
+ *  - GET /api/reports/payments?month=&year=
+ *  - GET /api/reports/payments/export?month=&year=&export_type=
  *
- * Semántica (igual que el reporte RF-19, server-side):
- *  - solo `attended = true` (los `null` no cuentan);
- *  - mes en zona `America/Santiago` sobre `activity_start_datetime`;
- *  - actividades canceladas excluidas;
- *  - `previous` = mes cronológico anterior (enero → diciembre del año previo).
+ * No deben importarse desde componentes; la UI trabaja con el dominio de
+ * `types/report.ts` y la conversión vive en `reports.mapper.ts`.
  */
 
-export interface KpiPeriodDTO {
-  /** Actividades con asistencia confirmada en el periodo. */
-  activities_attended: number;
-  /** Σ duración en horas, redondeada a 2 decimales. */
-  total_hours: number;
-  /** Σ `activity_payment` en pesos chilenos. */
-  total_payment_clp: number;
+/** Actividad de una fila del reporte (`PaymentReportActivityResponse`). */
+export interface PaymentReportActivityDTO {
+  activity_id: string;
+  /** Fecha regional para mostrar (ej. `"21-sept"`). */
+  activity_date: string;
+  /** Fecha ISO para ordenar/formatear (puede faltar en respuestas antiguas). */
+  activity_date_raw?: string | null;
+  activity_type: string;
+  duration_hours: number;
+  payment_clp: number;
 }
 
-export interface LaboranteKpiDTO {
-  /** Mes consultado (1-12). */
+/** Fila consolidada por laborante (`PaymentReportItemResponse`). */
+export interface PaymentReportItemDTO {
+  id_staff: number;
+  enrollment_number?: string | null;
+  staff_name: string;
+  degree_name?: string | null;
+  total_activities: number;
+  total_hours: number;
+  total_payment_clp: number;
+  activities: PaymentReportActivityDTO[];
+}
+
+/** Respuesta de `GET /reports/payments` (`PaymentReportPreviewResponse`). */
+export interface PaymentReportPreviewDTO {
   month: number;
-  /** Año consultado. */
   year: number;
-  /** KPIs del periodo pedido. */
-  current: KpiPeriodDTO;
-  /** KPIs del mes anterior (zeros si no hay datos). */
-  previous: KpiPeriodDTO;
+  total_staff: number;
+  total_hours: number;
+  total_payment_clp: number;
+  items: PaymentReportItemDTO[];
 }
