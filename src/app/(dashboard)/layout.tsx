@@ -20,37 +20,36 @@ export default function DashboardLayout({
       <AttendanceProvider>
         <ActivityDetailProvider>
           <div className={styles["dashboard-layout"]}>
-          {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
-          <Sidebar />
+            {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
+            <Sidebar />
 
-          {/* Área de contenido principal */}
-          <div className={styles["dashboard-layout__content"]}>
-            <main className={styles["dashboard-layout__main"]}>
-              <AuthGuard
-                requiredRole={["laborante", "coordinador"]}
-                fallback={<PageSkeleton />}
-              >
-                {children}
-              </AuthGuard>
-
-              <footer className={styles["dashboard-layout__footer"]}>
-                <span>
-                  © 2026 Universidad de La Frontera - Sistema de Vinculación
-                </span>
-                <div className={styles["dashboard-layout__footer-links"]}>
-                  <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                    Soporte
-                  </a>
-                  <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                    Privacidad
-                  </a>
-                  <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                    Contacto
-                  </a>
-                </div>
-              </footer>
-            </main>
-          </div>
+            {/* Área de contenido principal */}
+            <div className={styles["dashboard-layout__content"]}>
+              <main className={styles["dashboard-layout__main"]}>
+                <AuthGuard
+                  requiredRole={["laborante", "coordinador"]}
+                  fallback={<PageSkeleton />}
+                >
+                  {children}
+                </AuthGuard>
+                <footer className={styles["dashboard-layout__footer"]}>
+                  <span>
+                    © 2026 Universidad de La Frontera - Sistema de Vinculación
+                  </span>
+                  <div className={styles["dashboard-layout__footer-links"]}>
+                    <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                      Soporte
+                    </a>
+                    <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                      Privacidad
+                    </a>
+                    <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                      Contacto
+                    </a>
+                  </div>
+                </footer>
+              </main>
+            </div>
           </div>
         </ActivityDetailProvider>
       </AttendanceProvider>

@@ -3,14 +3,17 @@
 :root {
   color-scheme: light;
   --color-bg: #faf9f9;
+
   --color-surface: #ffffff;
+  --color-surface-secondary: #f0f4f9;
   --color-surface-focus: #dfe2e6;
   --color-surface-danger: #fef2f2;
   --color-surface-success: #e6faf2;
   --color-surface-info: #e4ebf9;
   --color-surface-muted: #e8edf3;
+
   --color-control: #e9eef6;
-  --color-control-focus: #d7e2f3;
+  --color-control-hover: #dde3ea;
 
   --color-text-primary: #0f172a;
   --color-text-secondary: #5d5d5d;
@@ -59,14 +62,17 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-bg: #191919;
+  
   --color-surface: #131314;
+  --color-surface-secondary: #1e1f20;
   --color-surface-focus: #2e3136;
   --color-surface-danger: #301d20;
   --color-surface-success: #16332a;
   --color-surface-info: #19283a;
   --color-surface-muted: #2e2e2e;
-  --color-control: #252e3d;
-  --color-control-focus: #303e52;
+  
+  --color-control: #333537;
+  --color-control-hover: #414344;
 
   --color-text-primary: #f0f0f0;
   --color-text-secondary: #b8b8b8;

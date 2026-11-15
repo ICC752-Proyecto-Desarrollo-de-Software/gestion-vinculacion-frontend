@@ -16,7 +16,6 @@
 
   padding: 0;
   border: 0;
-  background: var(--color-bg);
   box-shadow: 0 24px 60px var(--color-shadow);
 
   color: var(--color-text-primary);
@@ -72,7 +71,7 @@
 }
 
 .ui-dialog__close:hover {
-  background: var(--color-hover);
+  background: var(--color-surface-focus);
   color: var(--color-text-primary);
 }
 

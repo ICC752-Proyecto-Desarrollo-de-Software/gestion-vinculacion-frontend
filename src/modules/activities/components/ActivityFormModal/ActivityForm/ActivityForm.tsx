@@ -29,13 +29,13 @@ interface FormValues {
 /**
  * Parsea el pago por hora del formulario.
  * Acepta separadores de miles chilenos ("5.000") y devuelve `null` si el valor
- * no es un número finito mayor a 0.
+ * no es un número finito mayor o igual a 0.
  */
 function parsePayment(raw: string): number | null {
   const normalized = raw.trim().replace(/\./g, "").replace(",", ".");
   if (!normalized) return null;
   const value = Number(normalized);
-  return Number.isFinite(value) && value > 0 ? value : null;
+  return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
 function plusOneHour(time: string): string {
@@ -138,7 +138,7 @@ export function ActivityForm({
       return false;
     }
     if (parsePayment(values.payment) === null) {
-      setError("Ingresa un pago por hora mayor a 0.");
+      setError("Ingresa un pago por hora igual o mayor a 0.");
       return false;
     }
     if (values.allDay) {
@@ -287,7 +287,7 @@ export function ActivityForm({
           </label>
 
           <fieldset className={shared.field}>
-            <legend className={shared["field__label"]}>Comienza</legend>
+            <span className={shared["field__label"]}>Comienza</span>
             <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
               <input
                 type="date"
@@ -311,7 +311,7 @@ export function ActivityForm({
           </fieldset>
 
           <fieldset className={shared.field}>
-            <legend className={shared["field__label"]}>Termina</legend>
+            <span className={shared["field__label"]}>Termina</span>
             <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
               <input
                 type="date"
