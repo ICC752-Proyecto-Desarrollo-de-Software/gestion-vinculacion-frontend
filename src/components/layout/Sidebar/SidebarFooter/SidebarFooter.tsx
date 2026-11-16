@@ -9,7 +9,7 @@ import { auth } from "@/lib/firebase";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import { CONFIG_ITEM } from "../sidebar.config";
-import styles from "../Sidebar.module.css";
+import styles from "./SidebarFooter.module.css";
 
 const THEME_STORAGE_KEY = "vct.theme";
 const THEME_OPTIONS = [
@@ -100,12 +100,10 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
       <div className={styles["sidebar__footer"]}>
         <div className={styles["sidebar__profile"]}>
           <Skeleton width="32px" height="32px" className={styles["sidebar__avatar-skeleton"]} />
-          {!isCollapsed && (
-            <div className={styles["sidebar__profile-skeleton-gap"]}>
-              <Skeleton width="100%" height="0.75rem" />
-              <Skeleton width="60%" height="0.75rem" />
-            </div>
-          )}
+          <div className={styles["sidebar__profile-skeleton-gap"]}>
+            <Skeleton width="100%" height="0.75rem" />
+            <Skeleton width="60%" height="0.75rem" />
+          </div>
         </div>
       </div>
     );
@@ -158,15 +156,12 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
       >
         <div className={styles["sidebar__avatar"]}>{initial}</div>
 
-        {!isCollapsed && (
-          <div className={styles["sidebar__profile-info"]}>
-            <p className={styles["sidebar__profile-email"]}>{session.email}</p>
-            <div className={styles["sidebar__profile-status"]}>
-              <span className={styles["sidebar__profile-dot"]} />
-              <span className={styles["sidebar__profile-role"]}>{session.role}</span>
-            </div>
+        <div className={styles["sidebar__profile-info"]}>
+          <p className={styles["sidebar__profile-email"]}>{session.email}</p>
+          <div className={styles["sidebar__profile-status"]}>
+            <span className={styles["sidebar__profile-role"]}>{session.role}</span>
           </div>
-        )}
+        </div>
       </button>
     </div>
   );

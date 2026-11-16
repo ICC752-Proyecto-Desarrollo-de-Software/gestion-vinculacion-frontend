@@ -14,7 +14,7 @@ import { ApiError } from "@/lib/api/errors";
 
 import type { ActivityDTO } from "./activities.dto";
 import { toActivity, toCreateDto } from "./activities.mapper";
-import type { ActivitiesApi } from "./activities.types";
+import type { ActivitiesApi, ListActivitiesOptions } from "./activities.types";
 import { createLogger } from "@/lib/api/logger";
 
 const logger = createLogger("mock api");
@@ -65,7 +65,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(DAY_MS + 2 * HOUR_MS),
       activity_type: "taller_vocacional",
       color: "#2f9e6e",
-      activity_payment: 20000,
+      activity_hourly_payment: 20000,
       attendees: ["ana.perez@ufromail.cl", "laborante1@ufromail.cl"],
     },
     {
@@ -90,7 +90,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(4 * DAY_MS + 4 * HOUR_MS),
       activity_type: "feria",
       color: "#d4509a",
-      activity_payment: 15000,
+      activity_hourly_payment: 15000,
       attendees: [
         "ana.perez@ufromail.cl",
         "laborante1@ufromail.cl",
@@ -107,7 +107,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(6 * DAY_MS + 3 * HOUR_MS),
       activity_type: "conversatorio",
       color: "#8a5cf5",
-      activity_payment: 18000,
+      activity_hourly_payment: 18000,
       attendees: ["ana.perez@ufromail.cl", "laborante3@ufromail.cl"],
     },
     {
@@ -134,6 +134,32 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       color: "#e0564a",
       attendees: ["laborante2@ufromail.cl"],
     },
+    {
+      ...base,
+      id_activity: "mock-8",
+      title: "Charla de Orientación Vocacional",
+      description: "Charla para 3º y 4º medio sobre rutas de estudio en la UFRO.",
+      location: "Liceo Carmen Lyly, Temuco",
+      start_datetime: fromNow(-3 * DAY_MS),
+      end_datetime: fromNow(-3 * DAY_MS + 2 * HOUR_MS),
+      activity_type: "charla",
+      color: "#3b5bdb",
+      activity_hourly_payment: 20000,
+      attendees: ["laborante1@ufromail.cl"],
+    },
+    {
+      ...base,
+      id_activity: "mock-9",
+      title: "Feria de Empleabilidad UFRO",
+      description: "Feria con empresas para estudiantes de todos los niveles.",
+      location: "Casa Central, Temuco",
+      start_datetime: fromNow(-8 * DAY_MS),
+      end_datetime: fromNow(-8 * DAY_MS + 4 * HOUR_MS),
+      activity_type: "feria",
+      color: "#d4509a",
+      activity_hourly_payment: 15000,
+      attendees: ["laborante1@ufromail.cl"],
+    },
   ];
 }
 
@@ -152,7 +178,23 @@ let seedsRegistered = false;
  * lo resuelve `GET /application-call/my-activities`; aquí se usa un conjunto
  * fijo para que el filtro del dashboard/calendario sea observable en desarrollo.
  */
-const assignedActivityIds = new Set<string>(["mock-2", "mock-4", "mock-6"]);
+const assignedActivityIds = new Set<string>([
+  "mock-2",
+  "mock-4",
+  "mock-6",
+  "mock-8",
+  "mock-9",
+]);
+
+/**
+ * Asistencia simulada por actividad asignada (`attended` en el backend):
+ * `true` = confirmada, `false` = no asistió, `null` = sin registrar.
+ */
+const assignedAttendance = new Map<string, boolean | null>([
+  ["mock-6", true],
+  ["mock-8", true],
+  ["mock-9", false],
+]);
 
 /** Registra las actividades semilla una sola vez. Idempotente. */
 function ensureSeedsRegistered(): void {
@@ -176,6 +218,29 @@ export function createActivitiesMockApi(): ActivitiesApi {
   ensureSeedsRegistered();
   let store = buildSeedEvents();
   let sequence = store.length;
+
+  /** Actividades asignadas al laborante mock, con el mismo filtro de rango que `list`. */
+  async function listAssigned({ timeMin, timeMax }: ListActivitiesOptions = {}) {
+    logger.debug("GET /application-call/my-activities");
+    await simulateLatency(300);
+
+    let items = store.filter((e) => assignedActivityIds.has(e.id_activity));
+
+    if (timeMin) {
+      const min = toMillis(timeMin);
+      items = items.filter((e) => toMillis(e.end_datetime) >= min);
+    }
+    if (timeMax) {
+      const max = toMillis(timeMax);
+      items = items.filter((e) => toMillis(e.start_datetime) <= max);
+    }
+
+    items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
+
+    return items
+      .filter((e) => e.activity_status !== "cancelada")
+      .map(toActivity);
+  }
 
   return {
     async list(_user, { timeMin, timeMax } = {}) {
@@ -201,26 +266,24 @@ export function createActivitiesMockApi(): ActivitiesApi {
         .map(toActivity);
     },
 
-    async listMine(_user, { timeMin, timeMax } = {}) {
-      logger.debug("GET /application-call/my-activities");
-      await simulateLatency(300);
+    async listMine(_user, options) {
+      return listAssigned(options);
+    },
 
-      let items = store.filter((e) => assignedActivityIds.has(e.id_activity));
+    async listMineDetailed(_user, options) {
+      const activities = await listAssigned(options);
 
-      if (timeMin) {
-        const min = toMillis(timeMin);
-        items = items.filter((e) => toMillis(e.end_datetime) >= min);
-      }
-      if (timeMax) {
-        const max = toMillis(timeMax);
-        items = items.filter((e) => toMillis(e.start_datetime) <= max);
-      }
-
-      items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
-
-      return items
-        .filter((e) => e.activity_status !== "cancelada")
-        .map(toActivity);
+      // El mock sí registra asistencia (ver `assignedAttendance`); el resto de
+      // las asignadas quedan "sin registrar" (`null`), como en el backend.
+      return activities.map((activity) => ({
+        activity,
+        attended: activity.id !== undefined
+          ? (assignedAttendance.get(String(activity.id)) ?? null)
+          : null,
+        // El mock no guarda cuándo se asignó: se reutiliza el inicio.
+        assignedAt: activity.start,
+        callStatus: null,
+      }));
     },
 
     async get(_user, activityId) {
@@ -249,7 +312,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
         end_datetime: payload.end_datetime,
         activity_type: payload.activity_type,
         activity_status: "programada",
-        activity_payment: null,
+        activity_hourly_payment: payload.activity_hourly_payment,
         id_coordinator: 1,
         coordinator_name: "Coordinación VCT",
         coordinator_email: "coordinador@ufrontera.cl",

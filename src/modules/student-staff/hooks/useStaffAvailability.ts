@@ -51,7 +51,8 @@ export function useStaffAvailability({ laborantes, startDateTime, endDateTime }:
         if (cancelled) return;
         const nextBusy = new Set<number>();
         for (const result of response.results) {
-          if (result.busy && typeof result.id_staff === "number") {
+          // El backend devuelve `is_busy` (no `busy`).
+          if (result.is_busy && typeof result.id_staff === "number") {
             nextBusy.add(result.id_staff);
           }
         }

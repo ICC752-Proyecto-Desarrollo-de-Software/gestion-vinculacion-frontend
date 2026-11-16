@@ -93,7 +93,7 @@ export default function AttendancePanel() {
       end: activity.end,
       location: activity.location,
       status: activity.status,
-      payment: activity.payment,
+      hourlyPayment: activity.hourlyPayment,
     });
   };
 
@@ -220,10 +220,10 @@ export default function AttendancePanel() {
                     {activity.location}
                   </span>
                 )}
-                {typeof activity.payment === "number" && (
+                {typeof activity.hourlyPayment === "number" && (
                   <span className={styles.meta}>
                     <Wallet size={14} aria-hidden="true" />
-                    Pago: {formatPayment(activity.payment)}
+                    Pago por hora: {formatPayment(activity.hourlyPayment)}
                   </span>
                 )}
               </div>

@@ -81,7 +81,7 @@ export interface ActivitySummaryDTO {
   start_datetime: string; // ISO 8601
   end_datetime: string; // ISO 8601
   location?: string | null;
-  activity_payment?: number | null;
+  activity_hourly_payment?: number | null;
 }
 
 /**

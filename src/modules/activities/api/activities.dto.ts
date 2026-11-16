@@ -24,7 +24,7 @@ export interface ActivityDTO {
   activity_type: ActivityType;
   activity_status: ActivityStatus;
   color?: string | null;
-  activity_payment?: number | null;
+  activity_hourly_payment?: number | null;
   id_coordinator: number;
   coordinator_name?: string | null;
   coordinator_email?: string | null;
@@ -41,6 +41,8 @@ export interface ActivityCreateDTO {
   activity_type: ActivityType;
   color?: string | null;
   attendees?: string[];
+  /** Valor en CLP por hora de trabajo (`null` cuando la UI no lo envía). */
+  activity_hourly_payment: number | null;
 }
 
 export interface ActivityListDTO {

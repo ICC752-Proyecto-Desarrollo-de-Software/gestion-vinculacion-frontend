@@ -10,7 +10,7 @@ import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { hasStatus } from "@/lib/api";
 import { applicationCallsApi, type ApplicationCallDraft } from "@/modules/application-calls/api";
 import Calendar from "@/modules/calendar/components/Calendar/Calendar";
-import ActivityFormModal from "@/modules/calendar/components/ActivityFormModal/ActivityFormModal";
+import ActivityFormModal from "@/modules/activities/components/ActivityFormModal/ActivityFormModal";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { NormalizedEvent } from "@/modules/calendar/lib/events";
@@ -112,7 +112,7 @@ export default function CalendarioPage() {
       </div>
 
       {(error || actionError) && (
-        <div className="mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md">
+        <div className={styles["cal__error"]}>
           {error || actionError}
         </div>
       )}

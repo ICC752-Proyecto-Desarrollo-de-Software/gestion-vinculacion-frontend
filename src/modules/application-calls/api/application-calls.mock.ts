@@ -92,7 +92,7 @@ function summaryFor(activityId: string, fallbackDate: string): NonNullable<
       start_datetime: activity.start_datetime,
       end_datetime: activity.end_datetime,
       location: activity.location,
-      activity_payment: activity.activity_payment,
+      activity_hourly_payment: activity.activity_hourly_payment,
     } satisfies ActivitySummaryDTO);
   }
 
@@ -102,7 +102,7 @@ function summaryFor(activityId: string, fallbackDate: string): NonNullable<
     start: fallbackDate,
     end: fallbackDate,
     location: null,
-    activityPayment: null,
+    activityHourlyPayment: null,
   };
 }
 

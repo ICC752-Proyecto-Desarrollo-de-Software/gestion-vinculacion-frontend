@@ -5,7 +5,7 @@ import { reportsHttpApi } from "./reports.api";
 import type { ReportsApi } from "./reports.types";
 
 /**
- * API de reportes de pagos.
+ * API de reportería (pagos y KPIs del laborante).
  * Es el único lugar donde se decide entre la implementación real y la simulada.
  */
 export const reportsApi: ReportsApi = USE_MOCK
@@ -15,6 +15,8 @@ export const reportsApi: ReportsApi = USE_MOCK
 export type {
   ExportPaymentReportOptions,
   GetPaymentReportOptions,
+  KpiPeriod,
+  LaboranteKpis,
   PaymentExportType,
   ReportsApi,
 } from "./reports.types";

@@ -1,0 +1,143 @@
+.list {
+  display: grid;
+  gap: 4px;
+  padding: .5rem;
+}
+
+.itemWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* La fila es un <button>: se resetean los estilos nativos. El botón de
+ * comentario queda fuera de la fila (no se pueden anidar botones). */
+.item {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: .5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--color-hover);
+}
+
+/* Teclado: el foco se ve en toda la fila. */
+.item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.inv__busyTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  color: var(--color-warning-strong, #9a5b00);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.commentButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.commentButton:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-focus);
+  transform: translateY(-1px);
+}
+
+.row {
+  display: grid;
+  gap: 4px;
+}
+
+/* Comentario en línea: se despliega bajo la fila, dentro del flujo del
+ * dropdown (un `position: absolute` quedaba recortado por el `overflow`
+ * del panel y era invisible con un solo laborante). */
+.commentPanel {
+  position: static;
+  z-index: auto;
+  width: auto;
+  margin: 2px 0 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px var(--color-shadow);
+}
+
+.commentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.commentClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.commentClose:hover {
+  background: var(--color-hover);
+  color: var(--color-text-primary);
+}
+
+.commentText {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hint {
+  margin: 0;
+  padding: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
 import { useUpcomingActivities } from "@/modules/activities/hooks/useUpcomingActivities";
+import { useInProgressActivities } from "@/modules/activities/hooks/useInProgressActivities";
+import { useRecentActivities } from "@/modules/activities/hooks/useRecentActivities";
 import HorarioAcademico from "@/modules/student-staff/components/AcademicSchedule/AcademicSchedule";
 import ScheduleComment from "@/modules/student-staff/components/ScheduleComment/ScheduleComment";
 import ScheduleUploadModal from "@/modules/student-staff/components/ScheduleUploadModal/ScheduleUploadModal";
@@ -12,6 +14,8 @@ import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { useMyAvailability } from "@/modules/student-staff/hooks/useMyAvailability";
+import LaboranteKpis from "@/modules/dashboard/components/LaboranteKpis/LaboranteKpis";
+import type { Activity } from "@/modules/activities/types/activity";
 
 import shared from "@/styles/shared.module.css";
 import styles from "./LaboranteDashboard.module.css";
@@ -39,9 +43,19 @@ export default function LaboranteDashboard() {
   // Los datos de actividades viven en el dominio: el store solo trae la fecha.
   const { activities, loading: loadingActivities, error: errorActivities } =
     useActivities(monthWindow(date));
-  // "Próximas": regla de negocio de `activities` (compartida con el
-  // dashboard del coordinador, sin duplicar el filtrado aquí).
+  // "Próximas", "En curso" y "Recientes": reglas de negocio de `activities`
+  // (compartida con el dashboard del coordinador, sin duplicar el filtrado
+  // aquí). Complementarias entre sí: aún no empezó / empezó y no terminó /
+  // ya terminó.
   const proximas = useUpcomingActivities(activities);
+  const enCurso = useInProgressActivities(activities);
+  const recientes = useRecentActivities(activities);
+  // Detalle de actividad: mismo handler para las tres listas.
+  const onDetailsClick = (activity: Activity) => {
+    if (activity.id !== undefined) {
+      openActivityDetail(activity.id);
+    }
+  };
 
   return (
     <div className={styles.dashboard}>
@@ -50,16 +64,37 @@ export default function LaboranteDashboard() {
       <div className={styles.dashboard__grid}>
         {/* Columna Izquierda (Ocupa 2 columnas) */}
         <div className={styles["dashboard__main-content"]}>
+          <LaboranteKpis />
+
           <ActivityList
             title={"Próximas actividades"}
             activities={proximas}
             loading={loadingActivities}
             error={errorActivities}
-            onDetailsClick={(activity) => {
-              if (activity.id !== undefined) {
-                openActivityDetail(activity.id);
-              }
-            }}
+            noActivitiesLabel="No tienes actividades programadas próximamente."
+            onDetailsClick={onDetailsClick}
+          />
+
+          {/* En curso: solo si hay alguna, para no dejar una tarjeta vacía
+              permanente debajo de "Próximas". */}
+          {enCurso.length > 0 && (
+            <ActivityList
+              title={"Actividades en curso"}
+              activities={enCurso}
+              loading={loadingActivities}
+              error={errorActivities}
+              noActivitiesLabel="No tienes actividades en curso."
+              onDetailsClick={onDetailsClick}
+            />
+          )}
+
+          <ActivityList
+            title={"Actividades recientes"}
+            activities={recientes}
+            loading={loadingActivities}
+            error={errorActivities}
+            noActivitiesLabel="Aún no tienes actividades realizadas."
+            onDetailsClick={onDetailsClick}
           />
 
           <HorarioAcademico

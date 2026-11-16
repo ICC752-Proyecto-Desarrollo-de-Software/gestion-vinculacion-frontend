@@ -23,6 +23,21 @@
   color: var(--color-now);
 }
 
+.cal__error {
+  padding: 0.75rem;
+  margin-bottom: .5rem;
+
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-danger);
+
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-roboto);
+  line-height: 1rem;
+  
+  overflow-wrap: anywhere;
+}
+
 .page__noticeClose {
   flex: none;
   padding: 0 4px;

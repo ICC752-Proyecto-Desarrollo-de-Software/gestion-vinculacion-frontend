@@ -42,3 +42,35 @@ export interface PaymentReportPreviewDTO {
   total_payment_clp: number;
   items: PaymentReportItemDTO[];
 }
+
+/**
+ * DTOs de `GET /api/reports/my-kpis?month&year` (router `report_router`, guard
+ * `student_staff_guard`: solo laborante aprobado). Espejo del JSON del backend;
+ * el dominio `LaboranteKpis` se construye con `toLaboranteKpis`.
+ *
+ * Semántica (server-side, RF-19):
+ *  - solo `attended = true` (los `null` no cuentan);
+ *  - mes en zona `America/Santiago` sobre `activity_start_datetime`;
+ *  - actividades canceladas excluidas;
+ *  - `previous` = mes cronológico anterior (enero → diciembre del año previo).
+ */
+export interface KpiPeriodDTO {
+  /** Actividades con asistencia confirmada en el periodo. */
+  activities_attended: number;
+  /** Σ duración en horas, redondeada a 2 decimales. */
+  total_hours: number;
+  /** Σ devengado en pesos chilenos. */
+  total_payment_clp: number;
+}
+
+/** Respuesta de `GET /reports/my-kpis` (`LaboranteKpiResponse`). */
+export interface LaboranteKpiDTO {
+  /** Mes consultado (1-12). */
+  month: number;
+  /** Año consultado. */
+  year: number;
+  /** KPIs del periodo pedido. */
+  current: KpiPeriodDTO;
+  /** KPIs del mes anterior (zeros si no hay datos). */
+  previous: KpiPeriodDTO;
+}

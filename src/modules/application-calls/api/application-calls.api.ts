@@ -84,7 +84,7 @@ function fallbackActivitySummary(
     start: dto.call_created_at,
     end: dto.call_created_at,
     location: null,
-    activityPayment: null,
+    activityHourlyPayment: null,
   };
 }
 

@@ -66,5 +66,6 @@ export interface AttendanceActivityMeta {
   end?: string;
   location?: string;
   status?: ActivityStatus;
-  payment?: number;
+  /** Valor en CLP por hora de trabajo en la actividad, si corresponde. */
+  hourlyPayment?: number;
 }

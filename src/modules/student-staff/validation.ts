@@ -14,8 +14,17 @@
  */
 
 import type { StudentProfileDraft } from "./types/student-profile";
+import { USE_MOCK } from "@/lib/api/config";
 
-/** Campos del onboarding que se pueden validar. */
+/**
+ * En modo mock, se permite continuar aunque los campos del onboarding queden
+ * vacíos o inválidos. Esto solo afecta a la UX del onboarding y evita bloquear
+ * pruebas locales con datos simulados.
+ */
+export function shouldSkipOnboardingValidation(): boolean {
+  return USE_MOCK;
+}
+
 export type OnboardingField =
   | "rut"
   | "birth_date"
@@ -140,6 +149,10 @@ export function validateDraft(
   fields: OnboardingField[] = ALL_FIELDS,
 ): FieldErrors {
   const errors: FieldErrors = {};
+
+  if (shouldSkipOnboardingValidation()) {
+    return errors;
+  }
 
   for (const field of fields) {
     const message = validateField(draft, field);

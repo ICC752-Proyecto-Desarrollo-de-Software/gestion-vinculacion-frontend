@@ -1,5 +1,5 @@
 /**
- * Implementación real (HTTP) de la API de reportes de pagos.
+ * Implementación real (HTTP) de la API de reportes (pagos y KPIs).
  *
  * Cada método solo llama al cliente transversal (`request` / `requestFile`) y
  * convierte el DTO al dominio con el mapper. El token, los headers, los query
@@ -7,9 +7,10 @@
  */
 
 import { request, requestFile } from "@/lib/api";
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/api/errors";
 
-import type { PaymentReportPreviewDTO } from "./reports.dto";
-import { toPaymentReport } from "./reports.mapper";
+import type { PaymentReportPreviewDTO, LaboranteKpiDTO } from "./reports.dto";
+import { toPaymentReport, toLaboranteKpis } from "./reports.mapper";
 import type {
   ExportPaymentReportOptions,
   GetPaymentReportOptions,
@@ -67,5 +68,20 @@ export const reportsHttpApi: ReportsApi = {
       },
       fallbackMessage: "No se pudo generar el Excel de Finanzas",
     });
+  },
+
+  async getMyKpis(user, month, year, signal) {
+    const dto = await request<LaboranteKpiDTO>("/reports/my-kpis", {
+      user,
+      query: { month, year },
+      signal,
+      errorMessages: {
+        403: "Acceso denegado: se requiere un perfil de laborante aprobado.",
+        401: SESSION_EXPIRED_MESSAGE,
+      },
+      fallbackMessage: "No se pudieron cargar tus KPIs",
+    });
+
+    return toLaboranteKpis(dto);
   },
 };

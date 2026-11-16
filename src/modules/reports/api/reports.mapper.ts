@@ -5,15 +5,18 @@
  */
 
 import type {
+  PaymentReportActivityDTO,
+  PaymentReportItemDTO,
+  PaymentReportPreviewDTO,
+  KpiPeriodDTO,
+  LaboranteKpiDTO,
+} from "./reports.dto";
+import type { KpiPeriod, LaboranteKpis } from "./reports.types";
+import type {
   PaymentReport,
   StaffActivityReport,
   StaffPaymentRow,
 } from "../types/report";
-import type {
-  PaymentReportActivityDTO,
-  PaymentReportItemDTO,
-  PaymentReportPreviewDTO,
-} from "./reports.dto";
 
 function toFiniteNumber(value: number | null | undefined): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
@@ -70,5 +73,24 @@ export function toPaymentReport(dto: PaymentReportPreviewDTO): PaymentReport {
     totalHours: toFiniteNumber(dto.total_hours),
     totalPaymentClp: toFiniteNumber(dto.total_payment_clp),
     items,
+  };
+}
+
+/** Periodo de KPIs del backend → periodo de dominio. */
+function toKpiPeriod(dto: KpiPeriodDTO): KpiPeriod {
+  return {
+    activitiesAttended: dto.activities_attended,
+    totalHours: dto.total_hours,
+    totalPaymentClp: dto.total_payment_clp,
+  };
+}
+
+/** Backend → UI (`GET /reports/my-kpis`). */
+export function toLaboranteKpis(dto: LaboranteKpiDTO): LaboranteKpis {
+  return {
+    month: dto.month,
+    year: dto.year,
+    current: toKpiPeriod(dto.current),
+    previous: toKpiPeriod(dto.previous),
   };
 }

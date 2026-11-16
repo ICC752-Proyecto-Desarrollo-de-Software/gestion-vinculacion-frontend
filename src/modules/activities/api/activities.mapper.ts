@@ -52,7 +52,10 @@ export function toActivity(dto: ActivityDTO): Activity {
     status: dto.activity_status,
     coordinatorName: dto.coordinator_name ?? undefined,
     coordinatorEmail: dto.coordinator_email ?? undefined,
-    payment: dto.activity_payment ?? undefined,
+    hourlyPayment: dto.activity_hourly_payment ?? undefined,
+    // Duración exacta de los DTOs (base de horas/pago, RF-19); no depende del
+    // detectado "todo el día", que puede colapsar `start`/`end` a fecha pura.
+    durationMs: Math.max(0, endDate.getTime() - startDate.getTime()),
   };
 }
 
@@ -103,5 +106,6 @@ export function toCreateDto(
     end_datetime: end,
     activity_type: activity.activityType ?? "otros",
     attendees,
+    activity_hourly_payment: activity.hourlyPayment ?? null,
   };
 }

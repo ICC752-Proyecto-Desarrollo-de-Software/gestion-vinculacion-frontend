@@ -17,14 +17,29 @@ import { validateScheduleFile } from "@/modules/student-staff/lib/schedule-file"
 import ScheduleDropzone from "@/modules/student-staff/components/ScheduleDropzone/ScheduleDropzone";
 import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 import { routeForStaffStatus } from "@/modules/auth/staff-routes";
+import { USE_MOCK } from "@/lib/api/config";
 
 import styles from "./page.module.css";
 import shared from "@/styles/shared.module.css";
 
 /** Arma `birth_date` (YYYY-MM-DD) desde las partes guardadas en el paso 1. */
 function buildBirthDate(draft: { birth_day?: string; birth_month?: string; birth_year?: string }): string {
-  const pad = (v: string) => v.padStart(2, "0");
-  return `${draft.birth_year}-${pad(draft.birth_month ?? "")}-${pad(draft.birth_day ?? "")}`;
+  const day = draft.birth_day?.trim() || "01";
+  const month = draft.birth_month?.trim() || "01";
+  const year = draft.birth_year?.trim() || String(new Date().getFullYear() - 25);
+  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+/**
+ * En mock, si el usuario no eligió archivo, se crea una planilla ficticia para
+ * que el flujo pueda continuar sin bloquear por validación de archivo.
+ */
+function getEffectiveScheduleFile(file: File | null): File | null {
+  if (file) return file;
+  if (!USE_MOCK) return null;
+  return new File(["mock schedule content"], "horario-mock.xlsx", {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
 }
 
 /**
@@ -87,6 +102,8 @@ export default function OnboardingPaso3() {
       return;
     }
 
+    const effectiveFile = getEffectiveScheduleFile(file);
+
     // 1. Revalida todo el borrador (pasos 1 y 2): si algo quedó inválido o
     //    vacío, ni siquiera se llama al backend.
     const fieldErrors = validateDraft(draft, ALL_FIELDS);
@@ -100,7 +117,7 @@ export default function OnboardingPaso3() {
     }
 
     // 2. El horario es obligatorio: sin planilla válida no se finaliza.
-    const fileError = validateScheduleFile(file);
+    const fileError = validateScheduleFile(effectiveFile);
     if (fileError) {
       setErrors([fileError]);
       return;
@@ -113,11 +130,11 @@ export default function OnboardingPaso3() {
     //    porque el perfil ya existe en el backend).
     if (!profileCreated) {
       const profile: StaffProfileCreate = {
-        rut: draft.rut!.trim(),
+        rut: draft.rut?.trim() || (USE_MOCK ? "11.111.111-1" : ""),
         birth_date: buildBirthDate(draft),
-        phone: draft.phone!.trim(),
-        enrollment_number: draft.enrollment_number!.trim(),
-        id_degree: draft.id_degree!,
+        phone: draft.phone?.trim() || (USE_MOCK ? "+56900000000" : undefined),
+        enrollment_number: draft.enrollment_number?.trim() || (USE_MOCK ? "202400001-1" : ""),
+        id_degree: draft.id_degree ?? (USE_MOCK ? 1 : 0),
       };
       try {
         const created = await studentStaffApi.createStaffProfile(user, profile);
@@ -137,7 +154,7 @@ export default function OnboardingPaso3() {
       const { year, semester } = getCurrentAcademicPeriod();
       const schedule: AcademicScheduleResponse = await studentStaffApi.uploadAvailability(
         user,
-        file!,
+        effectiveFile!,
         year,
         semester,
       );
