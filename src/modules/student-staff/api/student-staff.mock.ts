@@ -473,8 +473,9 @@ export function createStudentStaffMockApi(): StudentStaffApi {
         const overlappingBlocks = blocks
           .filter((block) => overlaps(payload.start_datetime, payload.end_datetime, block.start, block.end))
           .map((block) => ({
-            subject_code: block.subject_code,
-            subject_name: block.subject_name,
+            block_subject_code: block.subject_code,
+            block_subject_name: block.subject_name,
+            block_weekday: 1,
             block_start_time: block.start.slice(11, 19),
             block_end_time: block.end.slice(11, 19),
           }));
@@ -483,15 +484,17 @@ export function createStudentStaffMockApi(): StudentStaffApi {
           id_staff: id,
           staff_name: "Laborante",
           staff_email: `staff-${id}@ufromail.cl`,
-          busy: overlappingBlocks.length > 0,
+          has_schedule: true,
+          // Mismo nombre de campo que el backend (`is_busy`).
+          is_busy: overlappingBlocks.length > 0,
           overlapping_blocks: overlappingBlocks,
         };
       });
 
+      // Mismo envelope que el backend: `start_datetime`/`end_datetime`.
       return {
-        check_date: new Date().toISOString(),
-        start_time: payload.start_datetime,
-        end_time: payload.end_datetime,
+        start_datetime: payload.start_datetime,
+        end_datetime: payload.end_datetime,
         year: payload.year ?? 2026,
         semester: payload.semester ?? 1,
         results,

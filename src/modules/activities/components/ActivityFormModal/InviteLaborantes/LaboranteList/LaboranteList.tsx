@@ -25,11 +25,6 @@ function displayName(laborante: StaffProfileResponse): string {
   return name || laborante.user_email;
 }
 
-/** Inicial del correo para el avatar circular (mismo criterio que el sidebar). */
-function emailInitial(laborante: StaffProfileResponse): string {
-  return laborante.user_email ? laborante.user_email.charAt(0).toUpperCase() : "?";
-}
-
 export function LaboranteList({
   loading,
   error,
@@ -69,56 +64,63 @@ export function LaboranteList({
           const commentKey = String(laborante.id_staff ?? laborante.user_email);
           const isSelected = selected.includes(laborante.user_email);
 
-          return (
-            <div key={laborante.user_email} className={styles.itemWrapper}>
-              <button
-                type="button"
-                className={styles.item}
-                aria-pressed={isSelected}
-                onClick={() => onToggleLaborante(laborante.user_email, !isSelected)}
-              >
-                <LaboranteIdentity
-                  email={laborante.user_email}
-                  name={laborante.user_name}
-                  lastname={laborante.user_lastname}
-                  badge={
-                    onIsBusy(laborante) ? (
-                      <span className={styles.inv__busyTag}>Ocupado</span>
-                    ) : null
-                  }
-                />
-              </button>
+          // El comentario se despliega en línea (en el flujo del dropdown):
+          // un popover absoluto quedaba recortado por el `overflow` del panel
+          // y era invisible con un solo laborante en la lista.
+          const commentPanel =
+            hasComment && openCommentId === commentKey ? (
+              <div className={styles.commentPanel} role="dialog" aria-live="polite">
+                <div className={styles.commentHeader}>
+                  <span>Comentario</span>
+                  <button
+                    type="button"
+                    className={styles.commentClose}
+                    aria-label="Cerrar comentario"
+                    onClick={() => setOpenCommentId(null)}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+                <p className={styles.commentText}>{comment}</p>
+              </div>
+            ) : null;
 
-              {hasComment && (
-                <>
+          return (
+            <div key={laborante.user_email} className={styles.row}>
+              <div className={styles.itemWrapper}>
+                <button
+                  type="button"
+                  className={styles.item}
+                  aria-pressed={isSelected}
+                  onClick={() => onToggleLaborante(laborante.user_email, !isSelected)}
+                >
+                  <LaboranteIdentity
+                    email={laborante.user_email}
+                    name={laborante.user_name}
+                    lastname={laborante.user_lastname}
+                    badge={
+                      onIsBusy(laborante) ? (
+                        <span className={styles.inv__busyTag}>Ocupado</span>
+                      ) : null
+                    }
+                  />
+                </button>
+
+                {hasComment && (
                   <button
                     type="button"
                     className={styles.commentButton}
                     aria-label={`Ver comentario de ${displayName(laborante)}`}
+                    aria-expanded={openCommentId === commentKey}
                     title="Ver comentario de disponibilidad"
                     onClick={() => setOpenCommentId((prev) => (prev === commentKey ? null : commentKey))}
                   >
                     <MessageSquareText size={14} />
                   </button>
+                )}
+              </div>
 
-                  {openCommentId === commentKey && (
-                    <div className={styles.commentPopover} role="dialog" aria-live="polite">
-                      <div className={styles.commentHeader}>
-                        <span>Comentario</span>
-                        <button
-                          type="button"
-                          className={styles.commentClose}
-                          aria-label="Cerrar comentario"
-                          onClick={() => setOpenCommentId(null)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-                      <p className={styles.commentText}>{comment}</p>
-                    </div>
-                  )}
-                </>
-              )}
+              {commentPanel}
             </div>
           );
         })}

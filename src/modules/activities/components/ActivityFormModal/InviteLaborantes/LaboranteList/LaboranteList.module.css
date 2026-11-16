@@ -76,17 +76,24 @@
   transform: translateY(-1px);
 }
 
-.commentPopover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 20;
-  width: min(260px, 70vw);
+.row {
+  display: grid;
+  gap: 4px;
+}
+
+/* Comentario en línea: se despliega bajo la fila, dentro del flujo del
+ * dropdown (un `position: absolute` quedaba recortado por el `overflow`
+ * del panel y era invisible con un solo laborante). */
+.commentPanel {
+  position: static;
+  z-index: auto;
+  width: auto;
+  margin: 2px 0 6px;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-surface);
-  box-shadow: 0 12px 30px var(--color-shadow);
+  box-shadow: 0 8px 20px var(--color-shadow);
 }
 
 .commentHeader {
