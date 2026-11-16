@@ -140,6 +140,57 @@
   white-space: nowrap;
 }
 
+/* Meta del historial: horas, chip de confirmación y pago */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+}
+
+.meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.meta__item svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: .25rem .625rem;
+  border-radius: .5rem;
+
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.chip--success {
+  background-color: var(--color-surface-success);
+  color: var(--color-text-success);
+}
+
+.chip--danger {
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}
+
+.chip--muted {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
 
 /* Adaptación para pantallas pequeñas */
 @media (max-width: 480px) {

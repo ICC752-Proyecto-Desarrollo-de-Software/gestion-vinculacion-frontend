@@ -11,6 +11,7 @@ export const activitiesApi: ActivitiesApi = USE_MOCK ? createActivitiesMockApi()
 
 export type {
   ActivitiesApi,
+  AssignedActivity,
   CreateActivityOptions,
   ListActivitiesOptions,
   NewActivity,

@@ -12,21 +12,12 @@
  * @returns Copia filtrada y ordenada; se recalcula solo si cambia la lista.
  */
 import { useMemo } from "react";
-import { isActivityFinished, isActivityStarted } from "../lib/date";
+import {
+  activityEndMillis,
+  isActivityFinished,
+  isActivityStarted,
+} from "../lib/date";
 import type { Activity } from "../types/activity";
-
-/** Instante de fin efectivo (o de inicio si no hay `end`), o `NaN` si no se puede parsear. */
-function endMillis(activity: Activity): number {
-  const raw = activity.end ?? activity.start;
-  if (!raw.includes("T")) {
-    const [y, m, d] = raw.split("-").map(Number);
-    if (!y || !m || !d) return Number.NaN;
-    // Día completo: fin al final de ese día en hora local (día inclusivo).
-    return new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
-  }
-  const date = new Date(raw);
-  return date.getTime();
-}
 
 export function useInProgressActivities(activities: Activity[]): Activity[] {
   return useMemo(() => {
@@ -37,6 +28,6 @@ export function useInProgressActivities(activities: Activity[]): Activity[] {
           isActivityStarted(activity, ahora) &&
           !isActivityFinished(activity, ahora),
       )
-      .sort((a, b) => endMillis(a) - endMillis(b));
+      .sort((a, b) => activityEndMillis(a) - activityEndMillis(b));
   }, [activities]);
 }

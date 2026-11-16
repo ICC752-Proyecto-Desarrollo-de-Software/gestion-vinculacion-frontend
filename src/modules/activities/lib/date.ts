@@ -84,6 +84,33 @@ export function isActivityFinished(
 }
 
 /**
+ * Instante de inicio en ms de `Activity.start`: medianoche local para día
+ * completo (`YYYY-MM-DD`), el instante ISO para fechas con hora.
+ * `NaN` si el valor no se puede parsear.
+ */
+export function activityStartMillis(activity: Activity): number {
+  const parsed = parseActivityDate(activity.start);
+  if (!parsed) return Number.NaN;
+  if (activity.start.includes("T")) return parsed.getTime();
+  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
+}
+
+/**
+ * Instante de fin en ms de `Activity.end` (o `start` si no hay `end`): final
+ * de ese día en hora local para día completo (día inclusivo).
+ * `NaN` si el valor no se puede parsear.
+ */
+export function activityEndMillis(activity: Activity): number {
+  const raw = activity.end ?? activity.start;
+  if (!raw.includes("T")) {
+    const [y, m, d] = raw.split("-").map(Number);
+    if (!y || !m || !d) return Number.NaN;
+    return new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
+  }
+  return new Date(raw).getTime();
+}
+
+/**
  * `true` si la actividad ya empezó respecto de `now`.
  *
  * - Con hora: compara el inicio exacto (`start`).
@@ -98,14 +125,8 @@ export function isActivityStarted(
   activity: Activity,
   now: Date = new Date(),
 ): boolean {
-  const parsed = parseActivityDate(activity.start);
-  if (!parsed) return false;
-
-  const first = activity.start.includes("T")
-    ? parsed
-    : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
-
-  return first.getTime() <= now.getTime();
+  const first = activityStartMillis(activity);
+  return Number.isFinite(first) && first <= now.getTime();
 }
 
 /**

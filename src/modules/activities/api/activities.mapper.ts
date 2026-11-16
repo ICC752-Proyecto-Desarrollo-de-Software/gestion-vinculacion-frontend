@@ -53,6 +53,9 @@ export function toActivity(dto: ActivityDTO): Activity {
     coordinatorName: dto.coordinator_name ?? undefined,
     coordinatorEmail: dto.coordinator_email ?? undefined,
     hourlyPayment: dto.activity_hourly_payment ?? undefined,
+    // Duración exacta de los DTOs (base de horas/pago, RF-19); no depende del
+    // detectado "todo el día", que puede colapsar `start`/`end` a fecha pura.
+    durationMs: Math.max(0, endDate.getTime() - startDate.getTime()),
   };
 }
 

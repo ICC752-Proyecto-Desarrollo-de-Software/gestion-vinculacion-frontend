@@ -16,6 +16,7 @@ import type {
 import { toActivity, toCreateDto } from "./activities.mapper";
 import type {
   ActivitiesApi,
+  AssignedActivity,
   ListActivitiesOptions,
 } from "./activities.types";
 
@@ -44,18 +45,50 @@ async function fetchActivities(
     .map(toActivity);
 }
 
-/** IDs de las actividades en las que el laborante autenticado está asignado. */
-async function fetchAssignedActivityIds(
+/** Asignaciones del laborante (`MyActivityResponse[]`), aún sin cruzar con el detalle. */
+async function fetchMyAssignments(
   user: User,
   signal?: AbortSignal,
-): Promise<Set<string>> {
+): Promise<MyActivityDTO[]> {
   const data = await request<MyActivityDTO[]>(MY_ACTIVITIES_PATH, {
     user,
     signal,
     fallbackMessage: "Error al obtener tus actividades asignadas",
   });
 
-  return new Set((data ?? []).map((item) => item.activity_id));
+  return data ?? [];
+}
+
+/**
+ * Actividades asignadas al laborante con su estado de asistencia (historial).
+ *
+ * El endpoint de asignaciones no filtra por rango: se cruza con el listado
+ * del rango pedido para evitar una petición de detalle por actividad.
+ */
+async function fetchAssignedActivities(
+  user: User,
+  options: ListActivitiesOptions = {},
+): Promise<AssignedActivity[]> {
+  const [assignments, activities] = await Promise.all([
+    fetchMyAssignments(user, options?.signal),
+    fetchActivities(user, options),
+  ]);
+
+  const byId = new Map(assignments.map((item) => [item.activity_id, item]));
+
+  return activities
+    .filter((activity) => activity.id !== undefined)
+    .map((activity) => {
+      const info = byId.get(String(activity.id));
+      if (!info) return null;
+      return {
+        activity,
+        attended: info.attended,
+        assignedAt: info.assigned_at,
+        callStatus: info.call_status,
+      };
+    })
+    .filter((item): item is AssignedActivity => item !== null);
 }
 
 export const activitiesHttpApi: ActivitiesApi = {
@@ -64,16 +97,12 @@ export const activitiesHttpApi: ActivitiesApi = {
   },
 
   async listMine(user, options) {
-    // El endpoint de asignaciones no filtra por rango: se cruza con el listado
-    // del rango pedido para evitar una petición de detalle por actividad.
-    const [assignedIds, activities] = await Promise.all([
-      fetchAssignedActivityIds(user, options?.signal),
-      fetchActivities(user, options),
-    ]);
+    const assigned = await fetchAssignedActivities(user, options);
+    return assigned.map((item) => item.activity);
+  },
 
-    return activities.filter(
-      (activity) => activity.id !== undefined && assignedIds.has(String(activity.id)),
-    );
+  listMineDetailed(user, options) {
+    return fetchAssignedActivities(user, options);
   },
 
   async get(user, activityId) {

@@ -68,5 +68,12 @@ export interface Activity {
   coordinatorEmail?: string;
   /** Valor en CLP por hora de trabajo en la actividad, si corresponde. */
   hourlyPayment?: number;
+  /**
+   * Duración exacta en milisegundos según los DTOs del backend
+   * (`end_datetime − start_datetime`). Es la base de las horas y del pago
+   * devengado (RF-19); el mapper la calcula porque `start`/`end` pueden
+   * colapsar a fecha pura y perder la hora.
+   */
+  durationMs?: number;
 }
 
