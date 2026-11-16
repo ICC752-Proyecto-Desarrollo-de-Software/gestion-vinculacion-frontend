@@ -2,67 +2,93 @@
 .schedule-comment {
   display: flex;
   flex-direction: column;
-  padding: 1rem;
+  padding: 1.25rem;
   gap: 1.2rem;
   width: 100%;
 }
 
-/* Cabecera: título + icono de ayuda */
+/* Cabecera: título + icono de ayuda a la izquierda, acciones a la derecha */
 .schedule-comment__header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
+}
+
+.schedule-comment__header-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.schedule-comment__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .schedule-comment__title {
   margin: 0;
 
   color: var(--color-text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.25rem;
 }
 
-.schedule-comment__help {
-  position: relative;
-
+/* Botones de icono en cabecera (editar / eliminar) */
+.schedule-comment__icon-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+
+  border: none;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.schedule-comment__icon-btn:hover:not(:disabled) {
+  background-color: var(--color-surface-focus);
+  color: var(--color-text-primary);
+}
+
+.schedule-comment__icon-btn--danger:hover:not(:disabled) {
+  background-color: var(--color-surface-focus);
+  color: var(--color-text-danger);
+}
+
+.schedule-comment__icon-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.schedule-comment__icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Descripción en estado vacío (sin comentario) */
+.schedule-comment__description {
+  margin: 0;
 
   color: var(--color-text-muted);
-  cursor: help;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
 }
 
-/* Hint al hover (tooltip CSS: instantáneo y con estilo de la app) */
-.schedule-comment__help::after {
-  content: attr(data-hint);
+/* Botón para abrir el formulario de creación */
+.schedule-comment__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
 
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 10;
-
-  width: max-content;
-  max-width: 200px;
-  padding: 4px 8px;
-
-  border-radius: 6px;
-  background: var(--color-text-primary);
-  color: var(--color-bg);
-
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  line-height: 1.35;
-  text-align: left;
-
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease;
-}
-
-.schedule-comment__help:hover::after,
-.schedule-comment__help:focus-visible::after {
-  opacity: 1;
+  cursor: pointer;
 }
 
 /* Textarea: alto fijo, sin redimensionar, scroll interno al exceder el alto.
@@ -83,7 +109,7 @@
   align-self: flex-end;
 
   color: var(--color-text-muted);
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1rem;
   font-variant-numeric: tabular-nums;
@@ -99,8 +125,8 @@
   padding: 0.875rem;
 
   border-radius: 0.75rem;
-  background-color: var(--color-surface-focus);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
+  font-style: italic;
   font-weight: 500;
   line-height: 1rem;
 }
@@ -115,7 +141,7 @@
   white-space: pre-wrap;
 }
 
-/* Fila de acciones: Cancelar/Guardar y Eliminar/Modificar */
+/* Fila de acciones: Cancelar/Subir, Cancelar/Guardar y Cancelar/Sí, eliminar */
 .schedule-comment__actions {
   display: flex;
   gap: 0.5rem;
@@ -125,11 +151,7 @@
   flex: 1;
 }
 
-/* "Eliminar" y "Sí, eliminar" usan `btn-danger` de shared: el color vive
-   allí para no empatar en especificidad (0,1,0) con btn-secondary y quedar
-   sujeto al orden de inyección de los CSS (bug: gris tras logout → login). */
-
-/* Cancelar / Modificar: ghost neutro */
+/* Cancelar: ghost neutro */
 .schedule-comment__ghost {
   display: inline-flex;
   align-items: center;
@@ -137,7 +159,6 @@
 
   cursor: pointer;
 }
-
 
 .schedule-comment__ghost:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -180,7 +201,7 @@
 /* Accesibilidad: movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
   .schedule-comment__ghost,
-  .schedule-comment__help::after {
+  .schedule-comment__icon-btn {
     transition: none;
   }
 }

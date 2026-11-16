@@ -1,7 +1,6 @@
 .activity-form {
   display: grid;
   gap: 16px;
-  padding: .5rem;
 }
 
 .field__title {

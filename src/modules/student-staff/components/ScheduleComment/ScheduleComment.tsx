@@ -4,9 +4,10 @@
  * Sección "Comentario" del dashboard del laborante.
  *
  * Comentario único del horario del periodo, persistido en el backend:
- * - Sin comentario → textarea + botón "Subir".
- * - Con comentario → texto + "Eliminar" / "Modificar".
- * - Editando → textarea precargado + "Guardar" / "Cancelar".
+ * - Sin comentario → descripción + botón "Añadir comentario".
+ * - Creando → textarea vacío + "Cancelar" / "Subir".
+ * - Con comentario → tarjeta con el texto + iconos de editar y eliminar en la cabecera.
+ * - Editando → textarea precargado + "Cancelar" / "Guardar".
  * - Eliminar pide confirmación inline antes de llamar al backend.
  *
  * El horario (y por ende el comentario) lo consulta el padre
@@ -17,7 +18,7 @@
  */
 
 import { useState } from "react";
-import { CircleHelp } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import styles from "./ScheduleComment.module.css";
 import shared from "@/styles/shared.module.css";
@@ -31,8 +32,8 @@ interface ScheduleCommentProps {
   onDelete: () => Promise<void>;
 }
 
-const HELP_TEXT =
-  "Nota personal sobre tu disponibilidad que los coordinadores verán al momento de invitarte";
+const EMPTY_DESCRIPTION =
+  "Añade una nota personal sobre tu disponibilidad para que los coordinadores la consideren.";
 
 /** Límite duro de caracteres del comentario (igual a `ScheduleCommentUpdate.max_length` del backend). */
 const MAX_CHARS = 500;
@@ -46,6 +47,7 @@ function messageOf(error: unknown): string {
 }
 
 export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleCommentProps) {
+  /** Controla si el formulario de creación o edición está abierto. */
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   /** Petición de guardar/crear en curso (deshabilita el formulario). */
@@ -57,13 +59,16 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
   /** Último fallo del backend; se limpia al volver a intentar. */
   const [error, setError] = useState<string | null>(null);
 
-  const startEdit = () => {
+  const isCreating = comment === null;
+
+  const startEditing = () => {
     setDraft(comment ?? "");
+    setConfirming(false);
     setError(null);
     setEditing(true);
   };
 
-  const cancelEdit = () => {
+  const cancelEditing = () => {
     setDraft("");
     setError(null);
     setEditing(false);
@@ -103,23 +108,45 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
     }
   };
 
-  const showForm = comment === null || editing;
+  const showHeaderActions = comment !== null && !editing;
 
   return (
     <section className={`${shared.card} ${styles["schedule-comment"]}`}>
       <header className={styles["schedule-comment__header"]}>
-        <h3 className={styles["schedule-comment__title"]}>Comentario</h3>
-        <span
-          className={styles["schedule-comment__help"]}
-          role="img"
-          aria-label={HELP_TEXT}
-          data-hint={HELP_TEXT}
-        >
-          <CircleHelp size={16} aria-hidden="true" />
-        </span>
+        <div className={styles["schedule-comment__header-main"]}>
+          <h3 className={styles["schedule-comment__title"]}>Comentario</h3>
+        </div>
+
+        {showHeaderActions && (
+          <div className={styles["schedule-comment__header-actions"]}>
+            <button
+              type="button"
+              onClick={startEditing}
+              disabled={deleting}
+              aria-label="Modificar comentario"
+              title="Modificar comentario"
+              className={styles["schedule-comment__icon-btn"]}
+            >
+              <Pencil size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirming(true);
+                setError(null);
+              }}
+              disabled={deleting}
+              aria-label="Eliminar comentario"
+              title="Eliminar comentario"
+              className={`${styles["schedule-comment__icon-btn"]} ${styles["schedule-comment__icon-btn--danger"]}`}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </header>
 
-      {showForm ? (
+      {editing ? (
         <>
           <textarea
             className={`${shared["input"]} ${styles["schedule-comment__textarea"]}`}
@@ -144,35 +171,42 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
             </p>
           )}
 
-          {editing ? (
-            <div className={styles["schedule-comment__actions"]}>
-              <button
-                type="button"
-                onClick={cancelEdit}
-                disabled={saving}
-                className={`${shared["btn-secondary"]} ${styles["schedule-comment__ghost"]}`}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={save}
-                disabled={saving || !draft.trim()}
-                className={`${shared["btn-primary"]} ${styles["schedule-comment__save"]}`}
-              >
-                {saving ? "Guardando…" : "Guardar"}
-              </button>
-            </div>
-          ) : (
+          <div className={styles["schedule-comment__actions"]}>
+            <button
+              type="button"
+              onClick={cancelEditing}
+              disabled={saving}
+              className={`${shared["btn-secondary"]} ${styles["schedule-comment__ghost"]}`}
+            >
+              Cancelar
+            </button>
             <button
               type="button"
               onClick={save}
               disabled={saving || !draft.trim()}
               className={`${shared["btn-primary"]} ${styles["schedule-comment__save"]}`}
             >
-              {saving ? "Subiendo…" : "Subir"}
+              {isCreating
+                ? saving
+                  ? "Subiendo…"
+                  : "Subir"
+                : saving
+                  ? "Guardando…"
+                  : "Guardar"}
             </button>
-          )}
+          </div>
+        </>
+      ) : comment === null ? (
+        <>
+          <p className={styles["schedule-comment__description"]}>{EMPTY_DESCRIPTION}</p>
+          <button
+            type="button"
+            onClick={startEditing}
+            className={`${shared["btn-secondary"]} ${styles["schedule-comment__add"]}`}
+          >
+            <Plus size={16} aria-hidden="true" />
+            Añadir comentario
+          </button>
         </>
       ) : (
         <>
@@ -186,7 +220,7 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
             </p>
           )}
 
-          {confirming ? (
+          {confirming && (
             <>
               <p className={styles["schedule-comment__confirm"]}>
                 ¿Seguro que quieres eliminar tu comentario? Esta acción no se puede
@@ -214,26 +248,6 @@ export default function ScheduleComment({ comment, onSave, onDelete }: ScheduleC
                 </button>
               </div>
             </>
-          ) : (
-            <div className={styles["schedule-comment__actions"]}>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirming(true);
-                  setError(null);
-                }}
-                className={shared["btn-danger"]}
-              >
-                Eliminar
-              </button>
-              <button
-                type="button"
-                onClick={startEdit}
-                className={`${shared["btn-secondary"]} ${styles["schedule-comment__ghost"]}`}
-              >
-                Modificar
-              </button>
-            </div>
           )}
         </>
       )}

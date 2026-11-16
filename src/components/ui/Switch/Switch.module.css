@@ -42,7 +42,7 @@
 }
 
 .switch[aria-checked="true"] .switch__slider {
-  background: var(--color-accent, #0070f3);
+  background: var(--color-brand-primary, #0070f3);
 }
 
 .switch[aria-checked="true"] .switch__slider::before {

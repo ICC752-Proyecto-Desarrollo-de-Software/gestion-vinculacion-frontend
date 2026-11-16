@@ -5,6 +5,7 @@ import { AcademicFilterGroup } from "../InviteLaborantes/AcademicFilterGroup/Aca
 import { useAcademicCatalog } from "@/modules/academics/hooks/useAcademicCatalog";
 import shared from "@/styles/shared.module.css";
 import styles from "./CallForm.module.css";
+import Switch from "@/components/ui/Switch/Switch";
 
 interface CallFormProps {
   open: boolean;
@@ -95,30 +96,25 @@ export function CallForm({ open, value, onToggleOpen, onChange }: CallFormProps)
 
   return (
     <fieldset className={shared.field}>
-      <legend className={shared["field__label"]}>Convocatoria</legend>
-
-      <label className={styles.call__toggle}>
-        <input
-          type="checkbox"
-          checked={open}
-          onChange={(e) => onToggleOpen(e.target.checked)}
-        />
-        <span>Abrir convocatoria para esta actividad</span>
-      </label>
-
-      {open && (
-        <div className={styles.call__panel}>
+      <div className={styles["call__toggle"]}>
+        <div className={styles.toggle__info}>
+          <span className={styles["call__toggle-label"]} id="open-call">
+            Abrir una Convocatoria
+          </span>
           <p className={styles.call__hint}>
             Los laborantes habilitados podrán solicitar participar en la actividad mientras la convocatoria esté abierta.
           </p>
+        </div>
+        <Switch
+          checked={open}
+          onToggle={(isChecked) => onToggleOpen(isChecked)}
+          aria-labelledby="open-call"
+        />
 
-          <div className={styles.call__summary}>
-            <span className={styles.call__summaryLabel}>Seleccionadas</span>
-            <strong>
-              {value === null ? "Todas las carreras" : `${degreeCount} carrera${degreeCount === 1 ? "" : "s"}`}
-            </strong>
-          </div>
+      </div>
 
+      {open && (
+        <div className={styles.call__panel}>
           <div className={styles.call__filters}>
             <AcademicFilterGroup
               title="Facultades"

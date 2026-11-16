@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MessageSquareText, X } from "lucide-react";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import styles from "./LaboranteList.module.css";
+import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
 
 export interface LaboranteListProps {
   loading: boolean;
@@ -16,6 +17,8 @@ export interface LaboranteListProps {
   /** Mensaje alternativo para la lista vacía (p. ej. "…ya están invitados"). */
   emptyMessage?: string | null;
 }
+
+
 
 function displayName(laborante: StaffProfileResponse): string {
   const name = `${laborante.user_name ?? ""} ${laborante.user_lastname ?? ""}`.trim();
@@ -68,31 +71,22 @@ export function LaboranteList({
 
           return (
             <div key={laborante.user_email} className={styles.itemWrapper}>
-              {/*
-               * La fila es un <button> que invoca el callback directamente en
-               * `click`. Antes era <label> + <input type="checkbox"> invisible:
-               * el click activaba una cadena frágil (el navegador movía el foco
-               * al checkbox, disparaba un click sintético y, en ese mismo evento,
-               * la fila se desmontaba porque `filtered` excluye a los invitados).
-               * Con un botón no hay foco intermedio ni evento `change` que burbujee
-               * por el portal hacia el formulario/modal.
-               */}
               <button
                 type="button"
                 className={styles.item}
                 aria-pressed={isSelected}
                 onClick={() => onToggleLaborante(laborante.user_email, !isSelected)}
               >
-                <span className={styles.avatar} aria-hidden="true">
-                  {emailInitial(laborante)}
-                </span>
-                <span className={styles["item__text"]}>
-                  <span className={styles["item__name"]}>{displayName(laborante)}</span>
-                  <span className={styles["item__meta"]}>
-                    <span className={styles["item__email"]}>{laborante.user_email}</span>
-                    {onIsBusy(laborante) && <span className={styles.inv__busyTag}>Ocupado</span>}
-                  </span>
-                </span>
+                <LaboranteIdentity
+                  email={laborante.user_email}
+                  name={laborante.user_name}
+                  lastname={laborante.user_lastname}
+                  badge={
+                    onIsBusy(laborante) ? (
+                      <span className={styles.inv__busyTag}>Ocupado</span>
+                    ) : null
+                  }
+                />
               </button>
 
               {hasComment && (

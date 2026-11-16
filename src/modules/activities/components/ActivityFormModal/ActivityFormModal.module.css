@@ -6,13 +6,13 @@
   transform: translate(-50%, -50%);
   left: 50%;
   top: 50%;
-  width: min(460px, calc(100vw - 24px));
+  width: min(480px, calc(100vw - 16px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
   box-shadow: 0 8px 24px var(--color-shadow, rgba(15, 23, 42, 0.12));
   border-radius: 1.5rem;
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-secondary);
   color: var(--color-text-primary);
   overflow: hidden;
   display: flex;

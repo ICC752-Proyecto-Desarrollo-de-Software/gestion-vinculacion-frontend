@@ -1,15 +1,16 @@
 import { CalendarSlot } from "@/modules/calendar/types/types";
+import FieldError from "@/components/ui/FieldError/FieldError";
 import { ACTIVITY_TYPES, ACTIVITY_TYPE_LABELS, type ActivityType } from "@/modules/activities/types/activity";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import { CallForm } from "../CallForm/CallForm";
+import Switch from "@/components/ui/Switch/Switch";
 import InviteLaborantes from "../InviteLaborantes/InviteLaborantes";
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
 import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
 import { CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./ActivityForm.module.css";
 import shared from "@/styles/shared.module.css";
-import Switch from "@/components/ui/Switch/Switch";
 
 interface FormValues {
   title: string;
@@ -31,6 +32,21 @@ interface FormValues {
  * Acepta separadores de miles chilenos ("5.000") y devuelve `null` si el valor
  * no es un número finito mayor o igual a 0.
  */
+/** Campos del paso 1 con validación inline: presente = inválido. */
+type BaseFieldKey = "title" | "activityType" | "endDate" | "payment";
+type BaseFieldErrors = Partial<Record<BaseFieldKey, string>>;
+
+/** Orden de aparición en la UI (para enfocar el primer inválido). */
+const BASE_FIELD_ORDER: BaseFieldKey[] = ["title", "activityType", "endDate", "payment"];
+
+/** `id` de cada input del paso 1 (enfocado tras un envío inválido). */
+const BASE_FIELD_IDS: Record<BaseFieldKey, string> = {
+  title: "activity-title",
+  activityType: "activity-type",
+  endDate: "activity-end-date",
+  payment: "activity-payment",
+};
+
 function parsePayment(raw: string): number | null {
   const normalized = raw.trim().replace(/\./g, "").replace(",", ".");
   if (!normalized) return null;
@@ -84,12 +100,14 @@ export function ActivityForm({
   slot?: CalendarSlot;
   /** Entrega la actividad y, si el usuario lo pidió, la intención de convocatoria. */
   onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
-  /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */
+  /** Muestra el bloque «Convocatoria» (solo coordinador). */
   showCallSection?: boolean;
   onStepChange?: (step: number) => void;
 }) {
   const [values, setValues] = useState<FormValues>(() => initialValues(slot));
   const [error, setError] = useState<string | null>(null);
+  /** Errores inline del paso 1 (bajo cada input). */
+  const [fieldErrors, setFieldErrors] = useState<BaseFieldErrors>({});
   const errorRef = useRef<HTMLParagraphElement>(null);
   const [step, setStep] = useState(0);
 
@@ -113,6 +131,14 @@ export function ActivityForm({
 
   const update = (patch: Partial<FormValues>) => {
     setError(null);
+    // Borra el error del campo mientras el usuario lo corrige (como el onboarding).
+    setFieldErrors((prev) => {
+      const touched = (Object.keys(patch) as BaseFieldKey[]).filter((key) => prev[key]);
+      if (touched.length === 0) return prev;
+      const next = { ...prev };
+      for (const key of touched) delete next[key];
+      return next;
+    });
     setValues((prev) => {
       const next = { ...prev, ...patch };
       // Keep the end from landing before the start when the start moves
@@ -126,32 +152,31 @@ export function ActivityForm({
     });
   };
 
-  const validateBaseStep = () => {
+  /** Valida el paso 1 completo y devuelve *todos* los errores, no solo el primero. */
+  const validateBaseStep = (): BaseFieldErrors => {
+    const errors: BaseFieldErrors = {};
     const title = values.title.trim();
     const activityType = values.activityType;
-    if (!title) {
-      setError("Añade un título a la actividad.");
-      return false;
-    }
-    if (!activityType) {
-      setError("Selecciona un tipo de actividad.");
-      return false;
-    }
+    if (!title) errors.title = "Añade un título a la actividad.";
+    if (!activityType) errors.activityType = "Selecciona un tipo de actividad.";
     if (parsePayment(values.payment) === null) {
-      setError("Ingresa un pago por hora igual o mayor a 0.");
-      return false;
+      errors.payment = "Ingresa un pago por hora igual o mayor a 0.";
     }
     if (values.allDay) {
       if (values.endDate < values.startDate) {
-        setError("La fecha de término no puede ser anterior a la de inicio.");
-        return false;
+        errors.endDate = "La fecha de término no puede ser anterior a la de inicio.";
       }
     } else if (`${values.endDate}T${values.endTime}` <= `${values.startDate}T${values.startTime}`) {
-      setError("La fecha de término debe ser posterior a la de inicio.");
-      return false;
+      errors.endDate = "La fecha de término debe ser posterior a la de inicio.";
     }
-    setError(null);
-    return true;
+    return errors;
+  };
+
+  /** Muestra los errores inline y mueve el foco al primer campo inválido. */
+  const reportBaseErrors = (errors: BaseFieldErrors) => {
+    setFieldErrors(errors);
+    const first = BASE_FIELD_ORDER.find((key) => errors[key]);
+    if (first) document.getElementById(BASE_FIELD_IDS[first])?.focus();
   };
 
   const handleNextStep = () => {
@@ -161,7 +186,13 @@ export function ActivityForm({
     }
 
     if (step === 0) {
-      if (!validateBaseStep()) return;
+      const errors = validateBaseStep();
+      if (Object.keys(errors).length > 0) {
+        reportBaseErrors(errors);
+        return;
+      }
+      setFieldErrors({});
+      setError(null);
       setStep(1);
       return;
     }
@@ -193,20 +224,20 @@ export function ActivityForm({
       return;
     }
 
+    // Mismas reglas que el paso 1, ahora como errores inline por campo.
+    const baseErrors = validateBaseStep();
+    if (Object.keys(baseErrors).length > 0) {
+      reportBaseErrors(baseErrors);
+      return;
+    }
+    setFieldErrors({});
+
     const v = values;
     const title = v.title.trim();
     const activityType = v.activityType;
-    if (!title) return setError("Add a title for the activity.");
-    if (!activityType) return setError("Selecciona un tipo de actividad.");
-
     const payment = parsePayment(v.payment);
-    if (payment === null) return setError("Ingresa un pago por hora mayor a 0.");
-
-    if (v.allDay) {
-      if (v.endDate < v.startDate) return setError("The end date can't be before the start date.");
-    } else if (`${v.endDate}T${v.endTime}` <= `${v.startDate}T${v.startTime}`) {
-      return setError("The end has to be after the start.");
-    }
+    // Los tres casos ya quedaron reportados como errores inline arriba.
+    if (!title || !activityType || payment === null) return;
 
     if (showCallSection && step === 2 && openCall && callDegrees !== null && callDegrees.length === 0) {
       return setError(
@@ -248,6 +279,7 @@ export function ActivityForm({
     <form
       id={id}
       className={styles["activity-form"]}
+      noValidate
       onSubmit={(e) => handleSubmit(e)}
       onKeyDown={handleFormKeyDown}
     >
@@ -257,22 +289,31 @@ export function ActivityForm({
             <span className={shared["field__label"]}>Título</span>
             <input
               data-autofocus
-              className={shared.input}
+              id={BASE_FIELD_IDS.title}
+              className={`${shared.input} ${fieldErrors.title ? shared["input--error"] : ""}`}
               required
               maxLength={120}
               placeholder="Ingresa el título de la actividad"
               value={values.title}
+              aria-invalid={!!fieldErrors.title}
+              aria-describedby={fieldErrors.title ? `${BASE_FIELD_IDS.title}-error` : undefined}
               onChange={(e) => update({ title: e.target.value })}
             />
+            <FieldError fieldId={BASE_FIELD_IDS.title} message={fieldErrors.title} />
           </label>
 
           <label className={shared.field}>
             <span className={shared["field__label"]}>Tipo de actividad</span>
             <select
-              className={shared.input}
+              id={BASE_FIELD_IDS.activityType}
+              className={`${shared.input} ${fieldErrors.activityType ? shared["input--error"] : ""}`}
               required
               aria-label="Tipo de actividad"
               value={values.activityType}
+              aria-invalid={!!fieldErrors.activityType}
+              aria-describedby={
+                fieldErrors.activityType ? `${BASE_FIELD_IDS.activityType}-error` : undefined
+              }
               onChange={(e) => update({ activityType: e.target.value as ActivityType | "" })}
             >
               <option value="" disabled>
@@ -284,6 +325,7 @@ export function ActivityForm({
                 </option>
               ))}
             </select>
+            <FieldError fieldId={BASE_FIELD_IDS.activityType} message={fieldErrors.activityType} />
           </label>
 
           <fieldset className={shared.field}>
@@ -315,11 +357,16 @@ export function ActivityForm({
             <div className={`${styles["activity-row"]}${values.allDay ? ` ${styles["activity-row--date-only"]}` : ""}`}>
               <input
                 type="date"
-                className={shared.input}
+                id={BASE_FIELD_IDS.endDate}
+                className={`${shared.input} ${fieldErrors.endDate ? shared["input--error"] : ""}`}
                 required
                 aria-label="End date"
                 min={values.startDate}
                 value={values.endDate}
+                aria-invalid={!!fieldErrors.endDate}
+                aria-describedby={
+                  fieldErrors.endDate ? `${BASE_FIELD_IDS.endDate}-error` : undefined
+                }
                 onChange={(e) => update({ endDate: e.target.value })}
               />
               {!values.allDay && (
@@ -333,6 +380,7 @@ export function ActivityForm({
                 />
               )}
             </div>
+            <FieldError fieldId={BASE_FIELD_IDS.endDate} message={fieldErrors.endDate} />
           </fieldset>
 
           <div className={styles["activity-toggle"]}>
@@ -361,7 +409,8 @@ export function ActivityForm({
             <span className={shared["field__label"]}>Pago por hora</span>
             <input
               type="number"
-              className={shared.input}
+              id={BASE_FIELD_IDS.payment}
+              className={`${shared.input} ${fieldErrors.payment ? shared["input--error"] : ""}`}
               required
               min={1}
               step={1}
@@ -369,8 +418,11 @@ export function ActivityForm({
               aria-label="Pago por hora"
               placeholder="Ej: 5000"
               value={values.payment}
+              aria-invalid={!!fieldErrors.payment}
+              aria-describedby={fieldErrors.payment ? `${BASE_FIELD_IDS.payment}-error` : undefined}
               onChange={(e) => update({ payment: e.target.value })}
             />
+            <FieldError fieldId={BASE_FIELD_IDS.payment} message={fieldErrors.payment} />
           </label>
 
           <fieldset className={shared.field}>

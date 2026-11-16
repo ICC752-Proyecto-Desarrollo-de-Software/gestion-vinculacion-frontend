@@ -14,7 +14,7 @@ import { ActivityForm } from "./ActivityForm/ActivityForm";
 const STEP_TITLES = [
   "Nueva Actividad",
   "Invitar laborantes",
-  "Abrir convocatoria",
+  "Convocatoria",
 ] as const;
 
 /* ------------------------------------------------------------------ *
