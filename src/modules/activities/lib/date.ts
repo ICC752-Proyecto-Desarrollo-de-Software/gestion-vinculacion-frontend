@@ -84,6 +84,31 @@ export function isActivityFinished(
 }
 
 /**
+ * `true` si la actividad ya empezó respecto de `now`.
+ *
+ * - Con hora: compara el inicio exacto (`start`).
+ * - Día completo (`YYYY-MM-DD`): empieza a medianoche local de ese día,
+ *   porque un ISO sin hora se interpreta en UTC (en Chile sería el día
+ *   anterior a las 21:00, y la actividad desaparecería de "Próximas" antes
+ *   de tiempo).
+ *
+ * Una actividad "en curso" es la que empezó y aún no terminó.
+ */
+export function isActivityStarted(
+  activity: Activity,
+  now: Date = new Date(),
+): boolean {
+  const parsed = parseActivityDate(activity.start);
+  if (!parsed) return false;
+
+  const first = activity.start.includes("T")
+    ? parsed
+    : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+
+  return first.getTime() <= now.getTime();
+}
+
+/**
  * `"18 Jun 2026 • 10:30 hrs"` a partir de un ISO 8601 de `Activity.start`.
  * Si el valor es de día completo (`YYYY-MM-DD`, sin hora), devuelve solo la fecha.
  *
