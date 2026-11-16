@@ -4,8 +4,10 @@
  * Vista de «Invitaciones» para el perfil laborante.
  *
  * Compone las secciones:
- *  - «Invitaciones recibidas»: placeholder estático; la entidad de invitación
- *    directa (coordinador → laborante) es dominio de otro sprint.
+ *  - «Invitaciones recibidas»: datos reales de `GET
+ *    /application-call/invitations/me` (vía `useMyInvitations`), con
+ *    aceptar/rechazar optimista (`PATCH /{id}` → crea/reactiva la
+ *    participación en la actividad).
  *  - «Convocatorias abiertas»: datos reales de `application-calls`
  *    (`useApplicationCalls("laborante")`) con apply/cancel optimista y
  *    persistencia en `localStorage`.
@@ -13,15 +15,13 @@
  *    `GET /application-call/my-activities` (vía `useActivities`, que para el
  *    rol laborante consulta ese endpoint).
  *
- * Los filtros del encabezado segmentan convocatorias y asignaciones:
- *  - Pendientes: abiertas y disponibles para postular.
+ * Los filtros del encabezado segmentan invitaciones, convocatorias y
+ * asignaciones:
+ *  - Pendientes: invitaciones por responder + convocatorias disponibles.
  *  - Postuladas: ya postulé y espero la selección del coordinador.
  *  - Asignadas: el coordinador ya me seleccionó (o hubo asignación directa).
  *
  * Las actividades ya terminadas no se muestran aquí: pertenecen a Historial.
- *
- * «Invitaciones recibidas» se mantiene como placeholder: la asignación directa
- * del backend es inmediata y no requiere que el laborante acepte/rechace.
  */
 
 import { useMemo, useState } from "react";
@@ -36,13 +36,18 @@ import {
 
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
 import type { ApplicationCall } from "@/modules/application-calls/api";
+import { useMyInvitations } from "@/modules/invitations/hooks/useMyInvitations";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import {
   formatActivityDate,
   isActivityEnded,
   isActivityFinished,
 } from "@/modules/activities/lib/date";
-import type { Activity } from "@/modules/activities/types/activity";
+import {
+  ACTIVITY_TYPE_LABELS,
+  type Activity,
+} from "@/modules/activities/types/activity";
+import type { Invitation, InvitationAnswer } from "../../api";
 import styles from "./LaboranteInvitations.module.css";
 
 const MESES = [
@@ -72,6 +77,14 @@ const FILTERS: { id: FilterType; label: string }[] = [
 export default function LaboranteInvitations() {
   const { calls, loading, error, refresh, apply, cancelApply } =
     useApplicationCalls("laborante");
+  // Invitaciones directas del laborante (GET /application-call/invitations/me).
+  const {
+    invitations,
+    loading: loadingInv,
+    error: errorInv,
+    refresh: refreshInv,
+    respond,
+  } = useMyInvitations();
   // Para el rol laborante, `useActivities` consulta
   // `GET /application-call/my-activities` y devuelve solo sus asignaciones.
   const {
@@ -84,6 +97,22 @@ export default function LaboranteInvitations() {
   const [filter, setFilter] = useState<FilterType>("todas");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [cardErrors, setCardErrors] = useState<Record<number, string>>({});
+  const [busyInvId, setBusyInvId] = useState<number | null>(null);
+  const [invErrors, setInvErrors] = useState<Record<number, string>>({});
+
+  // Terminadas → Historial; lo demás lo muestra la sección.
+  const invitacionesVigentes = useMemo(
+    () =>
+      invitations.filter(
+        (inv) => !isActivityEnded(inv.activity.start, inv.activity.end),
+      ),
+    [invitations],
+  );
+
+  const invitacionesPendientes = useMemo(
+    () => invitacionesVigentes.filter((inv) => inv.status === "pendiente"),
+    [invitacionesVigentes],
+  );
 
   const abiertas = useMemo(
     () =>
@@ -150,12 +179,20 @@ export default function LaboranteInvitations() {
   );
 
   const counts: Record<FilterType, number> = {
-    todas: pendientes.length + postuladas.length + asignadasVigentes.length,
-    pendientes: pendientes.length,
+    todas:
+      pendientes.length +
+      postuladas.length +
+      asignadasVigentes.length +
+      invitacionesVigentes.length,
+    pendientes: pendientes.length + invitacionesPendientes.length,
     postuladas: postuladas.length,
     asignadas: asignadasVigentes.length,
   };
 
+  const invitacionesVisibles =
+    filter === "pendientes" ? invitacionesPendientes : invitacionesVigentes;
+
+  const mostrarInvitaciones = filter === "todas" || filter === "pendientes";
   const convocatoriasVisibles =
     filter === "pendientes"
       ? pendientes
@@ -204,6 +241,31 @@ export default function LaboranteInvitations() {
     }
   };
 
+  const runInvAction = async (
+    invitationId: number,
+    action: () => Promise<void>,
+  ) => {
+    setBusyInvId(invitationId);
+    setInvErrors((prev) => {
+      const next = { ...prev };
+      delete next[invitationId];
+      return next;
+    });
+    try {
+      await action();
+    } catch (err: unknown) {
+      setInvErrors((prev) => ({
+        ...prev,
+        [invitationId]:
+          err instanceof Error
+            ? err.message
+            : "No se pudo registrar tu respuesta.",
+      }));
+    } finally {
+      setBusyInvId(null);
+    }
+  };
+
   return (
     <div className={styles.invitaciones}>
       {/* Encabezado */}
@@ -228,20 +290,26 @@ export default function LaboranteInvitations() {
         </div>
       </header>
 
-      {/* Placeholder: entidad de invitación directa (otro sprint). Se muestra
-          solo en «Todas» para no mezclarlo con los filtros de datos reales. */}
-      {filter === "todas" && (
+      {/* Sección: invitaciones directas (GET /application-call/invitations/me). */}
+      {mostrarInvitaciones && (
         <section className={styles.invitaciones__section}>
           <div className={styles["invitaciones__section-header"]}>
             <div className={styles["invitaciones__section-title-group"]}>
               <h2 className={styles["invitaciones__section-title"]}>
                 Invitaciones recibidas
               </h2>
-              <span
-                className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--blue"]}`}
-              >
-                1 nueva
-              </span>
+              {!loadingInv && !errorInv && (
+                <span
+                  className={`${styles.invitaciones__badge} ${
+                    invitacionesPendientes.length > 0
+                      ? styles["invitaciones__badge--blue"]
+                      : styles["invitaciones__badge--gray"]
+                  }`}
+                >
+                  {invitacionesVisibles.length}{" "}
+                  {filter === "pendientes" ? "pendientes" : "recibidas"}
+                </span>
+              )}
             </div>
             <span className={styles["invitaciones__section-meta"]}>
               Acción requerida
@@ -249,69 +317,52 @@ export default function LaboranteInvitations() {
           </div>
 
           <div className={styles.invitaciones__list}>
-            <article
-              className={`${styles.invitaciones__card} ${styles["invitaciones__card--accent"]}`}
-            >
-              <header className={styles["invitaciones__card-header"]}>
-                <div className={styles["invitaciones__card-date"]}>
-                  <Calendar size={14} />
-                  <span>18 Jun 2026 • 10:30 hrs</span>
-                </div>
-                <span
-                  className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--outline-blue"]}`}
-                >
-                  Laborantía Práctica
-                </span>
-                <span
-                  className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--warning"]}`}
-                >
-                  <span className={styles["invitaciones__badge-dot-warning"]} />
-                  Respuesta pendiente
-                </span>
-              </header>
+            {loadingInv && (
+              <>
+                <div className={styles.invitaciones__skeleton} aria-hidden />
+                <div className={styles.invitaciones__skeleton} aria-hidden />
+              </>
+            )}
 
-              <div className={styles["invitaciones__card-body"]}>
-                <h3 className={styles["invitaciones__card-title"]}>
-                  Laborantía de Química y Biología Molecular (Sesión 2)
-                </h3>
-                <div className={styles["invitaciones__card-location"]}>
-                  <MapPin size={14} />
-                  <span>
-                    Laboratorio de Bioquímica UFRO - Campus Andrés Bello •
-                    Edificio C, Lab 204
-                  </span>
-                </div>
-                <p className={styles["invitaciones__card-description"]}>
-                  Convocatoria formal extendida por la Dirección de Vinculación
-                  con el Medio para delegaciones escolares.
-                </p>
-              </div>
-
-              <footer className={styles["invitaciones__card-footer"]}>
-                <div className={styles["invitaciones__card-actions"]}>
-                  <button
-                    type="button"
-                    className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--primary"]}`}
-                  >
-                    <Check size={16} />
-                    Aceptar
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--outline"]}`}
-                  >
-                    <X size={16} />
-                    Rechazar
-                  </button>
-                </div>
+            {!loadingInv && errorInv && (
+              <div
+                className={`${styles.invitaciones__notice} ${styles["invitaciones__notice--error"]}`}
+                role="alert"
+              >
+                <span>{errorInv}</span>
                 <button
                   type="button"
-                  className={styles["invitaciones__btn-link"]}
+                  className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--outline"]}`}
+                  onClick={() => void refreshInv()}
                 >
-                  Ver detalles del programa <ChevronRight size={16} />
+                  Reintentar
                 </button>
-              </footer>
-            </article>
+              </div>
+            )}
+
+            {!loadingInv && !errorInv && invitacionesVisibles.length === 0 && (
+              <p className={styles.invitaciones__empty}>
+                {filter === "pendientes"
+                  ? "No tienes invitaciones pendientes por responder."
+                  : "No has recibido invitaciones directas por ahora. Cuando el coordinador te invite a una actividad, aparecerá aquí."}
+              </p>
+            )}
+
+            {!loadingInv &&
+              !errorInv &&
+              invitacionesVisibles.map((invitation) => (
+                <InvitacionRecibida
+                  key={invitation.id}
+                  invitation={invitation}
+                  busy={busyInvId === invitation.id}
+                  errorMessage={invErrors[invitation.id]}
+                  onRespond={(status) =>
+                    void runInvAction(invitation.id, () =>
+                      respond(invitation.id, status),
+                    )
+                  }
+                />
+              ))}
           </div>
         </section>
       )}
@@ -454,6 +505,125 @@ export default function LaboranteInvitations() {
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * Carta de una invitación directa recibida.
+ *
+ * Estados según `invitation.status`:
+ *  - `pendiente` → botones «Aceptar»/«Rechazar» (optimistas, con error por carta).
+ *  - `aceptada`/`rechazada` → badge de estado con la fecha de respuesta.
+ */
+function InvitacionRecibida({
+  invitation,
+  busy,
+  errorMessage,
+  onRespond,
+}: {
+  invitation: Invitation;
+  busy: boolean;
+  errorMessage?: string;
+  onRespond: (status: InvitationAnswer) => void;
+}) {
+  const pendiente = invitation.status === "pendiente";
+
+  return (
+    <article
+      className={`${styles.invitaciones__card} ${
+        pendiente ? styles["invitaciones__card--accent"] : ""
+      }`}
+    >
+      <header className={styles["invitaciones__card-header"]}>
+        <div className={styles["invitaciones__card-date"]}>
+          <Calendar size={14} />
+          <span>{formatFecha(invitation.activity.start)}</span>
+        </div>
+        <span
+          className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--outline-blue"]}`}
+        >
+          {ACTIVITY_TYPE_LABELS[invitation.activity.type]}
+        </span>
+
+        {pendiente && (
+          <span
+            className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--warning"]}`}
+          >
+            <span className={styles["invitaciones__badge-dot-warning"]} />
+            Respuesta pendiente
+          </span>
+        )}
+
+        {invitation.status === "aceptada" && (
+          <span
+            className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--success"]}`}
+          >
+            <span className={styles["invitaciones__badge-dot-success"]} />
+            Invitación aceptada
+          </span>
+        )}
+
+        {invitation.status === "rechazada" && (
+          <span
+            className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--gray"]}`}
+          >
+            Invitación rechazada
+          </span>
+        )}
+      </header>
+
+      <div className={styles["invitaciones__card-body"]}>
+        <h3 className={styles["invitaciones__card-title"]}>
+          {invitation.activityTitle ?? "Actividad"}
+        </h3>
+        {invitation.activityLocation && (
+          <div className={styles["invitaciones__card-location"]}>
+            <MapPin size={14} />
+            <span>{invitation.activityLocation}</span>
+          </div>
+        )}
+        <p className={styles["invitaciones__card-description"]}>
+          Invitación directa de coordinación · enviada el{" "}
+          {formatFecha(invitation.sentAt)}
+          {invitation.respondedAt &&
+            ` · respondida el ${formatFecha(invitation.respondedAt)}`}
+        </p>
+      </div>
+
+      {pendiente && (
+        <footer className={styles["invitaciones__card-footer"]}>
+          <div className={styles["invitaciones__card-actions"]}>
+            <button
+              type="button"
+              className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--primary"]}`}
+              disabled={busy}
+              onClick={() => onRespond("aceptada")}
+            >
+              <Check size={16} />
+              {busy ? "Enviando…" : "Aceptar"}
+            </button>
+            <button
+              type="button"
+              className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--outline"]}`}
+              disabled={busy}
+              onClick={() => onRespond("rechazada")}
+            >
+              <X size={16} />
+              Rechazar
+            </button>
+          </div>
+          <span className={styles["invitaciones__card-summary"]}>
+            Al aceptar quedarás asignado(a) a la actividad.
+          </span>
+        </footer>
+      )}
+
+      {errorMessage && (
+        <p className={styles["invitaciones__card-error"]} role="alert">
+          {errorMessage}
+        </p>
+      )}
+    </article>
   );
 }
 

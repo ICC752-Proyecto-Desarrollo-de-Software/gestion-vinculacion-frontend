@@ -1,5 +1,18 @@
 "use client";
 
+/**
+ * Vista de «Convocatorias e Invitaciones» para el perfil coordinador.
+ *
+ * Compone dos secciones con datos reales:
+ *  - «Invitaciones directas a laborantes»: al elegir una actividad se consultan
+ *    sus invitaciones (`GET /application-call/invitations/activity/{id}` vía
+ *    `useActivityInvitations`), con estados `pendiente`/`aceptada`/`rechazada`.
+ *    La creación ocurre en el formulario de actividad (paso «Invitar
+ *    laborantes»); aquí solo se revisa su estado.
+ *  - «Convocatorias de actividades»: `useApplicationCalls("coordinador")` con
+ *    modal de postulantes y confirmación de selección.
+ */
+
 import { useMemo, useState } from "react";
 import {
   Calendar,
@@ -7,15 +20,17 @@ import {
   Users,
   GraduationCap,
   Clock,
-  Sparkles,
 } from "lucide-react";
 
 
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
+import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { totalApplications } from "@/modules/application-calls/api/application-calls.mapper";
 import type { Activity } from "@/modules/activities/types/activity";
+import type { Invitation } from "../../api";
 import CallApplicantsModal from "@/modules/application-calls/components/CallApplicantsModal/CallApplicantsModal";
+import shared from "@/styles/shared.module.css";
 import styles from "./CoordinadorInvitations.module.css";
 
 const MESES = [
@@ -47,6 +62,15 @@ export default function CoordinadorInvitations() {
     [calls, activeCallId],
   );
 
+  // Actividad elegida para revisar sus invitaciones directas.
+  const [invActivityId, setInvActivityId] = useState<string>("");
+  const {
+    invitations,
+    loading: loadingInv,
+    error: errorInv,
+    refresh: refreshInv,
+  } = useActivityInvitations(invActivityId || null);
+
   // Mapeo activityId → actividad de calendario
   const activitiesById = useMemo(() => {
     const map = new Map<string, Activity>();
@@ -56,6 +80,13 @@ export default function CoordinadorInvitations() {
       }
     }
     return map;
+  }, [activities]);
+
+  // Opciones del selector: ordenadas por inicio ascendente (más próximas primero).
+  const activityOptions = useMemo(() => {
+    return [...activities]
+      .filter((act) => act.id != null)
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
   }, [activities]);
 
   const abiertasCount = calls.filter((c) => c.callStatus === "abierta").length;
@@ -109,35 +140,83 @@ export default function CoordinadorInvitations() {
         </div>
       </header>
 
-      {/* Sección 1: Invitaciones directas (Placeholder de sprint posterior) */}
+      {/* Sección 1: Invitaciones directas (GET /invitations/activity/{id}) */}
       <section className={styles.invitaciones__section}>
         <div className={styles["invitaciones__section-header"]}>
           <div className={styles["invitaciones__section-title-group"]}>
             <h2 className={styles["invitaciones__section-title"]}>
               Invitaciones directas a laborantes
             </h2>
-            <span
-              className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--outline-blue"]}`}
-            >
-              <Sparkles size={13} />
-              Próximamente
-            </span>
+            {invActivityId !== "" && !loadingInv && !errorInv && (
+              <span
+                className={`${styles.invitaciones__badge} ${styles["invitaciones__badge--blue"]}`}
+              >
+                {invitations.length}{" "}
+                {invitations.length === 1 ? "invitación" : "invitaciones"}
+              </span>
+            )}
           </div>
           <span className={styles["invitaciones__section-meta"]}>
             Asignación directa
           </span>
         </div>
 
-        <div className={styles["invitaciones__placeholder-box"]}>
-          <h3 className={styles["invitaciones__placeholder-title"]}>
-            Gestión de invitaciones puntuales
-          </h3>
-          <p className={styles["invitaciones__placeholder-desc"]}>
-            Esta sección permitirá invitar de forma personalizada a laborantes
-            específicos a actividades institucionales. Esta funcionalidad se
-            habilitará en una próxima etapa. Por ahora, gestiona las convocatorias
-            abiertas y confirma a los postulantes en la sección inferior.
-          </p>
+        <label
+          className={styles["invitaciones__section-meta"]}
+          htmlFor="inv-activity-select"
+        >
+          Selecciona una actividad para ver quiénes fueron invitados y su
+          respuesta:
+        </label>
+        <select
+          id="inv-activity-select"
+          className={shared.input}
+          value={invActivityId}
+          onChange={(e) => setInvActivityId(e.target.value)}
+        >
+          <option value="">Elige una actividad…</option>
+          {activityOptions.map((act) => (
+            <option key={String(act.id)} value={String(act.id)}>
+              {act.title} · {formatFecha(act.start)}
+            </option>
+          ))}
+        </select>
+
+        <div className={styles.invitaciones__list}>
+          {loadingInv && (
+            <>
+              <div className={styles.invitaciones__skeleton} aria-hidden />
+              <div className={styles.invitaciones__skeleton} aria-hidden />
+            </>
+          )}
+
+          {!loadingInv && errorInv && (
+            <div
+              className={`${styles.invitaciones__notice} ${styles["invitaciones__notice--error"]}`}
+              role="alert"
+            >
+              <span>{errorInv}</span>
+              <button
+                type="button"
+                className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--outline"]}`}
+                onClick={() => void refreshInv()}
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
+
+          {!loadingInv && !errorInv && invActivityId !== "" && (
+            <InvitationList invitations={invitations} />
+          )}
+
+          {!loadingInv && !errorInv && invActivityId === "" && (
+            <p className={styles.invitaciones__empty}>
+              Elige una actividad para revisar sus invitaciones directas. Para
+              invitar laborantes, hazlo desde el calendario en el formulario de
+              actividad, paso «Invitar laborantes».
+            </p>
+          )}
         </div>
       </section>
 
@@ -330,5 +409,97 @@ export default function CoordinadorInvitations() {
         }}
       />
     </div>
+  );
+}
+
+/**
+ * Listado de invitaciones directas de la actividad seleccionada.
+ *
+ * Muestra laborante, carrera, estado (`pendiente`/`aceptada`/`rechazada`) y
+ * fechas de envío/respuesta. La creación no vive aquí: se hace en el
+ * formulario de actividad (paso «Invitar laborantes»).
+ */
+function InvitationList({ invitations }: { invitations: Invitation[] }) {
+  if (invitations.length === 0) {
+    return (
+      <p className={styles.invitaciones__empty}>
+        Esta actividad aún no tiene invitaciones directas. Invita laborantes
+        desde el calendario, en el formulario de actividad.
+      </p>
+    );
+  }
+
+  return (
+    <>
+      {invitations.map((inv) => (
+        <article
+          key={inv.id}
+          className={`${styles.invitaciones__card} ${
+            inv.status === "pendiente"
+              ? styles["invitaciones__card--accent"]
+              : styles["invitaciones__card--muted"]
+          }`}
+        >
+          <header className={styles["invitaciones__card-header"]}>
+            <div className={styles["invitaciones__card-date"]}>
+              <Calendar size={14} />
+              <span>{formatFecha(inv.activity.start)}</span>
+            </div>
+
+            <span
+              className={`${styles.invitaciones__badge} ${
+                inv.status === "pendiente"
+                  ? styles["invitaciones__badge--warning"]
+                  : inv.status === "aceptada"
+                    ? styles["invitaciones__badge--success"]
+                    : styles["invitaciones__badge--gray"]
+              }`}
+            >
+              {inv.status === "pendiente" && (
+                <span className={styles["invitaciones__badge-dot-warning"]} />
+              )}
+              {inv.status === "aceptada" && (
+                <span className={styles["invitaciones__badge-dot-success"]} />
+              )}
+              {inv.status === "pendiente"
+                ? "Pendiente de respuesta"
+                : inv.status === "aceptada"
+                  ? "Aceptada"
+                  : "Rechazada"}
+            </span>
+          </header>
+
+          <div className={styles["invitaciones__card-body"]}>
+            <h3 className={styles["invitaciones__card-title"]}>
+              {inv.staffName ?? `Laborante #${inv.staffId}`}
+            </h3>
+
+            {inv.staffEmail && (
+              <div className={styles["invitaciones__card-location"]}>
+                <Users size={14} />
+                <span>{inv.staffEmail}</span>
+              </div>
+            )}
+
+            {inv.degreeName && (
+              <div className={styles["invitaciones__card-location"]}>
+                <GraduationCap size={14} />
+                <span>{inv.degreeName}</span>
+              </div>
+            )}
+          </div>
+
+          <footer className={styles["invitaciones__card-footer"]}>
+            <div className={styles["invitaciones__card-summary"]}>
+              <Clock size={14} />
+              <span>
+                Invitada el {formatFecha(inv.sentAt)}
+                {inv.respondedAt && ` · respondida el ${formatFecha(inv.respondedAt)}`}
+              </span>
+            </div>
+          </footer>
+        </article>
+      ))}
+    </>
   );
 }

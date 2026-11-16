@@ -26,10 +26,15 @@ export interface ActivityFormModalProps {
   open: boolean;
   onClose: () => void;
   /**
-   * Receives a ready-to-use Activity (with a generated id) and, cuando el
-   * usuario pidió convocatoria, el borrador con las carreras destinatarias.
+   * Receives a ready-to-use Activity (with a generated id) y, cuando el
+   * usuario lo pidió, el borrador con las carreras destinatarias y los
+   * `staff_ids` de los laborantes invitados en el paso «Invitar laborantes».
    */
-  onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
+  onSubmit: (
+    event: Activity,
+    call?: ApplicationCallDraft,
+    staffIds?: number[],
+  ) => void;
   /** Pre-fills the date (and time) from a calendar press. Defaults to the next full hour today. */
   slot?: CalendarSlot;
   /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */

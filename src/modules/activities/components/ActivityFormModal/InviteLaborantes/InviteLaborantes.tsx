@@ -17,6 +17,7 @@ import { useStaffAvailability } from "@/modules/student-staff/hooks/useStaffAvai
 import { useStaffComments } from "@/modules/student-staff/hooks/useStaffComments";
 import { getCurrentAcademicPeriod } from "@/modules/student-staff/lib/period";
 import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
+import type { InvitedTarget } from "@/modules/invitations/api";
 
 import styles from "./InviteLaborantes.module.css";
 import shared from "@/styles/shared.module.css";
@@ -24,6 +25,14 @@ import shared from "@/styles/shared.module.css";
 interface InviteLaborantesProps {
   startDateTime?: string;
   endDateTime?: string;
+  /**
+   * Laborantes marcados como invitados. Es estado controlado por el padre
+   * (`ActivityForm`): si viviera aquí se perdería al cambiar de paso del
+   * formulario y no llegaría al `onSubmit`.
+   */
+  invited: InvitedTarget[];
+  /** Notifica cambios en la selección (agregar/quitar invitados). */
+  onInvitedChange: (next: InvitedTarget[]) => void;
 }
 
 type AvailabilityFilter = "all" | "available";
@@ -45,6 +54,8 @@ function displayName(laborante: StaffProfileResponse): string {
 export default function InviteLaborantes({
   startDateTime,
   endDateTime,
+  invited,
+  onInvitedChange,
 }: InviteLaborantesProps) {
   const { user } = useAuth();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -54,10 +65,15 @@ export default function InviteLaborantes({
   const [availabilityFilter, setAvailabilityFilter] =
     useState<AvailabilityFilter>("all");
   const [showFilters, setShowFilters] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
   const [laborantes, setLaborantes] = useState<StaffProfileResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  /** Correos ya marcados como invitados (vista rápida de la lista). */
+  const selected = useMemo(
+    () => invited.map((target) => target.email),
+    [invited],
+  );
 
   const {
     faculties: catalogFaculties,
@@ -224,20 +240,25 @@ export default function InviteLaborantes({
 
   const selectedItems = useMemo(() => {
     const byEmail = new Map(laborantes.map((l) => [l.user_email, l]));
-    return selected.map(
-      (email) => byEmail.get(email) ?? ({ user_email: email } as StaffProfileResponse),
+    return invited.map(
+      (target) =>
+        byEmail.get(target.email) ?? ({ user_email: target.email } as StaffProfileResponse),
     );
-  }, [laborantes, selected]);
+  }, [laborantes, invited]);
 
   const toggleLaborante = (email: string, checked: boolean) => {
-    setSelected((prev) =>
-      checked ? [...prev, email] : prev.filter((value) => value !== email),
+    const found = laborantes.find((l) => l.user_email === email)?.id_staff;
+    const staffId = typeof found === "number" ? found : undefined;
+    onInvitedChange(
+      checked
+        ? [...invited, { email, staffId }]
+        : invited.filter((target) => target.email !== email),
     );
     if (checked) searchInputRef.current?.focus();
   };
 
   const removeLaborante = (email: string) => {
-    setSelected((prev) => prev.filter((value) => value !== email));
+    onInvitedChange(invited.filter((target) => target.email !== email));
   };
 
   const activePeriod = useMemo(() => getCurrentAcademicPeriod(), []);
