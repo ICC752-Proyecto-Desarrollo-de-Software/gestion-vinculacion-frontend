@@ -63,8 +63,9 @@
 
   overflow: visible;
 
-  /*
   background-color: var(--color-bg);
+
+  /*
   border: 1px solid var(--color-border);
   */
 
@@ -152,11 +153,13 @@
   align-items: center;
   justify-content: center;
   padding: 0.625rem;
-  border: 1px solid var(--color-line);
+    border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background-color: var(--color-bg);
   color: var(--color-text-primary);
-  box-shadow: 0 1px 2px var(--color-shadow);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.08), 
+    0 4px 12px rgba(0, 0, 0, 0.12);
   cursor: pointer;
 }
 
@@ -168,9 +171,7 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background-color: var(--color-overlay);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  background-color: rgba(0, 0, 0, 0.3);
   animation: sidebar-fade-in 200ms ease;
 }
 
@@ -179,7 +180,7 @@
    5. ESTADOS DE FOCO (ACCESIBILIDAD)
    ================================================================ */
 .sidebar__menu-button:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -223,16 +224,32 @@
 
 /* Móviles y tablets pequeñas */
 @media (max-width: 767px) {
+  .sidebar__shell {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+
   .sidebar {
     position: fixed;
     top: 0;
     left: 0;
-    height: 100dvh;
-    height: 100vh;
-    box-shadow: 4px 0 24px var(--color-shadow);
+    bottom: 0;
+
+    width: var(--sidebar-width-expanded);
+    height: 100%;
+    min-height: 100vh;
+    max-height: none;
+
+    margin: 0;
+    padding-top: 1.5rem;
+
+    box-sizing: border-box;
+
+    border-radius: 0;
   }
 
-  /* El scroll es del wrapper; ahí también evita el overscroll de la página */
+  /* El scroll es del wrapper */
   .sidebar__scroll {
     overscroll-behavior: contain;
   }

@@ -140,7 +140,7 @@ export default function ActivityDetail({
           {activity.status && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
-                <InfoIcon size={16} />
+                <InfoIcon size={18} />
                 Estado
               </span>
               <div className={styles.status}>
@@ -156,7 +156,7 @@ export default function ActivityDetail({
           {activity.activityType && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
-                <TagIcon size={16} />
+                <TagIcon size={18} />
                 Tipo
               </span>
               <span className={`${styles.tag} ${styles["tag--type"]}`}>
@@ -167,7 +167,7 @@ export default function ActivityDetail({
           {typeof activity.hourlyPayment === "number" && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
-                <Wallet size={16} />
+                <Wallet size={18} />
                 Pago por hora
               </span>
               <span className={styles.tag}>{formatPayment(activity.hourlyPayment)}</span>
@@ -176,7 +176,7 @@ export default function ActivityDetail({
           {activity.start && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
-                <CalendarIcon size={16} />
+                <CalendarIcon size={18} />
                 Horario Inicio
               </span>
               <span className={styles["tag"]}>
@@ -187,7 +187,7 @@ export default function ActivityDetail({
           {activity.end && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
-                <CalendarIcon size={16} />
+                <CalendarIcon size={18} />
                 Horario Término
               </span>
               <span className={styles["tag"]}>

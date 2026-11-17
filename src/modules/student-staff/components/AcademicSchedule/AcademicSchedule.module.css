@@ -25,11 +25,39 @@
   margin: 0;
 
   color: var(--color-text-primary);
-  font-family: var(--font-sans);
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
+}
+
+.schedule-upload__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+
+  border: none;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.schedule-upload__icon-btn:hover:not(:disabled) {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.schedule-upload__icon-btn--danger:hover:not(:disabled) {
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}
+
+.schedule-upload__icon-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 /* Zona de la tabla: sin scroll horizontal, la tabla llena el ancho */
@@ -59,7 +87,7 @@
 .academic-schedule__table-header {
   padding: 8px 6px 6px;
 
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-border);
 
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -82,7 +110,7 @@
 
 /* Filas del horario: separadas por líneas --color-line (estilo .cal-week) */
 .academic-schedule__row {
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-border);
   transition: background-color 150ms ease;
 }
 
@@ -91,7 +119,7 @@
 }
 
 .academic-schedule__row:hover {
-  background-color: var(--color-hover);
+  background-color: var(--color-control);
 }
 
 /* Celda de periodo y hora: gutter estilo .cal-tg__hour (derecha, muted) */
@@ -130,7 +158,7 @@
   padding: 0.25rem;
 
   border: 0;
-  border-left: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-border);
   vertical-align: middle;
   overflow: hidden;
 }
@@ -147,9 +175,9 @@
 
   border: 0;
   border-radius: .5rem;
-  background: color-mix(in srgb, var(--color-accent) 20%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-brand) 20%, var(--color-bg));
 
-  color: color-mix(in srgb, var(--color-accent) 70%, var(--color-text-primary));
+  color: color-mix(in srgb, var(--color-brand) 70%, var(--color-text-primary));
   cursor: pointer;
   overflow: hidden;
 
@@ -157,7 +185,7 @@
 }
 
 .academic-schedule__slot:hover {
-  background: color-mix(in srgb, var(--color-accent) 32%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-brand) 32%, var(--color-bg));
 }
 
 /* Código de asignatura */

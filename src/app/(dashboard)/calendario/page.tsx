@@ -135,13 +135,13 @@ export default function CalendarioPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        {loading && (
-          <span className="text-xs text-zinc-500 animate-pulse">
+      {loading && (
+        <div className={styles["page__syncNotice"]}>
+          <span className={styles["page__syncText"]}>
             Sincronizando actividades…
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {(error || actionError) && (
         <div className={styles["cal__error"]}>

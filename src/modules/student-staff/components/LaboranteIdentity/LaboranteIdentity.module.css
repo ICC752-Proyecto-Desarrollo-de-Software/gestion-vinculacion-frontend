@@ -1,6 +1,6 @@
 .identity {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: .75rem;
   flex: 1 1 auto;
   min-width: 0;
@@ -14,8 +14,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background-color: var(--color-brand-primary, #3b82f6);
-  color: #ffffff;
+  background-color: var(--color-brand);
+  color: var(--color-text-on-accent);
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 1;

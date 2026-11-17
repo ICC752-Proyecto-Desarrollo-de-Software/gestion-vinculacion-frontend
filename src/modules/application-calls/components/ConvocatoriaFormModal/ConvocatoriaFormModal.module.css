@@ -13,12 +13,11 @@
   border-radius: 14px;
   background: var(--color-bg);
   color: var(--color-text-primary);
-  box-shadow: 0 24px 60px var(--color-shadow);
   overflow-y: auto;
 }
 
 .call-dialog::backdrop {
-  background: var(--color-overlay);
+  background: rgba(0, 0, 0, 0.3)
 }
 
 .call-dialog[open] {
@@ -31,7 +30,7 @@
 }
 
 .call-dialog button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -80,7 +79,7 @@
 }
 
 .call-dialog__close:hover {
-  background: var(--color-hover);
+  background: var(--color-control);
   color: var(--color-text-primary);
 }
 
@@ -94,7 +93,7 @@
 .call-dialog__error {
   margin: 0;
   font-size: var(--font-size-sm);
-  color: var(--color-now);
+  color: var(--color-text-danger);
 }
 
 .call-dialog__actions {
@@ -106,7 +105,7 @@
 
 .call-btn {
   padding: 8px 16px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   background: none;
   color: inherit;
@@ -117,7 +116,7 @@
 }
 
 .call-btn:hover:not(:disabled) {
-  background: var(--color-hover);
+  background: var(--color-control);
 }
 
 .call-btn:disabled {
@@ -127,12 +126,12 @@
 
 .call-btn--primary {
   border-color: transparent;
-  background: var(--color-accent);
+  background: var(--color-brand);
   color: var(--color-text-on-accent);
 }
 
 .call-btn--primary:hover:not(:disabled) {
-  background: var(--color-accent);
+  background: var(--color-brand);
   filter: brightness(1.08);
 }
 

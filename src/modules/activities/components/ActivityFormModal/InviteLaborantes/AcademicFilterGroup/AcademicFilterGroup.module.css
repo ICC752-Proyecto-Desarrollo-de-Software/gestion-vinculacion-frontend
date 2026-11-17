@@ -10,7 +10,7 @@
 }
 
 .filter__group:hover {
-  background-color: var(--color-control-hover);
+  background-color: var(--color-control-focus);
 }
 
 .filter__group--expanded {
@@ -100,18 +100,18 @@
 
 .filter__item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   padding: .5rem;
   border-radius: 8px;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.35;
   color: var(--color-text-secondary);
   cursor: pointer;
 }
 
 .filter__item:hover {
-  background: var(--color-control-hover);
+  background: var(--color-control-focus);
 }
 
 .hint {

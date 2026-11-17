@@ -89,12 +89,11 @@
   border-radius: .75rem;
   background-color: var(--color-surface);
   overflow: hidden;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: background-color 150ms ease;
 }
 
 .item:hover {
-  border-color: var(--color-border-focus);
-  background-color: var(--color-hover);
+  background-color: var(--color-control);
 }
 
 .item > button {

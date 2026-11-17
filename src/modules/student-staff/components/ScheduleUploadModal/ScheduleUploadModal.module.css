@@ -10,19 +10,11 @@
   line-height: 1.3;
 }
 
-.schedule-upload__period {
-  margin: 0 0 0.5rem;
-
-  color: var(--color-accent);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
 .schedule-upload__hint {
   margin: 0 0 1rem;
 
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   line-height: 1.5;
 }
 

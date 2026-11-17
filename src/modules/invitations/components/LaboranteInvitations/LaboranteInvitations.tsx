@@ -49,6 +49,7 @@ import {
 } from "@/modules/activities/types/activity";
 import type { Invitation, InvitationAnswer } from "../../api";
 import styles from "./LaboranteInvitations.module.css";
+import shared from "@/styles/shared.module.css";
 
 const MESES = [
   "Ene", "Feb", "Mar", "Abr", "May", "Jun",
@@ -267,7 +268,7 @@ export default function LaboranteInvitations() {
   };
 
   return (
-    <div className={styles.invitaciones}>
+    <div className={`${styles.invitaciones}`}>
       {/* Encabezado */}
       <header className={styles["invitaciones__header"]}>
         <div className={styles["invitaciones__header-text"]}>
@@ -292,7 +293,7 @@ export default function LaboranteInvitations() {
 
       {/* Sección: invitaciones directas (GET /application-call/invitations/me). */}
       {mostrarInvitaciones && (
-        <section className={styles.invitaciones__section}>
+        <section className={`${shared.card}  ${styles.invitaciones__section}`}>
           <div className={styles["invitaciones__section-header"]}>
             <div className={styles["invitaciones__section-title-group"]}>
               <h2 className={styles["invitaciones__section-title"]}>
@@ -332,7 +333,7 @@ export default function LaboranteInvitations() {
                 <span>{errorInv}</span>
                 <button
                   type="button"
-                  className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--outline"]}`}
+                  className={`${shared["btn-primary"]}`}
                   onClick={() => void refreshInv()}
                 >
                   Reintentar
@@ -530,7 +531,8 @@ function InvitacionRecibida({
 
   return (
     <article
-      className={`${styles.invitaciones__card} ${
+      className={`
+        ${styles.invitaciones__card} ${
         pendiente ? styles["invitaciones__card--accent"] : ""
       }`}
     >
@@ -595,7 +597,7 @@ function InvitacionRecibida({
           <div className={styles["invitaciones__card-actions"]}>
             <button
               type="button"
-              className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--primary"]}`}
+              className={`${shared["btn-primary"]}`}
               disabled={busy}
               onClick={() => onRespond("aceptada")}
             >
@@ -604,7 +606,7 @@ function InvitacionRecibida({
             </button>
             <button
               type="button"
-              className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--outline"]}`}
+              className={`${shared["btn-danger"]}`}
               disabled={busy}
               onClick={() => onRespond("rechazada")}
             >
@@ -727,7 +729,7 @@ function ConvocatoriaAbierta({
           {puedePostular && (
             <button
               type="button"
-              className={`${styles.invitaciones__btn} ${styles["invitaciones__btn--primary"]}`}
+              className={`${shared["btn-primary"]}`}
               disabled={busy}
               onClick={onApply}
             >

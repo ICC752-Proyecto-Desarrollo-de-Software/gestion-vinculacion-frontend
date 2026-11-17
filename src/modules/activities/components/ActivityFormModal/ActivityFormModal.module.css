@@ -10,9 +10,10 @@
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
-  box-shadow: 0 8px 24px var(--color-shadow, rgba(15, 23, 42, 0.12));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
   border-radius: 1.5rem;
-  background-color: var(--color-surface-secondary);
+  
+  background: var(--color-surface);
   color: var(--color-text-primary);
   overflow: hidden;
   display: flex;
@@ -42,6 +43,6 @@
 }
 
 .activity-dialog button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }

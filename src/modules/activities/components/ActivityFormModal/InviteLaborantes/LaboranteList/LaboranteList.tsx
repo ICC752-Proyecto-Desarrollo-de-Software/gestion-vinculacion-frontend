@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageSquareText, X } from "lucide-react";
+import { MessageCircleMore, X } from "lucide-react";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import styles from "./LaboranteList.module.css";
 import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
@@ -78,7 +78,7 @@ export function LaboranteList({
                     aria-label="Cerrar comentario"
                     onClick={() => setOpenCommentId(null)}
                   >
-                    <X size={14} />
+                    <X size={16} />
                   </button>
                 </div>
                 <p className={styles.commentText}>{comment}</p>
@@ -115,7 +115,7 @@ export function LaboranteList({
                     title="Ver comentario de disponibilidad"
                     onClick={() => setOpenCommentId((prev) => (prev === commentKey ? null : commentKey))}
                   >
-                    <MessageSquareText size={14} />
+                    <MessageCircleMore size={20} />
                   </button>
                 )}
               </div>

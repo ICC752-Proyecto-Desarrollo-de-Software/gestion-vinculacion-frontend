@@ -14,7 +14,7 @@
  */
 
 import React from "react";
-import { UploadCloud, FileText } from "lucide-react";
+import { Upload, FileText } from "lucide-react";
 
 import { validateScheduleFile } from "@/modules/student-staff/lib/schedule-file";
 
@@ -66,8 +66,12 @@ export default function ScheduleDropzone({
         disabled={disabled}
         aria-label="Planilla de horario (.xlsx o .xls)"
       />
-      <div className={styles["schedule-dropzone__icon"]}>
-        <UploadCloud size={24} />
+      <div
+        className={`${styles["schedule-dropzone__icon"]} ${
+          file ? styles["schedule-dropzone__icon--uploaded"] : ""
+        }`}
+      >
+        <Upload size={24} />
       </div>
       {file ? (
         <div className={styles["schedule-dropzone__file"]}>

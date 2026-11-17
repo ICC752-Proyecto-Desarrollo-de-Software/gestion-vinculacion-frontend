@@ -55,12 +55,12 @@
 }
 
 .invitaciones__filter--active {
-  background-color: var(--color-brand-primary);
+  background-color: var(--color-brand);
   color: var(--color-text-on-accent);
 }
 
 .invitaciones__filter:not(.invitaciones__filter--active):hover {
-  background-color: var(--color-hover);
+  background-color: var(--color-control);
 }
 
 /* --- SECCIONES --- */
@@ -112,11 +112,10 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 1px 2px 0 var(--color-shadow);
 }
 
 .invitaciones__card--accent {
-  border-left: 4px solid var(--color-brand-primary);
+  border-left: 4px solid var(--color-brand);
 }
 
 .invitaciones__card--muted {
@@ -210,12 +209,12 @@
 }
 
 .invitaciones__btn--primary {
-  background-color: var(--color-brand-primary);
+  background-color: var(--color-brand);
   color: var(--color-text-on-accent);
 }
 
 .invitaciones__btn--primary:hover:not(:disabled) {
-  background-color: var(--color-brand-secondary);
+  background-color: var(--color-brand);
 }
 
 .invitaciones__btn--outline {
@@ -225,7 +224,7 @@
 }
 
 .invitaciones__btn--outline:hover:not(:disabled) {
-  background-color: var(--color-hover);
+  background-color: var(--color-control);
 }
 
 /* --- BADGES (Etiquetas) --- */
@@ -241,19 +240,18 @@
 
 .invitaciones__badge--blue {
   background-color: var(--color-surface-info);
-  color: var(--color-accent);
+  color: var(--color-text-info);
 }
 
 .invitaciones__badge--outline-blue {
   background-color: transparent;
-  color: var(--color-accent);
+  color: var(--color-brand);
   border: 1px solid var(--color-border);
 }
 
 .invitaciones__badge--warning {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-  border: 1px solid var(--color-warning-border);
+  background-color: var(--color-surface-warning);
+  color: var(--color-text-warning);
 }
 
 .invitaciones__badge--gray {
@@ -263,22 +261,22 @@
 }
 
 .invitaciones__badge--success {
-  background-color: var(--color-success-bg);
-  color: var(--color-success-text);
+  background-color: var(--color-surface-success);
+  color: var(--color-text-success);
 }
 
 .invitaciones__badge-dot-success {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-success-text);
+  background-color: var(--color-text-success);
 }
 
 .invitaciones__badge-dot-warning {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-warning-text);
+  background-color: var(--color-text-warning);
 }
 
 /* Skeletons y estados vacíos */
@@ -288,7 +286,7 @@
   background: linear-gradient(
     90deg,
     var(--color-bg) 25%,
-    var(--color-hover) 50%,
+    var(--color-control) 50%,
     var(--color-bg) 75%
   );
   background-size: 200% 100%;
@@ -322,7 +320,6 @@
 }
 
 .invitaciones__notice--error {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger-text);
-  border: 1px solid var(--color-danger-border);
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
 }

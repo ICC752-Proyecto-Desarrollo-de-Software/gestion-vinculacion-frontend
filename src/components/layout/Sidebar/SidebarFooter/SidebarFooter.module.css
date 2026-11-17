@@ -17,7 +17,11 @@
   right: 0;
   background-color: var(--color-surface);
   border-radius: 0.75rem;
-  box-shadow: 0 4px 12px var(--color-shadow, rgba(0, 0, 0, 0.1));
+  /*
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.12);
+  */
   padding: 0.5rem;
   display: flex;
   flex-direction: column;
@@ -77,12 +81,12 @@
 
 .sidebar__modal-item:hover {
   color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
+  background-color: var(--color-control);
 }
 
 .sidebar__modal-item--active {
   color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
+  background-color: var(--color-control);
   font-weight: 700;
 }
 
@@ -124,7 +128,7 @@
 }
 
 .sidebar__profile--button:hover {
-  background-color: var(--color-surface-focus);
+  background-color: var(--color-control);
 }
 
 /* Avatar circular tipo Google */
@@ -135,7 +139,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background-color: var(--color-brand-primary, #3b82f6);
+  background-color: var(--color-brand);
   color: #ffffff;
   font-weight: 600;
   font-family: var(--font-ui);

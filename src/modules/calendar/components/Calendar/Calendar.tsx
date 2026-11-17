@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus } from "lucide-react";
 import type { CalendarSlot, CalendarView } from "@/modules/calendar/types/types";
 import type { Activity } from "@/modules/activities/types/activity";
@@ -145,14 +145,6 @@ export default function Calendar({
   const backKey = itemModal?.dayKey;
   const dayKey = dayModal?.key;
 
-  const rootStyle = {
-    height,
-    "--cal-hour": `${HOUR_H}px`,
-    "--cal-line": `${LINE_H}px`,
-    "--cal-num": `${NUM_H}px`,
-    "--cal-gutter": `${GUTTER}px`,
-  } as CSSProperties;
-
   const title =
     view === "month"
       ? fmt.monthYear.format(cursor)
@@ -162,8 +154,14 @@ export default function Calendar({
 
   return (
     <section
-      className={`${shared["card"]} ${styles.cal}${onSlotClick ? ` ${styles["cal--clickable"]}` : ""}`}
-      style={rootStyle}
+      className={`
+        ${shared["card"]} 
+        ${styles.cal}
+        ${onSlotClick ? ` ${styles["cal--clickable"]}` : ""}
+      `}
+      style={
+        { "--cal-height": typeof height === "number" ? `${height}px` : height } as React.CSSProperties
+      }
       aria-label="Calendar"
     >
       <header className={styles.cal__toolbar}>
@@ -221,7 +219,7 @@ export default function Calendar({
         {onCreateActivity && (
           <button
             type="button"
-            className={`${shared["btn-primary"]} ${shared["btn--icon"]} ${styles["cal__new-activity"]}`}
+            className={`${shared["btn-primary"]} ${shared["btn--icon"]}`}
             onClick={onCreateActivity}
           >
             <Plus size={18} />

@@ -358,12 +358,7 @@ export default function InviteLaborantes({
             title="Filtros por facultad y carrera"
             onClick={() => setShowFilters((prev) => !prev)}
           >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            {activeAcademicFiltersCount > 0 && (
-              <span className={styles["inv__filter-badge"]}>
-                {activeAcademicFiltersCount}
-              </span>
-            )}
+            <SlidersHorizontal size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -430,7 +425,7 @@ export default function InviteLaborantes({
                     aria-label={`Quitar a ${displayName(laborante)}`}
                     onClick={() => removeLaborante(laborante.user_email)}
                   >
-                    <X size={14} aria-hidden />
+                    <X size={16} aria-hidden />
                   </button>
                 </li>
               ))}
