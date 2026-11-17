@@ -2,9 +2,9 @@
 
 :root {
   color-scheme: light;
-  --color-bg: #faf9f9;
+  --color-bg: #ffffff;
 
-  --color-surface: #ffffff;
+  --color-surface: #faf9f9;
   --color-surface-secondary: #f0f4f9;
   --color-surface-focus: #dfe2e6;
   --color-surface-danger: #fef2f2;
@@ -61,9 +61,9 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #191919;
+  --color-bg: #131314;
   
-  --color-surface: #131314;
+  --color-surface: #191919;
   --color-surface-secondary: #1e1f20;
   --color-surface-focus: #2e3136;
   --color-surface-danger: #301d20;

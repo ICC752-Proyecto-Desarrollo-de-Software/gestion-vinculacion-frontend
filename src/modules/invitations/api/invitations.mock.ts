@@ -7,24 +7,33 @@
  * Qué cubre:
  *  - Semillas sobre las actividades de `activities.mock.ts` (se resuelven vía
  *    `getMockActivity`) con los tres estados (`pendiente`/`aceptada`/
- *    `rechazada`) para recorrer toda la UI.
+ *    `rechazada`) para recorrer toda la UI. Respetan los invariantes del
+ *    backend: el laborante de sesión (staff 1) no tiene invitaciones en
+ *    actividades ya asignadas, y su aceptada (`mock-5`) sí está asignada.
  *  - `listMine` devuelve las invitaciones del laborante de sesión mock
  *    (`MY_STAFF_ID`, igual que el resto de mocks: la identidad no la resuelve
  *    el backend simulado).
- *  - `create` con 404 (actividad/laborante inexistente), 403 (perfil no
- *    aprobado), 409 (actividad no disponible o invitación ya aceptada).
+ *  - `create` con 400/404 (actividad/laborante inexistente), 403 (perfil no
+ *    aprobado), 409 (actividad no disponible, laborante ya asignado o
+ *    invitación ya aceptada).
  *  - `respond` con 404/403/409 (invitación ajena, ya respondida o actividad
- *    terminada), igual que `invitation_service.py`.
+ *    no disponible — p. ej. `mock-12`, cancelada), igual que
+ *    `invitation_service.py`. Al aceptar llama a `assignMockActivity` (crea la
+ *    participación, como `_sync_participation_on_accept`).
  *
- * Nota: la sincronización de participación al aceptar (crear/reactivar
- * `ActivityStaff`) vive en el mock de actividades, que no expone su estado;
- * aquí solo se actualiza la invitación.
+ * Simulación de errores (patrón `application-calls`), vía `localStorage`:
+ *  - `vct.mock.invitations.force-403` → cualquier operación falla con 403.
+ *  - `vct.mock.invitations.force-409` → cualquier operación falla con 409.
  */
 
 import { ApiError } from "@/lib/api/errors";
 import { createLogger } from "@/lib/api/logger";
 import { simulateLatency } from "@/lib/api/mock";
-import { getMockActivity } from "@/modules/activities/api/activities.mock";
+import {
+  assignMockActivity,
+  getMockActivity,
+  isMockAssigned,
+} from "@/modules/activities/api/activities.mock";
 import { isActivityEnded } from "@/modules/activities/lib/date";
 import type {
   Invitation,
@@ -34,6 +43,29 @@ import type {
 } from "./invitations.types";
 
 const logger = createLogger("invitations.mock");
+
+/** Flags de error simulado (ver doc del archivo). */
+const FORCE_403_KEY = "vct.mock.invitations.force-403";
+const FORCE_409_KEY = "vct.mock.invitations.force-409";
+
+function readFlag(key: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Lanza el error simulado si el flag correspondiente está activo. */
+function assertNoForcedError(): void {
+  if (readFlag(FORCE_403_KEY)) {
+    throw new ApiError(403, "Acceso denegado: no tienes permiso para esta acción.");
+  }
+  if (readFlag(FORCE_409_KEY)) {
+    throw new ApiError(409, "Conflicto: el estado actual no lo permite (simulado).");
+  }
+}
 
 /** Laborante de la sesión mock: recibe las invitaciones de ejemplo. */
 const MY_STAFF_ID = 1;
@@ -103,6 +135,7 @@ export function createInvitationsMockApi(): InvitationsApi {
   ): Promise<Invitation[]> {
     logger.debug("POST /application-call/invitations/", { activityId, staffIds });
     await simulateLatency(400);
+    assertNoForcedError();
 
     if (staffIds.length === 0) {
       throw new ApiError(400, "Debe indicar al menos un laborante para invitar.");
@@ -129,6 +162,13 @@ export function createInvitationsMockApi(): InvitationsApi {
       }
       if (!staff.approved) {
         throw new ApiError(403, `El perfil del laborante con id ${staffId} no está aprobado.`);
+      }
+      // Solo el laborante de sesión tiene participaciones en el mock.
+      if (staffId === MY_STAFF_ID && isMockAssigned(activityId)) {
+        throw new ApiError(
+          409,
+          `El laborante con id ${staffId} ya está asignado a esta actividad.`,
+        );
       }
 
       const existing = store.find(
@@ -182,6 +222,7 @@ export function createInvitationsMockApi(): InvitationsApi {
   async function listMine(): Promise<Invitation[]> {
     logger.debug("GET /application-call/invitations/me");
     await simulateLatency(300);
+    assertNoForcedError();
     return store
       .filter((inv) => inv.staffId === MY_STAFF_ID)
       .sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime())
@@ -194,6 +235,7 @@ export function createInvitationsMockApi(): InvitationsApi {
   ): Promise<Invitation[]> {
     logger.debug(`GET /application-call/invitations/activity/${activityId}`);
     await simulateLatency(300);
+    assertNoForcedError();
     if (!getMockActivity(activityId)) {
       throw new ApiError(404, `La actividad con id ${activityId} no existe en el sistema.`);
     }
@@ -209,6 +251,7 @@ export function createInvitationsMockApi(): InvitationsApi {
   ): Promise<Invitation> {
     logger.debug(`PATCH /application-call/invitations/${invitationId}`, status);
     await simulateLatency(350);
+    assertNoForcedError();
 
     const invitation = store.find((inv) => inv.id === invitationId);
     if (!invitation) {
@@ -229,6 +272,13 @@ export function createInvitationsMockApi(): InvitationsApi {
 
     invitation.status = status;
     invitation.respondedAt = new Date().toISOString();
+
+    // Como `_sync_participation_on_accept`: aceptar crea la participación,
+    // así la actividad aparece en «Mis actividades asignadas».
+    if (status === "aceptada") {
+      assignMockActivity(invitation.activityId);
+    }
+
     return { ...invitation };
   }
 
@@ -260,13 +310,19 @@ function buildSeeds(): Invitation[] {
     respondedAt: string | null;
   }> = [
     // mock-4 (en 4 días): el coordinador ve una actividad con los 3 estados.
-    { activityId: "mock-4", staffId: 1, status: "pendiente", sentAt: hoursAgo(2), respondedAt: null },
+    // El pendiente es staff 4: staff 1 ya está asignado a mock-4 (el backend
+    // rechaza invitar a un asignado).
+    { activityId: "mock-4", staffId: 4, status: "pendiente", sentAt: hoursAgo(2), respondedAt: null },
     { activityId: "mock-4", staffId: 2, status: "aceptada", sentAt: hoursAgo(30), respondedAt: hoursAgo(28) },
     { activityId: "mock-4", staffId: 3, status: "rechazada", sentAt: hoursAgo(31), respondedAt: hoursAgo(29) },
-    // "Mis invitaciones" (laborante de sesión, staff 1): pendiente, aceptada y rechazada.
-    { activityId: "mock-2", staffId: 1, status: "pendiente", sentAt: hoursAgo(5), respondedAt: null },
+    // "Mis invitaciones" (laborante de sesión, staff 1): pendiente, aceptada y
+    // rechazada, todas en actividades futuras y no asignadas (invariantes del
+    // backend), más una pendiente sobre la cancelada `mock-12` para observar
+    // el 409 al responder.
+    { activityId: "mock-3", staffId: 1, status: "pendiente", sentAt: hoursAgo(5), respondedAt: null },
+    { activityId: "mock-12", staffId: 1, status: "pendiente", sentAt: hoursAgo(6), respondedAt: null },
     { activityId: "mock-5", staffId: 1, status: "aceptada", sentAt: daysAgo(2), respondedAt: daysAgo(1) },
-    { activityId: "mock-1", staffId: 1, status: "rechazada", sentAt: daysAgo(3), respondedAt: daysAgo(3) },
+    { activityId: "mock-7", staffId: 1, status: "rechazada", sentAt: daysAgo(3), respondedAt: daysAgo(3) },
   ];
 
   const built = seeds.flatMap((seed) => {
