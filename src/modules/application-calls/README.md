@@ -63,6 +63,27 @@ Con `NEXT_PUBLIC_USE_MOCK_API=true` todo el módulo corre contra
 `application-calls.mock.ts` (semillas ligadas a `activities.mock.ts`, grados
 de `MOCK_DEGREES`, estados de respuesta variados, `409` en duplicado).
 
+### Semillas de convocatorias
+
+| id_call | Actividad | Estado | `my_status` | Observa |
+|---|---|---|---|---|
+| 1 | `mock-1` (hoy 10:00) | abierta | `null` | Se oculta en la vista laborante al terminar la actividad |
+| 2 | `mock-2` (mañana) | abierta | `aceptada` | Actividad **asignada** al laborante → no aparece como «por postular» |
+| 3 | `mock-3` (+2 d) | cerrada | `seleccionada` | Promoción desde `en_espera` en la UI coordinador |
+| 4 | `mock-4` (+4 d) | cerrada | `rechazada` | — |
+| 5 | `mock-5` (+6 d) | cerrada | `en_espera` | — |
+| 6 | `mock-7` (mañana) | abierta | `null` | Laborante: «Solicitar unirse» (Pendientes) |
+| 7 | `mock-13` (+3 d) | abierta | `aceptada` | Laborante: badge «Postulada» (Postuladas) |
+| 8 | `mock-14` (+5 d) | abierta | `rechazada` | Laborante: reapostular (Pendientes) |
+
+Las convocatorias 6–8 existen para que la sección «Convocatorias abiertas»
+del `/convocatorias` laborante tenga tarjetas a cualquier hora: se ligan a
+actividades **futuras y no asignadas** (`mock-7`, `mock-13`, `mock-14`), que
+son las únicas que superan los filtros de `LaboranteInvitations`
+(`call_status === "abierta"`, actividad sin terminar y sin asignar). Cada una
+tiene postulantes en `applicantsStore` para que el modal de gestión del
+coordinador y `recalcCounts` mantengan coherentes los `counts`.
+
 Simulación de `403` (perfil no aprobado): guardar en consola
 
 ```js

@@ -210,6 +210,35 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       activity_status: "cancelada",
       attendees: [],
     },
+    {
+      // Futura y NO asignada: soporte de la convocatoria abierta `mock-13`
+      // (ver `application-calls.mock.ts`) para la vista del laborante.
+      ...base,
+      id_activity: "mock-13",
+      title: "Feria de Carreras Liceo Pablo Neruda",
+      description: "Feria con standes de carreras para estudiantes de 4to medio.",
+      location: "Liceo Pablo Neruda, Temuco",
+      start_datetime: fromNow(3 * DAY_MS),
+      end_datetime: fromNow(3 * DAY_MS + 4 * HOUR_MS),
+      activity_type: "feria",
+      color: "#d4509a",
+      activity_hourly_payment: 15000,
+      attendees: ["ana.perez@ufromail.cl"],
+    },
+    {
+      // Futura y NO asignada: soporte de la convocatoria abierta `mock-14`.
+      ...base,
+      id_activity: "mock-14",
+      title: "Conversatorio Empleabilidad Verde",
+      description: "Conversatorio sobre empleabilidad en vinculación con el entorno.",
+      location: "Casa Central, Temuco",
+      start_datetime: fromNow(5 * DAY_MS),
+      end_datetime: fromNow(5 * DAY_MS + 2 * HOUR_MS),
+      activity_type: "conversatorio",
+      color: "#8a5cf5",
+      activity_hourly_payment: 18000,
+      attendees: ["ana.perez@ufromail.cl"],
+    },
   ];
 }
 
