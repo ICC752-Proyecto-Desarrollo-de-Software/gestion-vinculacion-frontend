@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
+import UpcomingActivities from "@/modules/activities/components/UpcomingActivities/UpcomingActivities";
 import { useUpcomingActivities } from "@/modules/activities/hooks/useUpcomingActivities";
 import { useInProgressActivities } from "@/modules/activities/hooks/useInProgressActivities";
 import { useRecentActivities } from "@/modules/activities/hooks/useRecentActivities";
@@ -21,12 +22,7 @@ import shared from "@/styles/shared.module.css";
 import styles from "./LaboranteDashboard.module.css";
 
 export default function LaboranteDashboard() {
-  // Detalle de actividad: side sheet sobre esta página (no navega a otra ruta).
   const { openActivityDetail } = useActivityDetail();
-  // Horario del periodo vigente: fuente única para el card de horario y el
-  // de comentario (una sola petición GET para toda la página). Las
-  // mutaciones del comentario y la subida de planilla viven en el hook
-  // (capa `student-staff`), no en esta vista.
   const {
     schedule,
     loading,
@@ -38,19 +34,15 @@ export default function LaboranteDashboard() {
     applyUploaded,
   } = useMyAvailability();
   const { date, setDate } = useCalendarState();
-  // Modal de carga de planilla (botón "Actualizar" del card de horario).
   const [uploadOpen, setUploadOpen] = useState(false);
-  // Los datos de actividades viven en el dominio: el store solo trae la fecha.
+
   const { activities, loading: loadingActivities, error: errorActivities } =
     useActivities(monthWindow(date));
-  // "Próximas", "En curso" y "Recientes": reglas de negocio de `activities`
-  // (compartida con el dashboard del coordinador, sin duplicar el filtrado
-  // aquí). Complementarias entre sí: aún no empezó / empezó y no terminó /
-  // ya terminó.
+
   const proximas = useUpcomingActivities(activities);
   const enCurso = useInProgressActivities(activities);
   const recientes = useRecentActivities(activities);
-  // Detalle de actividad: mismo handler para las tres listas.
+
   const onDetailsClick = (activity: Activity) => {
     if (activity.id !== undefined) {
       openActivityDetail(activity.id);
@@ -66,17 +58,6 @@ export default function LaboranteDashboard() {
         <div className={styles["dashboard__main-content"]}>
           <LaboranteKpis />
 
-          <ActivityList
-            title={"Próximas actividades"}
-            activities={proximas}
-            loading={loadingActivities}
-            error={errorActivities}
-            noActivitiesLabel="No tienes actividades programadas próximamente."
-            onDetailsClick={onDetailsClick}
-          />
-
-          {/* En curso: solo si hay alguna, para no dejar una tarjeta vacía
-              permanente debajo de "Próximas". */}
           {enCurso.length > 0 && (
             <ActivityList
               title={"Actividades en curso"}
@@ -115,8 +96,13 @@ export default function LaboranteDashboard() {
             onOpenDetails={(ev) => openActivityDetail(ev.id)}
           />
 
-          {/* Comentario: solo con horario cargado; sin horario (404) el
-              backend rechazaría PATCH/DELETE, así que se ofrece subirlo. */}
+          <UpcomingActivities
+            activities={proximas}
+            loading={loadingActivities}
+            error={errorActivities}
+            onSelectActivity={onDetailsClick}
+          />
+
           {!loading && schedule && (
             <ScheduleComment
               comment={schedule.schedule_comments}
@@ -133,8 +119,6 @@ export default function LaboranteDashboard() {
         </div>
       </div>
 
-      {/* Subida de planilla: `applyUploaded` aplica la respuesta en memoria
-          y repite el GET de confirmación con el backend. */}
       <ScheduleUploadModal
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
