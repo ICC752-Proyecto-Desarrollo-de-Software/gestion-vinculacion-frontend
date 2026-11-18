@@ -123,7 +123,6 @@
 
 /* --- TARJETAS (anatomía InvitationCard/CallCard) --- */
 .invitaciones__card {
-  background-color: var(--color-bg);
   border-radius: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -213,6 +212,14 @@
 
 .date {
   margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.created {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }

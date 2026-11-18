@@ -375,6 +375,12 @@ export default function CoordinadorInvitations() {
                             {carrerasLabel} · {resumenLabel}
                           </p>
                         </div>
+                        
+                        <span className={styles.created}>
+                          <Clock size={14} />
+                          Creada el {formatFecha(call.callCreatedAt)}
+                        </span>
+                        
                       </div>
 
                       <div className={styles.actions}>
@@ -388,13 +394,6 @@ export default function CoordinadorInvitations() {
                         </button>
                       </div>
                     </div>
-
-                    <footer className={styles.footer}>
-                      <span className={styles.date}>
-                        <Clock size={14} />
-                        Creada el {formatFecha(call.callCreatedAt)}
-                      </span>
-                    </footer>
                   </article>
                 );
               })}
