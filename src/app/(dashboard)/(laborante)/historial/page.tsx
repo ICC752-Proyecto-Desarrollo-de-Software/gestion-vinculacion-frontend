@@ -1,5 +1,6 @@
 import ActivityHistory from "@/modules/activities/components/ActivityHistory/ActivityHistory";
 import shared from "@/styles/shared.module.css";
+import styles from "./page.module.css";
 
 /**
  * Historial de actividades del laborante: listado de actividades asistidas
@@ -9,9 +10,7 @@ import shared from "@/styles/shared.module.css";
 export default function HistorialPage() {
   return (
     <>
-      <h1 className={shared["page__title"]}>
-        Historial de Actividades
-      </h1>
+      <h1 className={`${shared["page__title"]} ${styles.title} `}>Historial de Actividades</h1>
       <ActivityHistory />
     </>
   );

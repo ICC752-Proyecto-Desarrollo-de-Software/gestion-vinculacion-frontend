@@ -19,7 +19,6 @@
 import {
   CalendarIcon,
   GraduationCap,
-  Info,
   MapPin,
   Megaphone,
   Plus,
@@ -31,7 +30,6 @@ import SideSheet from "@/components/ui/SideSheet/SideSheet";
 import { formatActivityDate } from "@/modules/activities/lib/date";
 import { formatPayment } from "@/modules/activities/lib/payment";
 import type { ApplicationCall, MyApplicationStatus } from "../../api";
-import { totalApplications } from "../../api";
 import styles from "./CallDetailSheet.module.css";
 import shared from "@/styles/shared.module.css";
 

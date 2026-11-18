@@ -13,7 +13,6 @@ import {
   type NormalizedEvent,
 } from "@/modules/calendar/lib/events";
 import { useNow } from "@/modules/calendar/hooks/useNow";
-import { GUTTER, HOUR_H, LINE_H, NUM_H } from "@/modules/calendar/lib/metrics";
 import CalendarDetailsModal from "@/modules/calendar/components/CalendarDetailsModal/CalendarDetailsModal";
 import MonthView from "./MonthView/MonthView";
 import TimeGrid from "./TimeGrid/TimeGrid";
