@@ -1,9 +1,11 @@
+/* Valores espejo de LaboranteInvitations.module.css + anatomía de
+   InvitationCard/CallCard (sin modificar esos archivos). */
+
 .invitaciones {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1rem;
   width: 100%;
-  max-width: 1000px;
   color: var(--color-text-primary);
 }
 
@@ -15,7 +17,6 @@
   flex-wrap: wrap;
   gap: 1.5rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .invitaciones__header-text {
@@ -25,26 +26,17 @@
 .invitaciones__title {
   font-size: var(--font-size-xl);
   font-weight: 700;
-  margin: 0 0 0.5rem 0;
   letter-spacing: -0.025em;
-}
-
-.invitaciones__subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
-  line-height: 1.4;
 }
 
 .invitaciones__filters {
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
 }
 
 .invitaciones__filter {
   padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 2rem;
   font-size: var(--font-size-sm);
   font-weight: 500;
   border: 1px solid transparent;
@@ -55,12 +47,37 @@
 }
 
 .invitaciones__filter--active {
-  background-color: var(--color-brand);
-  color: var(--color-text-on-accent);
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
 }
 
 .invitaciones__filter:not(.invitaciones__filter--active):hover {
   background-color: var(--color-control);
+}
+
+/* --- CONTADORES DE SECCIÓN (idénticos a LaboranteInvitations) --- */
+.invitaciones__info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.75rem;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.invitaciones__info-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  background-color: var(--color-text-info);
+  color: var(--color-surface-info);
 }
 
 /* --- SECCIONES --- */
@@ -68,26 +85,27 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  padding: 1.5rem;
 }
 
 .invitaciones__section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--color-border);
   padding-bottom: 0.5rem;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .invitaciones__section-title-group {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex: 1;
   gap: 1rem;
+  padding-right: 1rem;
 }
 
 .invitaciones__section-title {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
   margin: 0;
 }
@@ -103,210 +121,216 @@
   gap: 1rem;
 }
 
-/* --- TARJETAS --- */
+/* --- TARJETAS (anatomía InvitationCard/CallCard) --- */
 .invitaciones__card {
   background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  padding: 1.5rem;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* Contenido: icono de estado y detalles */
+.content {
+  display: flex;
+  align-items: start;
+  width: 100%;
   gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
 }
 
-.invitaciones__card--accent {
-  border-left: 4px solid var(--color-brand);
-}
-
-.invitaciones__card--muted {
-  border-left: 4px solid var(--color-border);
-  background-color: var(--color-surface, rgba(0, 0, 0, 0.01));
-}
-
-.invitaciones__card-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.invitaciones__card-date {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  border-right: 1px solid var(--color-border);
-  padding-right: 1rem;
-}
-
-.invitaciones__card-body {
+.icon__wrapper {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.invitaciones__card-title {
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  margin: 0;
-}
-
-.invitaciones__card-location {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.invitaciones__card-description {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin: 0.25rem 0 0 0;
-}
-
-.invitaciones__card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.5rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.invitaciones__card-actions {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.invitaciones__card-summary {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* --- BOTONES --- */
-.invitaciones__btn {
-  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid transparent;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+
+  transition: background-color 100ms ease;
 }
 
-.invitaciones__btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.invitaciones__btn--primary {
-  background-color: var(--color-brand);
-  color: var(--color-text-on-accent);
-}
-
-.invitaciones__btn--primary:hover:not(:disabled) {
-  background-color: var(--color-brand);
-}
-
-.invitaciones__btn--outline {
-  background-color: transparent;
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
-}
-
-.invitaciones__btn--outline:hover:not(:disabled) {
-  background-color: var(--color-control);
-}
-
-/* --- BADGES (Etiquetas) --- */
-.invitaciones__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-}
-
-.invitaciones__badge--blue {
+.icon__wrapper--info {
   background-color: var(--color-surface-info);
   color: var(--color-text-info);
 }
 
-.invitaciones__badge--outline-blue {
-  background-color: transparent;
-  color: var(--color-brand);
-  border: 1px solid var(--color-border);
+.icon__wrapper--muted {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
-.invitaciones__badge--warning {
+.icon__wrapper--pending {
   background-color: var(--color-surface-warning);
   color: var(--color-text-warning);
 }
 
-.invitaciones__badge--gray {
-  background-color: var(--color-surface);
-  color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
-}
-
-.invitaciones__badge--success {
+.icon__wrapper--accepted {
   background-color: var(--color-surface-success);
   color: var(--color-text-success);
 }
 
-.invitaciones__badge-dot-success {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-text-success);
+.icon__wrapper--rejected {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
-.invitaciones__badge-dot-warning {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-text-warning);
+.icon__label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: inherit;
+  text-align: center;
 }
 
-/* Skeletons y estados vacíos */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.title {
+  text-align: start;
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.25rem;
+
+  overflow-wrap: anywhere;
+}
+
+.dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.date {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  min-width: 0;
+  flex: 1;
+}
+
+/* Etiquetas */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  padding: 0.25rem 0.625rem;
+
+  min-width: 0;
+  max-width: 100%;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  border-radius: 0.5rem;
+  background-color: var(--color-control);
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* Evita que el icono se comprima */
+.tag svg {
+  flex-shrink: 0;
+}
+
+.tag:not(.location) {
+  flex-shrink: 0;
+}
+
+/* Chip de tipo de actividad */
+.type {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-weight: 600;
+}
+
+.location {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+
+.location span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Acciones de la tarjeta de convocatoria */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+}
+
+.footer .date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* --- ESTADOS DE DATOS (carga/error/vacío) --- */
 .invitaciones__skeleton {
-  height: 120px;
+  height: 168px;
   border-radius: 0.75rem;
   background: linear-gradient(
     90deg,
-    var(--color-bg) 25%,
-    var(--color-control) 50%,
-    var(--color-bg) 75%
+    var(--color-surface) 25%,
+    var(--color-control) 37%,
+    var(--color-surface) 63%
   );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.5s infinite;
+  background-size: 400% 100%;
+  animation: invitaciones-shimmer 1.4s ease infinite;
 }
 
-@keyframes skeleton-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-.invitaciones__empty {
-  padding: 2.5rem 1rem;
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  background-color: var(--color-bg);
-  border: 1px dashed var(--color-border);
-  border-radius: 0.75rem;
-  margin: 0;
+@keyframes invitaciones-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
 }
 
 .invitaciones__notice {
@@ -314,12 +338,34 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.875rem 1.25rem;
-  border-radius: 0.5rem;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 8px;
   font-size: var(--font-size-sm);
+  line-height: 1.45;
 }
 
 .invitaciones__notice--error {
-  background-color: var(--color-surface-danger);
+  background: var(--color-surface-danger);
   color: var(--color-text-danger);
+}
+
+.invitaciones__empty {
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: 0.75rem;
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 480px) {
+  .content {
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem;
+  }
 }
