@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./LaboranteRequestList.module.css";
-import shared from "@/styles/shared.module.css";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { StaffProfileResponse, StaffProfileStatus } from "../../types/student-profile";
 import { studentStaffApi } from "../../api";
+
+import { LaboranteIdentity } from "../LaboranteIdentity/LaboranteIdentity";
+
+import styles from "./LaboranteRequestList.module.css";
+import shared from "@/styles/shared.module.css";
 
 
 export default function LaboranteRequestList() {
@@ -69,7 +72,10 @@ export default function LaboranteRequestList() {
   }
 
   return (
-    <section className={styles["request-list"]} aria-label="Solicitudes de laborantes">
+    <section 
+      className={`${shared.card} ${styles["request-list"]}`} 
+      aria-label="Solicitudes de laborantes"
+    >
       {items.length === 0 ? (
         <span className={styles["request-list__empty"]}>
           No hay solicitudes pendientes.
@@ -86,17 +92,16 @@ export default function LaboranteRequestList() {
           </div>
           <ul className={styles["request-list__items"]}>
             {items.map((staff) => {
-              // Mapeamos los datos del backend a variables más amigables
               const id = staff.id_staff;
-              const name = `${staff.user_name || ""} ${staff.user_lastname || ""}`.trim() || "Sin nombre";
-              const email = staff.user_email;
 
               return (
                 <li key={id} className={styles["request-item"]}>
-                  <div className={styles["request-item__content"]}>
-                    <p className={styles["request-item__name"]}>{name}</p>
-                    <p className={styles["request-item__email"]}>{email}</p>
-                  </div>
+                  <LaboranteIdentity
+                    email={staff.user_email}
+                    name={staff.user_name}
+                    lastname={staff.user_lastname}
+                    rut={staff.rut}
+                  />
 
                   <div className={styles["request-item__actions"]}>
                     <button
@@ -111,7 +116,7 @@ export default function LaboranteRequestList() {
                       type="button"
                       onClick={() => handleDecision(id, "rechazado")}
                       disabled={processingId === id}
-                      className={`${styles["request-item__button"]} ${shared["btn-secondary"]}`}
+                      className={`${styles["request-item__button"]} ${shared["btn-danger"]}`}
                     >
                       Rechazar
                     </button>

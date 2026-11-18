@@ -14,7 +14,7 @@
  * Con `embedded` va "al ras" dentro del panel: sin card, borde ni padding
  * propios (los aporta el shell del sheet).
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarIcon,
   TagIcon,
@@ -40,6 +40,9 @@ import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplic
 import CallDetailActions from "@/modules/application-calls/components/CallDetailActions/CallDetailActions";
 import ConvocatoriaFormModal from "@/modules/application-calls/components/ConvocatoriaFormModal/ConvocatoriaFormModal";
 import { applicationCallsApi } from "@/modules/application-calls/api";
+import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
+import { studentStaffApi } from "@/modules/student-staff/api";
+import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 
 import styles from "./ActivityDetail.module.css";
 import shared from "@/styles/shared.module.css";
@@ -64,6 +67,7 @@ export default function ActivityDetail({
     isCoordinator ? "coordinador" : null,
   );
   const [callFormOpen, setCallFormOpen] = useState(false);
+  const [staffProfiles, setStaffProfiles] = useState<StaffProfileResponse[]>([]);
 
   const call = useMemo(
     () => (activity ? byActivity.get(String(activity.id)) : undefined),
@@ -99,6 +103,27 @@ export default function ActivityDetail({
       hourlyPayment: activity.hourlyPayment,
     });
   };
+
+  useEffect(() => {
+    if (!isCoordinator || !user) {
+      setStaffProfiles([]);
+      return;
+    }
+
+    let cancelled = false;
+    void studentStaffApi
+      .getAllStaff(user, ["aprobado"])
+      .then((profiles) => {
+        if (!cancelled) setStaffProfiles(profiles);
+      })
+      .catch(() => {
+        if (!cancelled) setStaffProfiles([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isCoordinator, user]);
 
   if (loading) {
     return (
@@ -216,11 +241,23 @@ export default function ActivityDetail({
           </h2>
           {activity.attendees && activity.attendees.length > 0 ? (
             <ul className={styles.attendees}>
-              {activity.attendees.map((email) => (
-                <li key={email} className={styles.attendee}>
-                  {email}
-                </li>
-              ))}
+              {activity.attendees.map((email) => {
+                const profile = staffProfiles.find(
+                  (staff) =>
+                    staff.user_email.toLowerCase() === email.toLowerCase(),
+                );
+
+                return (
+                  <li key={email} className={styles.attendee}>
+                    <LaboranteIdentity
+                      email={email}
+                      name={profile?.user_name}
+                      lastname={profile?.user_lastname}
+                      rut={profile?.rut}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className={`${styles.description} ${styles["description--empty"]}`}>
@@ -242,7 +279,7 @@ export default function ActivityDetail({
                 />
                 <button
                   type="button"
-                  className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
+                  className={`${shared["btn-primary"]}`}
                   onClick={handleOpenAttendance}
                 >
                   <ClipboardCheck size={16} aria-hidden="true" />
