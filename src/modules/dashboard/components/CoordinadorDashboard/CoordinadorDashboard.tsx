@@ -4,10 +4,14 @@ import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import MiniCalendar from "@/modules/calendar/components/MiniCalendar/MiniCalendar";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { useUpcomingActivities } from "@/modules/activities/hooks/useUpcomingActivities";
+import { useInProgressActivities } from "@/modules/activities/hooks/useInProgressActivities";
+import { useRecentActivities } from "@/modules/activities/hooks/useRecentActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import ActivityList from "@/modules/activities/components/ActivityList/ActivityList";
+import UpcomingActivities from "@/modules/activities/components/UpcomingActivities/UpcomingActivities";
 import CoordinadorKpis from "@/modules/dashboard/components/CoordinadorKpis/CoordinadorKpis";
+import type { Activity } from "@/modules/activities/types/activity";
 
 import styles from "./CoordinadorDashboard.module.css";
 
@@ -17,9 +21,18 @@ export default function CoordinadorDashboard() {
   const { date, setDate } = useCalendarState();
   // Datos de actividades en el dominio; la fecha de navegación, en la vista.
   const { activities, loading, error } = useActivities(monthWindow(date));
-  // "Próximas": regla de negocio de `activities` (compartida con el
-  // dashboard del laborante, sin duplicar el filtrado aquí).
+
+  // "Próximas", "En curso" y "Recientes": reglas de negocio de `activities`
+  // compartidas con el dashboard del laborante, sin duplicar el filtrado aquí.
   const proximas = useUpcomingActivities(activities);
+  const enCurso = useInProgressActivities(activities);
+  const recientes = useRecentActivities(activities);
+
+  const onDetailsClick = (activity: Activity) => {
+    if (activity.id !== undefined) {
+      openActivityDetail(activity.id);
+    }
+  };
 
   return (
     <div className={styles.dashboard}>
@@ -29,21 +42,30 @@ export default function CoordinadorDashboard() {
         <div className={styles["dashboard__main"]}>
           <CoordinadorKpis />
 
+          {/* En curso: solo si hay alguna, para no dejar una tarjeta vacía
+              permanente debajo de los KPIs. */}
+          {enCurso.length > 0 && (
+            <ActivityList
+              title={"Actividades en curso"}
+              activities={enCurso}
+              loading={loading}
+              error={error}
+              noActivitiesLabel="No tienes actividades en curso."
+              onDetailsClick={onDetailsClick}
+            />
+          )}
+
           <ActivityList
-            title={"Próximas actividades"}
-            activities={proximas}
+            title={"Actividades recientes"}
+            activities={recientes}
             loading={loading}
             error={error}
-            noActivitiesLabel="No tienes actividades programadas próximamente."
-            onDetailsClick={(activity) => {
-              if (activity.id !== undefined) {
-                openActivityDetail(activity.id);
-              }
-            }}
+            noActivitiesLabel="Aún no tienes actividades realizadas."
+            onDetailsClick={onDetailsClick}
           />
         </div>
 
-        {/* Columna derecha: accesos rápidos y calendario */}
+        {/* Columna derecha: calendario y próximas actividades */}
         <div className={styles.dashboard__sidebar}>
           <div className={styles["dashboard__sidebar-block"]}>
             <MiniCalendar
@@ -53,6 +75,13 @@ export default function CoordinadorDashboard() {
               onOpenDetails={(ev) => openActivityDetail(ev.id)}
             />
           </div>
+
+          <UpcomingActivities
+            activities={proximas}
+            loading={loading}
+            error={error}
+            onSelectActivity={onDetailsClick}
+          />
         </div>
       </div>
     </div>

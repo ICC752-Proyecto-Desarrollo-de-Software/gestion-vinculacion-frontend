@@ -3,6 +3,7 @@ import FieldError from "@/components/ui/FieldError/FieldError";
 import { ACTIVITY_TYPES, ACTIVITY_TYPE_LABELS, type ActivityType } from "@/modules/activities/types/activity";
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
+import type { InvitedTarget } from "@/modules/invitations/api";
 import { CallForm } from "../CallForm/CallForm";
 import Switch from "@/components/ui/Switch/Switch";
 import InviteLaborantes from "../InviteLaborantes/InviteLaborantes";
@@ -98,8 +99,15 @@ export function ActivityForm({
    */
   id: string;
   slot?: CalendarSlot;
-  /** Entrega la actividad y, si el usuario lo pidió, la intención de convocatoria. */
-  onSubmit: (event: Activity, call?: ApplicationCallDraft) => void;
+  /**
+   * Entrega la actividad y, si el usuario lo pidió, la intención de
+   * convocatoria y los `staff_ids` de los laborantes invitados en el paso 1.
+   */
+  onSubmit: (
+    event: Activity,
+    call?: ApplicationCallDraft,
+    staffIds?: number[],
+  ) => void;
   /** Muestra el bloque «Convocatoria» (solo coordinador). */
   showCallSection?: boolean;
   onStepChange?: (step: number) => void;
@@ -118,6 +126,10 @@ export function ActivityForm({
   // Convocatoria (solo coordinador): `null` en `callDegrees` = todas las carreras.
   const [openCall, setOpenCall] = useState(false);
   const [callDegrees, setCallDegrees] = useState<number[] | null>(null);
+
+  // Invitados del paso «Invitar laborantes». Vive en el formulario (no en
+  // InviteLaborantes) porque ese paso se desmonta al navegar entre pasos.
+  const [invited, setInvited] = useState<InvitedTarget[]>([]);
 
   const totalSteps = showCallSection ? 3 : 1;
 
@@ -257,9 +269,15 @@ export function ActivityForm({
       ? { ...common, start: v.startDate, end: v.endDate !== v.startDate ? v.endDate : undefined }
       : { ...common, start: `${v.startDate}T${v.startTime}`, end: `${v.endDate}T${v.endTime}` };
 
+    // Solo los invitados con `staff_id` resuelto; el backend los valida igual.
+    const staffIds = invited
+      .map((target) => target.staffId)
+      .filter((staffId): staffId is number => typeof staffId === "number");
+
     onSubmit(
       activity,
       showCallSection && step === 2 && openCall ? { degreeIds: callDegrees ?? [] } : undefined,
+      staffIds.length > 0 ? staffIds : undefined,
     );
   };
 
@@ -447,7 +465,12 @@ export function ActivityForm({
       )}
 
       {showInvitations && (
-        <InviteLaborantes startDateTime={activityStartDateTime} endDateTime={activityEndDateTime} />
+        <InviteLaborantes
+          startDateTime={activityStartDateTime}
+          endDateTime={activityEndDateTime}
+          invited={invited}
+          onInvitedChange={setInvited}
+        />
       )}
 
       {showCallForm && (

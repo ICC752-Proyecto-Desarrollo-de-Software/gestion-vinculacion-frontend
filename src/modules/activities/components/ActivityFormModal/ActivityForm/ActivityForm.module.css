@@ -32,7 +32,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--color-accent);
+  accent-color: var(--color-brand);
 }
 
 /* color swatches: real radio inputs, visually replaced by a dot */
@@ -69,7 +69,7 @@
 }
 
 .activity-color input:focus-visible + span {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand);
   outline-offset: 5px;
 }
 
@@ -83,7 +83,7 @@
 .activity-form__error {
   margin: 0;
   font-size: var(--font-size-sm);
-  color: var(--color-now);
+  color: var(--color-text-danger);
 }
 
 .activity-form__stepper {

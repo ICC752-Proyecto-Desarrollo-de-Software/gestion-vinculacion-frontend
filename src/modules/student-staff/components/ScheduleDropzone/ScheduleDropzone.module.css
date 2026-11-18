@@ -12,13 +12,14 @@
   text-align: center;
   border: 2px dashed var(--color-border);
   border-radius: 1rem;
-  background-color: var(--color-surface);
+  background-color: var(--color-control);
   transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
   cursor: pointer;
 }
 
 .schedule-dropzone:hover {
-  border-color: var(--color-brand-primary);
+  border-color: var(--color-brand);
+  background-color: var(--color-control-focus);
 }
 
 .schedule-dropzone--disabled {
@@ -45,9 +46,9 @@
   justify-content: center;
   padding: 0.75rem;
   border-radius: 9999px;
-  background-color: var(--color-surface-info);
-  color: var(--color-accent);
+  color: var(--color-text-muted);
   margin-bottom: 0.75rem;
+  transition: color 0.2s ease-in-out;
 }
 
 .schedule-dropzone__file {
@@ -59,20 +60,22 @@
   color: var(--color-text-secondary);
 }
 
-.schedule-dropzone__file-icon {
-  color: var(--color-accent);
-}
-
 .schedule-dropzone__text {
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--color-text-secondary);
   margin: 0;
+  transition: color 0.2s ease-in-out;
 }
 
 .schedule-dropzone__link {
-  color: var(--color-accent);
+  color: var(--color-brand);
   text-decoration: underline;
+}
+
+.schedule-dropzone:hover .schedule-dropzone__icon,
+.schedule-dropzone:hover .schedule-dropzone__text {
+  color: var(--color-text-primary);
 }
 
 .schedule-dropzone__hint {

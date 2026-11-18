@@ -10,7 +10,7 @@
   top: 0;
   z-index: 5;
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .cal-tg__heads,
@@ -27,13 +27,13 @@
 
 .cal-tg__col {
   position: relative;
-  border-left: 1px solid var(--color-line);
-  background-image: linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  border-left: 1px solid var(--color-border);
+  background-image: linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
   background-size: 100% var(--font-size-base);
 }
 
 .cal-tg__col--today {
-  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+  background: color-mix(in srgb, var(--color-brand) 5%, transparent);
 }
 
 .cal-tg__hours {
@@ -84,15 +84,15 @@
 }
 
 .cal-head:not(:disabled):not(.cal-head--today):hover .cal-head__num {
-  background: var(--color-hover);
+  background: var(--color-control);
 }
 
 .cal-head--today .cal-head__dow {
-  color: var(--color-accent);
+  color: var(--color-brand);
 }
 
 .cal-head--today .cal-head__num {
-  background: var(--color-accent);
+  background: var(--color-brand);
   color: var(--color-text-on-accent);
   font-weight: 700;
 }
@@ -100,19 +100,19 @@
 
 .cal-allday {
   position: relative;
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-border);
 }
 
 .cal-allday__cell {
   min-height: calc(var(--rows) * 24px + 8px);
-  border-left: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-border);
 }
 
 
 .cal-allday__lanes {
   position: absolute;
   top: 4px;
-  left: var(--gutter-w, 50px);
+  left: 50px;
   right: 0;
   display: grid;
   grid-auto-rows: 24px;
@@ -124,7 +124,7 @@
 }
 
 .cal-event {
-  --activity-color: var(--color-activity-default);
+  --activity-color: var(--color-brand);
   position: absolute;
   z-index: 1;
   display: flex;
@@ -178,7 +178,7 @@
   z-index: 3;
   height: 2px;
   margin-top: -1px;
-  background: var(--color-now);
+  background: var(--color-brand);
   pointer-events: none;
 }
 
@@ -190,5 +190,5 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-now);
+  background: var(--color-brand);
 }

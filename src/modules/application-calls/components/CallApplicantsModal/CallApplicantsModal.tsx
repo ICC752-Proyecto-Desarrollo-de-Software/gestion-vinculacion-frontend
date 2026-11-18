@@ -13,6 +13,7 @@ import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { applicationCallsApi } from "../../api";
 import type { ApplicationCall, CallApplicant } from "../../api/application-calls.types";
 import styles from "./CallApplicantsModal.module.css";
+import shared from "@/styles/shared.module.css";
 
 export interface CallApplicantsModalProps {
   open: boolean;
@@ -418,7 +419,7 @@ export default function CallApplicantsModal({
                       {canPromote && (
                         <button
                           type="button"
-                          className={`${styles.btn} ${styles["btn--secondary"]}`}
+                          className={`${shared["btn-primary"]}`}
                           disabled={isBusy || loading}
                           onClick={() =>
                             void handleUpdateStatus(app.idApplication, "seleccionada")
@@ -430,7 +431,7 @@ export default function CallApplicantsModal({
                       {canReject && (
                         <button
                           type="button"
-                          className={`${styles.btn} ${styles["btn--secondary"]}`}
+                          className={`${shared["btn-danger"]}`}
                           disabled={isBusy || loading}
                           onClick={() =>
                             void handleUpdateStatus(app.idApplication, "rechazada")
@@ -442,7 +443,7 @@ export default function CallApplicantsModal({
                       {canRestore && (
                         <button
                           type="button"
-                          className={`${styles.btn} ${styles["btn--secondary"]}`}
+                          className={`${shared["btn-primary"]}`}
                           disabled={isBusy || loading}
                           onClick={() =>
                             void handleUpdateStatus(app.idApplication, "aceptada")
@@ -478,7 +479,7 @@ export default function CallApplicantsModal({
           <div className={styles["dialog__footer-actions"]}>
             <button
               type="button"
-              className={`${styles.btn} ${styles["btn--secondary"]}`}
+              className={`${shared["btn-secondary"]}`}
               onClick={onClose}
               disabled={submitting}
             >
@@ -487,7 +488,7 @@ export default function CallApplicantsModal({
             {!isClosed && (
               <button
                 type="button"
-                className={`${styles.btn} ${styles["btn--primary"]}`}
+                className={`${shared["btn-primary"]}`}
                 onClick={() => void handleConfirmSelection()}
                 disabled={submitting || loading}
               >

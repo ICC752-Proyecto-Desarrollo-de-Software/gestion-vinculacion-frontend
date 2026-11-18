@@ -22,7 +22,7 @@ import type {
   AcademicScheduleResponse,
   ClassBlock,
 } from "@/modules/student-staff/types/schedule";
-
+import { Upload } from "lucide-react";
 import styles from "./AcademicSchedule.module.css";
 import shared from "@/styles/shared.module.css";
 
@@ -148,8 +148,14 @@ export default function AcademicSchedule({
         <h3 className={styles["academic-schedule__title"]}>
           Horario académico
         </h3>
-        <button type="button" onClick={onUpdateClick} className={shared["btn-secondary"]}>
-          Actualizar
+        <button
+          type="button"
+          onClick={onUpdateClick}
+          aria-label="Actualizar horario"
+          title="Actualizar horario"
+          className={styles["schedule-upload__icon-btn"]}
+        >
+          <Upload size={16} aria-hidden="true" />
         </button>
       </div>
 

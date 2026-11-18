@@ -30,10 +30,10 @@
 }
 
 .summary {
-  margin: 0;
+  margin-top: .5rem;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: 400;
 }
 
 /* Barra de filtros */
@@ -76,35 +76,29 @@
   font-weight: 600;
 }
 
-/* Grilla de tarjetas compactas */
+/* Grilla de tarjetas compactas en UNA sola columna.
+   `row-gap` = el del `ActivityList` del Dashboard (.75rem); con el
+   `padding: 1rem 0` del `ActivityCard`, filas quedan separadas
+   ~2.75rem, igual que las filas del Dashboard. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: .75rem;
+  grid-template-columns: 1fr;
+  row-gap: .75rem;
+  column-gap: 2.75rem;
 }
 
-/* Caja de cada tarjeta: el `ActivityCard` es transparente por diseño */
+/* Caja de cada tarjeta: transparente y sin bordes, como en el Dashboard
+   (el `ActivityCard` es transparente por diseño; solo lo separa el `gap`). */
 .item {
-  border: 1px solid var(--color-border);
-  border-radius: .75rem;
-  background-color: var(--color-surface);
+  min-width: 0;
   overflow: hidden;
-  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.item:hover {
-  border-color: var(--color-border-focus);
-  background-color: var(--color-hover);
-}
-
+/* Sin `text-align`: el botón conserva el `center` por defecto para que el
+   cuadro de fecha («16 Lun») quede centrado igual que en el Dashboard.
+   El título se alinea a la izquierda por su propia clase `.title`. */
 .item > button {
   width: 100%;
-  text-align: start;
-}
-
-/* El contenido es el `div` hijo directo del botón (clase de ActivityCard) */
-.item > button > div {
-  padding: .875rem 1rem;
 }
 
 .empty {
@@ -126,7 +120,4 @@
     grid-column: span 1;
   }
 
-  .grid {
-    grid-template-columns: 1fr;
-  }
 }

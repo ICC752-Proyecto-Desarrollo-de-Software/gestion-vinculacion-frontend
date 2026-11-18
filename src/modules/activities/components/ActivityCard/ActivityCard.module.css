@@ -1,6 +1,5 @@
 /* Tarjeta principal de actividad */
 .activity {
-  font-family: var(--font-sans);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -106,7 +105,7 @@
   border-radius: 0.5rem;
   background-color: var(--color-surface-muted);
 
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1rem;

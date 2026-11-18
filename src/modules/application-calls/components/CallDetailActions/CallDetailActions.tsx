@@ -1,6 +1,7 @@
 import type { ApplicationCall } from "../../api/application-calls.types";
 import { totalApplications } from "../../api";
 import styles from "./CallDetailActions.module.css";
+import shared from "@/styles/shared.module.css";
 
 /**
  * Acciones de convocatoria en el detalle de un evento del calendario
@@ -51,7 +52,7 @@ export default function CallDetailActions({ call, onOpen, opening }: CallDetailA
     <div className={styles.actions}>
       <button
         type="button"
-        className={styles.actions__open}
+        className={shared["btn-secondary"]}
         onClick={onOpen}
         disabled={opening}
       >

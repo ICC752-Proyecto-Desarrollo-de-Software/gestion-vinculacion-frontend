@@ -1,0 +1,160 @@
+/* Detalle de una invitación directa, dentro del side sheet (vista laborante). */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.title {
+  margin: 0 0 1rem;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.detail__row {
+  display: grid;
+  grid-template-columns: 12rem max-content;
+  align-items: center;
+  column-gap: 1rem;
+  justify-content: start;
+}
+
+.detail__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag svg {
+  flex-shrink: 0;
+}
+
+.tag--type {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-weight: 600;
+  margin-left: .25rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.section__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.meta--muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Badge de estado de la invitación (footer, cuando ya se respondió). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  padding: 0.35rem 0.75rem;
+  border-radius: 2rem;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.status-dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status--pendiente .status-dot {
+  color: var(--color-text-warning);
+}
+
+.status--aceptada .status-dot {
+  color: var(--color-text-success);
+}
+
+.status--rechazada .status-dot {
+  color: var(--color-text-muted);
+}
+
+.status--rechazada {
+  color: var(--color-text-muted);
+}
+
+/* Footer fijo del sheet: acciones de respuesta. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.footer__note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.footer__error {
+  margin: 0;
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 640px) {
+  .detail__row {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+}

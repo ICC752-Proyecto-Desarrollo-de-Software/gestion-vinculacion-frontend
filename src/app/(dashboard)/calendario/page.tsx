@@ -9,6 +9,7 @@ import { useCalendarState } from "@/modules/calendar/providers/calendar-store";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { hasStatus } from "@/lib/api";
 import { applicationCallsApi, type ApplicationCallDraft } from "@/modules/application-calls/api";
+import { invitationsApi } from "@/modules/invitations/api";
 import Calendar from "@/modules/calendar/components/Calendar/Calendar";
 import ActivityFormModal from "@/modules/activities/components/ActivityFormModal/ActivityFormModal";
 import type { CalendarSlot } from "@/modules/calendar/types/types";
@@ -47,10 +48,15 @@ export default function CalendarioPage() {
 
   /**
    * Secuencia obligatoria: primero la actividad (necesita existir en el
-   * backend para poder convocarla) y recién entonces la convocatoria.
-   * Si el segundo paso falla, la actividad NO se revoca: solo se avisa.
+   * backend para poder convocarla/invitar) y recién entonces la convocatoria
+   * y las invitaciones directas. Si un paso posterior falla, la actividad NO
+   * se revoca: solo se avisa.
    */
-  const handleCreateActivity = async (event: Activity, callDraft?: ApplicationCallDraft) => {
+  const handleCreateActivity = async (
+    event: Activity,
+    callDraft?: ApplicationCallDraft,
+    staffIds?: number[],
+  ) => {
     try {
       setActionError(null);
       setNotice(null);
@@ -58,6 +64,37 @@ export default function CalendarioPage() {
       // Llevar la vista al mes de la actividad recién creada
       setDate(parseLocal(created.start));
       closeForm();
+
+      if (!user || !created.id) {
+        if (callDraft || staffIds) {
+          setNotice({
+            tone: "warning",
+            text:
+              "Actividad creada, no se pudieron enviar las invitaciones o la " +
+              "convocatoria — puedes revisarlas desde los detalles de la actividad.",
+          });
+        }
+        return;
+      }
+
+      // Invitaciones directas (paso «Invitar laborantes»), después de crear.
+      if (staffIds?.length) {
+        try {
+          await invitationsApi.create(user, {
+            activityId: String(created.id),
+            staffIds,
+          });
+        } catch (err: unknown) {
+          console.error("Error al crear invitaciones:", err);
+          setNotice({
+            tone: "warning",
+            text:
+              "Actividad creada, no se pudieron enviar las invitaciones — " +
+              (err instanceof Error ? err.message : "inténtalo de nuevo."),
+          });
+          // La convocatoria sigue siendo gestionable; no se aborta el resto.
+        }
+      }
 
       if (!callDraft) return;
 
@@ -67,11 +104,6 @@ export default function CalendarioPage() {
           "Actividad creada, no se pudo abrir la convocatoria — " +
           "puedes añadirla desde los detalles de la actividad.",
       };
-
-      if (!user || !created.id) {
-        setNotice(partialFailure);
-        return;
-      }
 
       try {
         await applicationCallsApi.create(user, {
@@ -103,13 +135,13 @@ export default function CalendarioPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        {loading && (
-          <span className="text-xs text-zinc-500 animate-pulse">
+      {loading && (
+        <div className={styles["page__syncNotice"]}>
+          <span className={styles["page__syncText"]}>
             Sincronizando actividades…
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {(error || actionError) && (
         <div className={styles["cal__error"]}>

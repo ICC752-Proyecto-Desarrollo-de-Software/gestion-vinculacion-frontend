@@ -1,26 +1,17 @@
-/* Bloque base de skeleton: caja gris con brillo en barrido */
+/* Bloque base de skeleton: pulso suave */
 .skeleton {
   display: block;
-
-  background-image: linear-gradient(
-    90deg,
-    var(--color-surface) 0%,
-    var(--color-hover) 40%,
-    var(--color-surface) 80%
-  );
-  background-size: 200% 100%;
-  background-position: 150% 0;
-
-  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  background-color: var(--color-control);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes skeleton-shimmer {
-  from {
-    background-position: 150% 0;
+@keyframes skeleton-pulse {
+  0%, 100% {
+    opacity: 1;
   }
 
-  to {
-    background-position: -50% 0;
+  50% {
+    opacity: 0.45;
   }
 }
 
@@ -28,7 +19,7 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
-    background-image: none;
-    background-color: var(--color-surface);
+    opacity: 1;
+    background-color: var(--color-control);
   }
 }

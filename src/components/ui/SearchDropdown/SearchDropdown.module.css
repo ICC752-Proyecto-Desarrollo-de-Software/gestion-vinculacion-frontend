@@ -18,8 +18,7 @@
 }
 
 .box:focus-within {
-  border-color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  border-color: var(--color-brand);
 }
 
 .box__icon {
@@ -63,7 +62,7 @@
   overflow: hidden;
   border-radius: 12px;
   background: var(--color-control);
-  box-shadow: 0 12px 30px var(--color-shadow, rgba(15, 23, 42, 0.16));
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
 }
 
 /* Cabecera fija con los botones de filtro */
@@ -94,18 +93,18 @@
 }
 
 .dropdown__filterBtn:hover {
-  background-color: var(--color-control-hover);
+  background-color: var(--color-control-focus);
   color: var(--color-text-primary);
 }
 
 .dropdown__filterBtn:focus-visible {
-  background-color: var(--color-control-hover);
+  background-color: var(--color-control-focus);
   outline: 2px solid var(--color-border);
   outline-offset: 2px;
 }
 
 .dropdown__filterBtn--active {
-  background-color: var(--color-hover);
+  background-color: var(--color-control-focus);
   color: var(--color-text-primary);
   font-weight: 600;
 }

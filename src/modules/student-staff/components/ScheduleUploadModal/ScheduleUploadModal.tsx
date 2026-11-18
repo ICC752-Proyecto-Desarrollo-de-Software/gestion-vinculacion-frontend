@@ -84,9 +84,6 @@ function UploadForm({ titleId, year, semester, onClose, onUploaded }: UploadForm
       <h2 id={titleId} className={styles["schedule-upload__title"]}>
         Actualizar horario académico
       </h2>
-      <p className={styles["schedule-upload__period"]}>
-        Periodo {year} · Semestre {semester}
-      </p>
       <p className={styles["schedule-upload__hint"]}>
         La nueva planilla reemplaza tus bloques de clase de este periodo. Tu
         comentario se mantiene.

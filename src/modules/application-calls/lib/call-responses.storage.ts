@@ -3,8 +3,9 @@
  *
  * `GET /application-call/available` ya entrega la respuesta del laborante
  * inline (`my_status` → `myApplicationStatus`). Este almacenamiento queda como
- * respaldo local (modo mock/offline) y se fusiona con lo que traiga el backend
- * (el valor del backend, si existe, manda).
+ * respaldo local (modo mock/offline) y se fusiona con lo que traiga el backend:
+ * si el campo viene presente manda el backend (incluso en `null`); el storage
+ * solo se consulta cuando el campo no viene.
  *
  * REGLA IMPORTANTE: jamás re-enviar el `POST .../applications` automáticamente
  * solo para "verificar" el estado. El backend usa `responded_at` para el orden
@@ -63,14 +64,18 @@ export const callResponsesStorage = {
 };
 
 /**
- * Estado final de mi postulación: manda el valor del backend cuando existe
- * (`my_status` de `GET /available` → `myApplicationStatus`); si es
- * `null`/`undefined`, se usa lo persistido en `localStorage`.
+ * Estado final de mi postulación: manda el valor del backend cuando el campo
+ * viene presente (`my_status` de `GET /available` → `myApplicationStatus`),
+ * aunque sea `null` (= «sin postular»). El `localStorage` solo se usa cuando
+ * la capa de datos **no** trae el campo (algún endpoint/offline que no lo
+ * populate), nunca para pisar un `null` explícito.
  */
 export function resolveMyStatus(
   call: Pick<ApplicationCallLike, "idCall" | "myApplicationStatus">,
 ): MyApplicationStatus {
-  return call.myApplicationStatus ?? callResponsesStorage.get(call.idCall);
+  return call.myApplicationStatus !== undefined
+    ? call.myApplicationStatus
+    : callResponsesStorage.get(call.idCall);
 }
 
 /** Structural mínimo para no importar el tipo completo en este helper. */

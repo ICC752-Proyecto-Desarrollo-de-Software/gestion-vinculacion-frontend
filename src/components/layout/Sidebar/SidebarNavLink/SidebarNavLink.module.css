@@ -42,14 +42,15 @@
 }
 
 .sidebar__link--default:hover {
+  background-color: var(--color-control);
+  font-weight: 700;
   color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
 }
 
 .sidebar__link--active {
   font-weight: 700;
+  background-color: var(--color-control-focus);
   color: var(--color-text-primary);
-  background-color: var(--color-surface-focus);
 }
 
 /* ===== Icono ===== */
@@ -62,7 +63,7 @@
 
 /* Focus (accesibilidad) */
 .sidebar__link:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 

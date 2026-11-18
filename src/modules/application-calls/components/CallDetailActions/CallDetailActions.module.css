@@ -3,9 +3,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-line);
+
 }
 
 .actions__status {
@@ -42,7 +40,7 @@
 
 .actions__open {
   padding: 7px 14px;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   background: none;
   color: inherit;
@@ -54,7 +52,7 @@
 }
 
 .actions__open:hover:not(:disabled) {
-  background: var(--color-hover);
+  background: var(--color-control);
 }
 
 .actions__open:disabled {

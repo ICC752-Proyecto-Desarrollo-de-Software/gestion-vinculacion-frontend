@@ -51,7 +51,9 @@ lo entrega el backend (perfil no aprobado o rol incorrecto).
 Cada respuesta se sigue persistiendo en
 `localStorage["vct.application-calls.responses"]`
 (`idCall → estado`, ver `lib/call-responses.storage.ts`) como respaldo
-(mock/offline) y se fusiona con `myApplicationStatus` (**manda el backend**).
+(offline) y se fusiona con `myApplicationStatus`: si el campo viene presente
+**manda el backend, incluso en `null`** (= «sin postular»); el `localStorage`
+solo se usa cuando la capa de datos no trae el campo.
 
 > **Nunca** re-enviar el `POST .../applications` automáticamente solo para
 > "verificar" el estado: el backend usa `responded_at` para el orden de
@@ -62,6 +64,32 @@ Cada respuesta se sigue persistiendo en
 Con `NEXT_PUBLIC_USE_MOCK_API=true` todo el módulo corre contra
 `application-calls.mock.ts` (semillas ligadas a `activities.mock.ts`, grados
 de `MOCK_DEGREES`, estados de respuesta variados, `409` en duplicado).
+
+### Semillas de convocatorias
+
+| id_call | Actividad | Estado | `my_status` | Observa |
+|---|---|---|---|---|
+| 1 | `mock-1` (hoy 10:00) | abierta | `null` | Se oculta en la vista laborante al terminar la actividad |
+| 2 | `mock-2` (mañana) | abierta | `aceptada` | Actividad **asignada** al laborante → no aparece como «por postular» |
+| 3 | `mock-3` (+2 d) | cerrada | `seleccionada` | Promoción desde `en_espera` en la UI coordinador |
+| 4 | `mock-4` (+4 d) | cerrada | `rechazada` | — |
+| 5 | `mock-5` (+6 d) | cerrada | `en_espera` | — |
+| 6 | `mock-7` (mañana) | abierta | `null` | Laborante: «Solicitar unirse» (Pendientes) |
+| 7 | `mock-13` (+3 d) | abierta | `aceptada` | Laborante: badge «Postulada» (Postuladas) |
+| 8 | `mock-14` (+5 d) | abierta | `rechazada` | Laborante: reapostular (Pendientes) |
+| 9 | `mock-15` (+7 d) | abierta | `en_espera` | Laborante: badge «En espera» (Postuladas). No canónico a propósito: en el backend real `en_espera` aparece recién tras el cierre; la semilla lo usa para observar el badge con la convocatoria aún abierta |
+
+Las convocatorias 6–9 existen para que la sección «Convocatorias abiertas»
+del `/convocatorias` laborante tenga **un badge de cada tipo** a cualquier
+hora: se ligan a actividades **futuras y no asignadas** (`mock-7`, `mock-13`,
+`mock-14`, `mock-15`), que superan los filtros de `LaboranteInvitations`
+(`call_status === "abierta"`, actividad sin terminar y sin asignar). Cada una
+tiene postulantes en `applicantsStore` para que el modal de gestión del
+coordinador y `recalcCounts` mantengan coherentes los `counts`.
+
+`mock-16` es una actividad futura **sin convocatoria**: queda libre para
+probar el flujo «Abrir convocatoria» del coordinador (y su `409` cuando la
+actividad ya tiene una).
 
 Simulación de `403` (perfil no aprobado): guardar en consola
 

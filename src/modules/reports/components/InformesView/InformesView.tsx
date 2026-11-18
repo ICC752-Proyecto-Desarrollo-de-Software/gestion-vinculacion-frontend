@@ -8,7 +8,6 @@ import { usePaymentReport } from "@/modules/reports/hooks/usePaymentReport";
 import { useStaffDirectory } from "@/modules/reports/hooks/useStaffDirectory";
 import {
   currentPeriod,
-  formatPeriodLabel,
   withRuts,
 } from "@/modules/reports/lib/reports";
 import type { ReportPeriod } from "@/modules/reports/types/report";
@@ -66,10 +65,6 @@ export default function InformesView() {
       <header className={styles.header}>
         <div className={styles.headerText}>
           <h1 className={styles.title}>Informes y Liquidación de Pagos</h1>
-          <p className={styles.subtitle}>
-            {formatPeriodLabel(period.month, period.year)} · Reporte
-            consolidado de actividades con asistencia confirmada.
-          </p>
         </div>
 
         <PeriodSelector
@@ -109,18 +104,28 @@ export default function InformesView() {
             totalHours={report?.totalHours ?? 0}
             totalPaymentClp={report?.totalPaymentClp ?? 0}
           />
-
+          
           <div className={styles.toolbar}>
             <ExportButton
               onExportCsv={exportCsv}
               onExportExcel={() => void exportExcel()}
               disabled={exportDisabled || exporting}
               exportingExcel={exportingExcel}
-              feedback={feedback}
+              feedback={feedback?.kind === "error" ? feedback : null}
             />
           </div>
 
           <PaymentReportTable loading={loading} rows={rows} />
+
+          {feedback?.kind === "success" && (
+            <div
+              className={styles.successNotice}
+              role="status"
+              aria-live="polite"
+            >
+              <span className={styles.successText}>{feedback.text}</span>
+            </div>
+          )}
         </>
       )}
     </div>

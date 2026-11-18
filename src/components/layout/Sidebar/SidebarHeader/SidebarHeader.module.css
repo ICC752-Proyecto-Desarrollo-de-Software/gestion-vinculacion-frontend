@@ -57,7 +57,7 @@
 }
 
 .sidebar__collapse-button:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 

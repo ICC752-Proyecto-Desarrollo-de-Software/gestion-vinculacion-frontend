@@ -85,7 +85,7 @@ export default function LoginForm() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={popupLoading}
-          className={`${styles["login-form__button"]} ${shared["btn-secondary"]}`}
+          className={`${styles["login-form__button"]} ${shared["btn-tertiary"]}`}
         >
           <svg className={styles["login-form__google-icon"]} viewBox="0 0 24 24">
             <path
