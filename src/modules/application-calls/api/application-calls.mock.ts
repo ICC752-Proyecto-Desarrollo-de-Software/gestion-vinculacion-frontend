@@ -93,6 +93,7 @@ function summaryFor(activityId: string, fallbackDate: string): NonNullable<
       end_datetime: activity.end_datetime,
       location: activity.location,
       activity_hourly_payment: activity.activity_hourly_payment,
+      activity_type: activity.activity_type,
     } satisfies ActivitySummaryDTO);
   }
 
@@ -103,6 +104,7 @@ function summaryFor(activityId: string, fallbackDate: string): NonNullable<
     end: fallbackDate,
     location: null,
     activityHourlyPayment: null,
+    activityType: null,
   };
 }
 
@@ -228,6 +230,21 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
         counts: countsOf({ aceptada: 1, rechazada: 2 }),
       },
       myApplicationStatus: "rechazada",
+    },
+    {
+      dto: {
+        id_call: 9,
+        activity_id: "mock-15", // +7 días, no asignada → badge «En espera»
+        call_status: "abierta",
+        call_created_at: new Date(Date.now() - 4 * 86_400_000).toISOString(),
+        degree_ids: [], // todas las carreras
+        // Canónico: los counts de una abierta solo mezclan aceptada/rechazada.
+        // `en_espera` vive solo en `my_status` (no canónico a propósito: en el
+        // backend real ese estado aparece recién tras el cierre, pero la semilla
+        // lo usa para poder observar el badge «En espera» en la vista laborante).
+        counts: countsOf({ aceptada: 2, rechazada: 1 }),
+      },
+      myApplicationStatus: "en_espera",
     },
   ];
   let sequence = store.length;
@@ -631,6 +648,37 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       staffName: "Antonia Gómez",
       staffEmail: "antonia.gomez@ufromail.cl",
       degreeName: "Pedagogía en Castellano",
+    },
+    // Convocatoria 9 (mock-15: abierta, el laborante de sesión queda «en espera»)
+    {
+      idApplication: 901,
+      idCall: 9,
+      staffId: 91,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 30 * 3_600_000).toISOString(),
+      staffName: "Marcelo Díaz",
+      staffEmail: "marcelo.diaz@ufromail.cl",
+      degreeName: "Ingeniería Comercial",
+    },
+    {
+      idApplication: 902,
+      idCall: 9,
+      staffId: 92,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 26 * 3_600_000).toISOString(),
+      staffName: "Carla Fuentes",
+      staffEmail: "carla.fuentes@ufromail.cl",
+      degreeName: "Contador Público y Auditor",
+    },
+    {
+      idApplication: 903,
+      idCall: 9,
+      staffId: 93,
+      status: "rechazada",
+      respondedAt: new Date(Date.now() - 20 * 3_600_000).toISOString(),
+      staffName: "Esteban Ruiz",
+      staffEmail: "esteban.ruiz@ufromail.cl",
+      degreeName: "Derecho",
     },
   ];
 

@@ -16,6 +16,8 @@
  *      `application_call_service.update_application_status`)
  */
 
+import type { ActivityType } from "@/modules/activities/types/activity";
+
 /** Conteos por estado de postulación (`CallCounts` del backend). */
 export interface CallCountsDTO {
   aceptada: number;
@@ -82,6 +84,8 @@ export interface ActivitySummaryDTO {
   end_datetime: string; // ISO 8601
   location?: string | null;
   activity_hourly_payment?: number | null;
+  /** Tipo de actividad (enum `ActivityType`); chip en la tarjeta. */
+  activity_type?: ActivityType | null;
 }
 
 /**

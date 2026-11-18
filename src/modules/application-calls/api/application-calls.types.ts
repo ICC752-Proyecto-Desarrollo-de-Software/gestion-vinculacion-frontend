@@ -1,4 +1,5 @@
 import type { User } from "firebase/auth";
+import type { ActivityType } from "@/modules/activities/types/activity";
 
 /** Estado de una convocatoria. Espejo del enum `CallStatus` del backend. */
 export type CallStatus = "abierta" | "cerrada";
@@ -40,6 +41,8 @@ export interface ActivitySummary {
   location?: string | null;
   /** Valor en CLP por hora de trabajo en la actividad (si lo tiene). */
   activityHourlyPayment?: number | null;
+  /** Tipo de actividad; chip en la tarjeta. `null` si el resumen es mínimo. */
+  activityType?: ActivityType | null;
 }
 
 /** Convocatoria tal como la consume la UI (tras el mapper desde los DTOs). */

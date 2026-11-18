@@ -239,6 +239,35 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       activity_hourly_payment: 18000,
       attendees: ["ana.perez@ufromail.cl"],
     },
+    {
+      // Futura y NO asignada: soporte de la convocatoria abierta `mock-15`
+      // (ver `application-calls.mock.ts`), que muestra el badge «En espera».
+      ...base,
+      id_activity: "mock-15",
+      title: "Simulacro de Entrevistas de Práctica",
+      description: "Simulacro de entrevistas con retroalimentación para postulantes.",
+      location: "Sala de formación, Casa Central",
+      start_datetime: fromNow(7 * DAY_MS),
+      end_datetime: fromNow(7 * DAY_MS + 3 * HOUR_MS),
+      activity_type: "taller_vocacional",
+      color: "#2f9e6e",
+      activity_hourly_payment: 16000,
+      attendees: ["ana.perez@ufromail.cl"],
+    },
+    {
+      // Futura, NO asignada y SIN convocatoria: deja libre una actividad para
+      // probar el flujo «Abrir convocatoria» del coordinador (y sus 409).
+      ...base,
+      id_activity: "mock-16",
+      title: "Charla de Hábitos de Estudio",
+      description: "Charla para estudiantes sobre técnicas de estudio y organización.",
+      location: "Auditorio Liceo Carmen Lyly, Temuco",
+      start_datetime: fromNow(8 * DAY_MS),
+      end_datetime: fromNow(8 * DAY_MS + 2 * HOUR_MS),
+      activity_type: "charla",
+      color: "#3b5bdb",
+      attendees: ["ana.perez@ufromail.cl"],
+    },
   ];
 }
 
