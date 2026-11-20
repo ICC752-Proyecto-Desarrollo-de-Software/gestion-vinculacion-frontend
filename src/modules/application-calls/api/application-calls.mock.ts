@@ -765,7 +765,20 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       logger.debug("GET /application-call/available");
       await simulateLatency(350);
       assertNotForced403();
-      return store.map((call) => toDomain(call, true));
+
+      // Espejo de `list_available_calls` del backend: solo convocatorias
+      // abiertas cuya actividad no esté cancelada ni finalizada.
+      return store
+        .filter((call) => {
+          if (call.dto.call_status !== "abierta") return false;
+          const activity = getMockActivity(call.dto.activity_id);
+          return (
+            activity !== undefined &&
+            activity.activity_status !== "cancelada" &&
+            activity.activity_status !== "finalizada"
+          );
+        })
+        .map((call) => toDomain(call, true));
     },
 
     apply(_user, idCall, status) {
