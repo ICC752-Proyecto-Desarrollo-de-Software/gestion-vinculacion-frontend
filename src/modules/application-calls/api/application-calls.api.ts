@@ -214,6 +214,12 @@ export const applicationCallsHttpApi: ApplicationCallsApi = {
     return toApplicationCall(dto);
   },
 
+  closeCall(user, idCall) {
+    // El backend no tiene un endpoint dedicado: el cierre es la selección
+    // masiva vacía. Se encapsula aquí para que la UI no dependa del detalle.
+    return applicationCallsHttpApi.confirmSelection(user, idCall, []);
+  },
+
   async updateApplicationStatus(user, idCall, idApplication, status) {
     const body: ApplicationStatusUpdateDTO = { status };
 

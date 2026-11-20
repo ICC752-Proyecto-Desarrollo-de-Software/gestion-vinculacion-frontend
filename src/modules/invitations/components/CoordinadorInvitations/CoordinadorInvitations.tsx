@@ -42,6 +42,9 @@ import {
   Users,
 } from "lucide-react";
 
+import { hasStatus } from "@/lib/api";
+import { useAuth } from "@/modules/auth/providers/auth-provider";
+import { applicationCallsApi } from "@/modules/application-calls/api";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
 import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
@@ -88,10 +91,13 @@ const INVITATION_ICON: Record<
 };
 
 export default function CoordinadorInvitations() {
+  const { user } = useAuth();
   const { calls, loading, error, refresh } = useApplicationCalls("coordinador");
   const { activities } = useActivities();
 
   const [filter, setFilter] = useState<FilterType>("todas");
+  const [closingCallId, setClosingCallId] = useState<number | null>(null);
+  const [callActionError, setCallActionError] = useState<string | null>(null);
   // Se guarda solo el id: el objeto se deriva de `calls` en cada render, de modo
   // que un `refresh()` del hook llegue al modal actualizado (sin snapshot).
   const [activeCallId, setActiveCallId] = useState<number | null>(null);
@@ -141,6 +147,36 @@ export default function CoordinadorInvitations() {
     filter === "todas" || filter === "invitaciones";
   const mostrarConvocatorias =
     filter === "todas" || filter === "convocatorias";
+
+  const handleCloseCall = async (idCall: number) => {
+    if (!user || closingCallId !== null) return;
+
+    const confirmed = window.confirm(
+      "¿Cerrar la convocatoria? Las postulaciones aceptadas que no hayan sido aprobadas pasarán a lista de espera. Esta acción no se puede deshacer.",
+    );
+    if (!confirmed) return;
+
+    setCallActionError(null);
+    setClosingCallId(idCall);
+    try {
+      await applicationCallsApi.closeCall(user, idCall);
+      await refresh();
+    } catch (err: unknown) {
+      console.error("Error al cerrar la convocatoria:", err);
+      if (hasStatus(err, 409)) {
+        setCallActionError("La convocatoria ya fue cerrada previamente.");
+        await refresh();
+      } else {
+        setCallActionError(
+          err instanceof Error
+            ? err.message
+            : "No se pudo cerrar la convocatoria.",
+        );
+      }
+    } finally {
+      setClosingCallId(null);
+    }
+  };
 
   return (
     <div className={styles.invitaciones}>
@@ -268,6 +304,22 @@ export default function CoordinadorInvitations() {
             </div>
           </div>
 
+          {callActionError && (
+            <div
+              className={`${styles.invitaciones__notice} ${styles["invitaciones__notice--error"]}`}
+              role="alert"
+            >
+              <span>{callActionError}</span>
+              <button
+                type="button"
+                className={shared["btn-secondary"]}
+                onClick={() => setCallActionError(null)}
+              >
+                Descartar
+              </button>
+            </div>
+          )}
+
           <div className={styles.invitaciones__list}>
             {loading && (
               <>
@@ -392,6 +444,19 @@ export default function CoordinadorInvitations() {
                           <Users size={16} />
                           {!isClosed ? "Gestionar postulantes" : "Ver postulantes"}
                         </button>
+                        {!isClosed && (
+                          <button
+                            type="button"
+                            className={shared["btn-danger"]}
+                            onClick={() => void handleCloseCall(call.idCall)}
+                            disabled={closingCallId !== null}
+                            aria-label={`Cerrar convocatoria de ${activityTitle}`}
+                          >
+                            {closingCallId === call.idCall
+                              ? "Cerrando…"
+                              : "Cerrar convocatoria"}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </article>

@@ -820,6 +820,11 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       return toDomain(call, false);
     },
 
+    closeCall(user, idCall) {
+      // Mismo mecanismo que el backend: cierre = selección masiva vacía.
+      return this.confirmSelection(user, idCall, []);
+    },
+
     async updateApplicationStatus(_user, idCall, idApplication, status) {
       logger.debug(
         `PATCH /application-call/${idCall}/applications/${idApplication}`,

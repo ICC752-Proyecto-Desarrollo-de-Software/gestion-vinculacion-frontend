@@ -147,6 +147,13 @@ export interface ApplicationCallsApi {
   ): Promise<ApplicationCall>;
 
   /**
+   * Cierra la convocatoria sin seleccionar nuevos postulantes. Internamente
+   * usa el `PATCH` masivo con `selected_ids: []`: las aceptadas no aprobadas
+   * pasan a `en_espera` y las ya `seleccionada` se mantienen.
+   */
+  closeCall(user: User, idCall: number): Promise<ApplicationCall>;
+
+  /**
    * PATCH /application-call/{call_id}/applications/{application_id} — cambia el
    * estado de una postulación según el diagrama de transiciones del backend
    * (aceptada ↔ rechazada solo con la convocatoria abierta; aceptada →
