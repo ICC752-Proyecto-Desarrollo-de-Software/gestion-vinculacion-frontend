@@ -2,7 +2,9 @@
 .m-cal {
   box-sizing: border-box;
   width: 100%;
-  max-width: 400px;
+  /* Sin tope fijo: el widget sigue el ancho de su columna en el grid
+     del dashboard (mantiene proporción al crecer el viewport). */
+  max-width: 100%;
   padding: 14px 10px 10px;
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);

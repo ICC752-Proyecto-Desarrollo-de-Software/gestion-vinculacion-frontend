@@ -1,3 +1,15 @@
+.page__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.page__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
 .page__notice {
   display: flex;
   align-items: flex-start;

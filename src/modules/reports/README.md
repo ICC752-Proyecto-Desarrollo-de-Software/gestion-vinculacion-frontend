@@ -52,6 +52,10 @@ src/modules/reports/
   `NEXT_PUBLIC_USE_MOCK_API`.
 - `InformesView` carga en paralelo el reporte y el directorio de laborantes;
   no hay una petición por laborante.
+- En escritorio usa un grid 2:1: resumen y tabla quedan en la columna principal,
+  mientras las descargas viven en un sidebar derecho persistente. Desde 1280px
+  el grid pasa a dos columnas; en pantallas menores apila el sidebar debajo del
+  reporte.
 - Al cambiar de periodo se aborta la petición anterior con `AbortController`.
 - Si falla el directorio de laborantes, la tabla sigue visible con RUT `—` y un
   aviso no bloqueante.

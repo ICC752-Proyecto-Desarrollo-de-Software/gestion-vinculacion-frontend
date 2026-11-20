@@ -3,14 +3,13 @@
   flex-direction: column;
   gap: 1.5rem;
   width: 100%;
-  max-width: 1100px;
   color: var(--color-text-primary);
 }
 
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: start;
   justify-content: space-between;
   gap: 1rem 1.5rem;
 
@@ -35,8 +34,43 @@
 }
 
 .toolbar {
+  display: none;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.mainContent {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.downloadCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  padding: 1.25rem;
+}
+
+.sidebarTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.25rem;
 }
 
 .notice {
@@ -100,12 +134,24 @@
   color: var(--color-text-primary);
 }
 
+@media (min-width: 1280px) {
+  .contentGrid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .sidebar {
+    align-self: start;
+    position: sticky;
+    top: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     align-items: flex-start;
   }
 
-  .toolbar {
-    justify-content: stretch;
+  .downloadCard {
+    padding: 1rem;
   }
 }
