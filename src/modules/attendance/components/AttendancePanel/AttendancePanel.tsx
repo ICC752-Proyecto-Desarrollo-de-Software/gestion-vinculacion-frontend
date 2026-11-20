@@ -1,11 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays, ClipboardCheck, MapPin, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardCheck,
+  Pencil,
+  MapPin,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 
 import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import shared from "@/styles/shared.module.css";
+import ActivityFormModal from "@/modules/activities/components/ActivityFormModal/ActivityFormModal";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { formatActivityDate } from "@/modules/activities/lib/date";
 import {
@@ -60,6 +68,9 @@ export default function AttendancePanel() {
   const [to, setTo] = useState(() => currentMonthBounds().to);
   const [status, setStatus] = useState<StatusFilter>("todas");
   const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<Activity | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const range = useMemo(
     () => ({
@@ -69,7 +80,14 @@ export default function AttendancePanel() {
     [from, to],
   );
 
-  const { activities, loading, error, refresh } = useActivities(range);
+  const {
+    activities,
+    loading,
+    error,
+    refresh,
+    updateActivity,
+    removeActivity,
+  } = useActivities(range);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -95,6 +113,37 @@ export default function AttendancePanel() {
       status: activity.status,
       hourlyPayment: activity.hourlyPayment,
     });
+  };
+
+  const handleUpdateActivity = async (updated: Activity): Promise<void> => {
+    setActionError(null);
+    await updateActivity(updated);
+    setEditing(null);
+  };
+
+  const handleDeleteActivity = async (activity: Activity) => {
+    if (activity.id == null || deletingId !== null) return;
+
+    const warning =
+      activity.status === "finalizada"
+        ? "Esta actividad ya finalizó y forma parte del historial. ¿Eliminarla de todos modos? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación."
+        : "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
+
+    if (!window.confirm(warning)) return;
+
+    const activityId = String(activity.id);
+    setActionError(null);
+    setDeletingId(activityId);
+    try {
+      await removeActivity(activityId);
+    } catch (err: unknown) {
+      console.error("Error al eliminar la actividad:", err);
+      setActionError(
+        err instanceof Error ? err.message : "No se pudo eliminar la actividad.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -158,6 +207,12 @@ export default function AttendancePanel() {
           />
         </label>
       </div>
+
+      {actionError && (
+        <p className={styles.actionError} role="alert">
+          {actionError}
+        </p>
+      )}
 
       {loading && (
         <div
@@ -231,9 +286,29 @@ export default function AttendancePanel() {
               <div className={styles.cardActions}>
                 <button
                   type="button"
+                  className={`${shared["btn-secondary"]} ${shared["btn--sm"]}`}
+                  onClick={() => setEditing(activity)}
+                  disabled={activity.id == null || deletingId !== null}
+                >
+                  <Pencil size={16} aria-hidden="true" />
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  className={`${shared["btn-danger"]} ${shared["btn--sm"]}`}
+                  onClick={() => void handleDeleteActivity(activity)}
+                  disabled={activity.id == null || deletingId !== null}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  {deletingId === String(activity.id)
+                    ? "Eliminando…"
+                    : "Eliminar"}
+                </button>
+                <button
+                  type="button"
                   className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
                   onClick={() => handleOpen(activity)}
-                  disabled={activity.id == null}
+                  disabled={activity.id == null || deletingId !== null}
                 >
                   <ClipboardCheck size={16} aria-hidden="true" />
                   Registrar asistencia
@@ -243,6 +318,14 @@ export default function AttendancePanel() {
           ))}
         </div>
       )}
+
+      <ActivityFormModal
+        open={editing !== null}
+        activity={editing ?? undefined}
+        onClose={() => setEditing(null)}
+        onSubmit={handleUpdateActivity}
+        showCallSection={false}
+      />
     </div>
   );
 }
