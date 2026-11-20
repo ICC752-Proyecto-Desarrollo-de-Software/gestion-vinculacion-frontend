@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { monthWindow } from "@/modules/activities/lib/date";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
@@ -31,6 +31,8 @@ export default function CalendarioPage() {
   const [form, setForm] = useState<{ open: boolean; slot?: CalendarSlot }>({ open: false });
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  /** Guard síncrono: evita crear dos actividades con dobles clics rápidos. */
+  const creatingRef = useRef(false);
 
   const openForm = (slot?: CalendarSlot) => {
     if (!canCreateActivity) return;
@@ -57,6 +59,9 @@ export default function CalendarioPage() {
     callDraft?: ApplicationCallDraft,
     staffIds?: number[],
   ) => {
+    if (creatingRef.current) return;
+    creatingRef.current = true;
+
     try {
       setActionError(null);
       setNotice(null);
@@ -130,6 +135,8 @@ export default function CalendarioPage() {
         err instanceof Error ? err.message : "Error al crear la actividad.";
       setActionError(msg);
       alert(msg);
+    } finally {
+      creatingRef.current = false;
     }
   };
 
