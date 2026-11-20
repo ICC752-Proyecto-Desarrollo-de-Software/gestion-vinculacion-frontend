@@ -282,7 +282,9 @@ export default function CallApplicantsModal({
               <span>
                 Las postulaciones se muestran ordenadas por orden cronológico de
                 llegada. Marca los laborantes que deseas seleccionar para la
-                actividad.
+                actividad. Aprobar postulantes no cierra la convocatoria; para
+                cerrarla usa «Cerrar convocatoria» en la tarjeta o «Confirmar
+                selección y cerrar» en este modal.
               </span>
             </div>
           )}
@@ -340,9 +342,11 @@ export default function CallApplicantsModal({
                 // Acciones por fila (T2/T3). `seleccionada` no tiene transición
                 // de salida; `en_espera` solo se promueve en convocatorias cerradas.
                 const canPromote = isClosed && app.status === "en_espera";
+                const canApprove = !isClosed && app.status === "aceptada";
                 const canReject = !isClosed && app.status === "aceptada";
                 const canRestore = !isClosed && app.status === "rechazada";
-                const hasAction = canPromote || canReject || canRestore;
+                const hasAction =
+                  canPromote || canApprove || canReject || canRestore;
                 const dimmed = !canSelect && !hasAction;
 
                 return (
@@ -426,6 +430,18 @@ export default function CallApplicantsModal({
                           }
                         >
                           {isBusy ? "Añadiendo..." : "Añadir a la convocatoria"}
+                        </button>
+                      )}
+                      {canApprove && (
+                        <button
+                          type="button"
+                          className={`${shared["btn-primary"]}`}
+                          disabled={isBusy || loading}
+                          onClick={() =>
+                            void handleUpdateStatus(app.idApplication, "seleccionada")
+                          }
+                        >
+                          {isBusy ? "Aprobando..." : "Aprobar postulación"}
                         </button>
                       )}
                       {canReject && (
