@@ -16,6 +16,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { activitiesApi } from "../api";
+import {
+  notifyActivitiesChanged,
+  subscribeActivitiesChanged,
+} from "../lib/events";
 import type { Activity } from "../types/activity";
 
 export type ActivitiesRange = {
@@ -32,6 +36,10 @@ type UseActivitiesResult = {
   error: string | null;
   /** Crea la actividad en el backend y la agrega a la lista. Propaga errores al caller. */
   createActivity: (event: Activity) => Promise<Activity>;
+  /** Actualiza la actividad y refleja el cambio en la lista. Propaga errores al caller. */
+  updateActivity: (activity: Activity) => Promise<Activity>;
+  /** Elimina (cancelación lógica) la actividad y la quita de la lista. Propaga errores. */
+  removeActivity: (activityId: string) => Promise<void>;
   /** Repite la consulta del rango actual. */
   refresh: () => Promise<void>;
 };
@@ -82,6 +90,13 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     void fetchActivities();
   }, [fetchActivities]);
 
+  // Sincroniza las demás instancias del hook (calendario, detalle, /actividades)
+  // después de crear, editar o eliminar una actividad.
+  useEffect(
+    () => subscribeActivitiesChanged(() => void fetchActivities()),
+    [fetchActivities],
+  );
+
   const createActivity = useCallback(
     async (activity: Activity): Promise<Activity> => {
       if (!user) throw new Error("Sesión requerida para crear una actividad.");
@@ -90,7 +105,48 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
         currentUserEmail: user.email || undefined,
       });
       setActivities((prev) => [...prev, created]);
+      notifyActivitiesChanged();
       return created;
+    },
+    [user]
+  );
+
+  const updateActivity = useCallback(
+    async (activity: Activity): Promise<Activity> => {
+      if (!user) throw new Error("Sesión requerida para editar una actividad.");
+      if (activity.id == null) {
+        throw new Error("La actividad no tiene identificador.");
+      }
+
+      setError(null);
+      const updated = await activitiesApi.update(
+        user,
+        String(activity.id),
+        activity,
+      );
+      setActivities((prev) =>
+        prev.map((item) =>
+          String(item.id) === String(updated.id) ? updated : item,
+        ),
+      );
+      notifyActivitiesChanged();
+      return updated;
+    },
+    [user]
+  );
+
+  const removeActivity = useCallback(
+    async (activityId: string): Promise<void> => {
+      if (!user) {
+        throw new Error("Sesión requerida para eliminar una actividad.");
+      }
+
+      setError(null);
+      await activitiesApi.remove(user, activityId);
+      setActivities((prev) =>
+        prev.filter((item) => String(item.id) !== activityId),
+      );
+      notifyActivitiesChanged();
     },
     [user]
   );
@@ -99,5 +155,13 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     await fetchActivities();
   }, [fetchActivities]);
 
-  return { activities, loading, error, createActivity, refresh };
+  return {
+    activities,
+    loading,
+    error,
+    createActivity,
+    updateActivity,
+    removeActivity,
+    refresh,
+  };
 }
