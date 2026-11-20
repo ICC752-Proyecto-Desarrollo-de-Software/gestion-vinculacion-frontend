@@ -18,6 +18,26 @@ Contrato de datos y acceso a `POST/GET /application-call/` del backend
 `activity_id` es el **string** de Google Calendar (`activities.id_activity`);
 el backend ya lo acepta como `str` (el viejo `hashActivityId()` ya no aplica).
 
+## Aprobación individual y cierre explícito
+
+La UI separa dos acciones que antes dependían del cierre masivo:
+
+- **Aprobar postulación** (`CallApplicantsModal`): por fila, visible cuando la
+  postulación está `aceptada`. Usa
+  `PATCH /application-call/{id}/applications/{application_id}` con
+  `{ status: "seleccionada" }`. **No cambia `call_status`**: la convocatoria
+  sigue abierta y el laborante entra a `activity_staff`.
+- **Cerrar convocatoria** (tarjeta de `CoordinadorInvitations`): llama a
+  `closeCall(user, idCall)`, que encapsula el
+  `PATCH /application-call/{id}/applications` con `{ selected_ids: [] }`.
+  Las aceptadas no aprobadas pasan a `en_espera`; las ya `seleccionada` se
+  mantienen. Si la convocatoria ya estaba cerrada, el backend responde `409`.
+
+`closeCall` existe en el contrato `ApplicationCallsApi` y en ambos backends
+(HTTP y mock) para que la UI no dependa del detalle del payload masivo.
+«Confirmar selección y cerrar» del modal se conserva como cierre con selección
+masiva. Aprobar una fila nunca cierra la convocatoria.
+
 ## Contrato real: `GET /application-call/available`
 
 El backend devuelve `AvailableCallResponse`: la convocatoria y la respuesta del
@@ -64,6 +84,8 @@ solo se usa cuando la capa de datos no trae el campo.
 Con `NEXT_PUBLIC_USE_MOCK_API=true` todo el módulo corre contra
 `application-calls.mock.ts` (semillas ligadas a `activities.mock.ts`, grados
 de `MOCK_DEGREES`, estados de respuesta variados, `409` en duplicado).
+El mock replica la semántica de aprobar (`aceptada → seleccionada` sin cerrar)
+y de `closeCall` (aceptadas restantes a `en_espera`, seleccionadas intactas).
 
 ### Semillas de convocatorias
 
