@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import styles from "./LaboranteIdentity.module.css";
 
 export interface LaboranteIdentityProps {
@@ -6,8 +6,11 @@ export interface LaboranteIdentityProps {
   name?: string | null;
   lastname?: string | null;
   rut?: string | null;
+  degree?: string | null;
   /** Etiqueta adicional en la línea de metadatos (ej. badge "Ocupado"). */
   badge?: ReactNode;
+  /** Si se define, hace que el nombre sea clickeable con subrayado en hover. */
+  onNameClick?: () => void;
 }
 
 export function LaboranteIdentity({
@@ -15,14 +18,23 @@ export function LaboranteIdentity({
   name,
   lastname,
   rut,
+  degree,
   badge,
+  onNameClick,
 }: LaboranteIdentityProps) {
   const fullName = `${name ?? ""} ${lastname ?? ""}`.trim();
   const primaryText = fullName || email;
   const initial = email ? email.charAt(0).toUpperCase() : "?";
   const cleanRut = rut?.trim() || null;
+  const cleanDegree = degree?.trim() || null;
 
-  const hasMeta = Boolean(fullName || cleanRut || badge);
+  const metaItems = [
+    fullName ? email : null,
+    cleanRut,
+    cleanDegree,
+  ].filter((item): item is string => Boolean(item));
+
+  const hasMeta = metaItems.length > 0 || Boolean(badge);
 
   return (
     <span className={styles.identity}>
@@ -31,23 +43,33 @@ export function LaboranteIdentity({
       </span>
 
       <span className={styles["identity__text"]}>
-        <span className={styles["identity__name"]}>{primaryText}</span>
+        {onNameClick ? (
+          <button
+            type="button"
+            onClick={onNameClick}
+            className={`${styles["identity__name"]} ${styles["identity__name--clickable"]}`}
+          >
+            {primaryText}
+          </button>
+        ) : (
+          <span className={styles["identity__name"]}>{primaryText}</span>
+        )}
 
         {hasMeta && (
           <span className={styles["identity__meta"]}>
-            {fullName && (
-              <span className={styles["identity__detail"]}>{email}</span>
-            )}
-
-            {fullName && cleanRut && (
-              <span className={styles["identity__separator"]} aria-hidden="true">
-                ·
-              </span>
-            )}
-
-            {cleanRut && (
-              <span className={styles["identity__detail"]}>{cleanRut}</span>
-            )}
+            {metaItems.map((item, index) => (
+              <Fragment key={index}>
+                {index > 0 && (
+                  <span
+                    className={styles["identity__separator"]}
+                    aria-hidden="true"
+                  >
+                    ·
+                  </span>
+                )}
+                <span className={styles["identity__detail"]}>{item}</span>
+              </Fragment>
+            ))}
 
             {badge}
           </span>
