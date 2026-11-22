@@ -27,10 +27,29 @@
   justify-content: space-between;
   flex: 1 1 0%;
   min-width: 0;
+  min-height: 0;
   height: 100vh;
 
+  /* ================================================================
+     CAP GLOBAL DE ANCHO — fuente única para todas las páginas.
+     Ver PLAN_CAP.md y src/app/(dashboard)/README.md §Cap global.
 
-  padding: 2.5rem 2rem 2rem 2rem;
+     `padding-inline` centrado en vez de `max-width` en este nodo porque
+     <main> es el contenedor de scroll: un max-width con margin:auto
+     desplazaría la barra de scroll al centro en ultrawide.
+
+     Rangos:
+       área ≤ 1564px  → max() elige 2rem = sin cambio (1280/1440/1920)
+       área > 1564px  → el padding crece y el contenido queda en
+                        --content-max-width exacto, centrado.
+
+     Footer y avisos de páginas (notices, errores) viven dentro de
+     <main> → se alinean solos con el contenido. No agregar caps
+     individuales por página para ancho de lectura.
+     ================================================================ */
+  --content-max-width: 1500px;
+  padding-block: 2.5rem 2rem;
+  padding-inline: max(2rem, calc((100% - var(--content-max-width)) / 2));
 
   overflow-y: auto;
   overflow-x: hidden;

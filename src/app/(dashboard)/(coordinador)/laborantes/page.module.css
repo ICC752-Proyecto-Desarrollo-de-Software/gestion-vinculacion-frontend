@@ -1,0 +1,129 @@
+/* --- ENCABEZADO: título + filtros de sección --- */
+/* Mismo patrón que `CoordinadorInvitations`: chips a la derecha del título. */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+
+  margin-bottom: 1.5rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filter {
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter--active {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.filter:not(.filter--active):hover {
+  background-color: var(--color-control);
+}
+
+/* Las dos secciones se apilan con el mismo gap que había entre ellas:
+   así el espaciado no cambia cuando el filtro deja solo una visible. */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Card del listado completo: el header replica el patrón manual de
+   LaboranteRequestList (título a la izquierda, chip de conteo a la
+   derecha). Padding 1rem + .5rem del list interno = 1.5rem del card
+   de solicitudes. */
+.directory {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  padding: 1rem;
+}
+
+.directory__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-left: 0.5rem;
+}
+
+.directory__title {
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+/* Chip de conteo: base en `shared["info-chip"]`. */
+
+.staff-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.staff-item {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border-radius: 0.875rem;
+}
+
+.satff-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.profile__link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  margin-top: .5rem;
+  background: none;
+  cursor: pointer;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.profile__link:hover {
+  text-decoration: underline;
+}
+
+.profile__link:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}

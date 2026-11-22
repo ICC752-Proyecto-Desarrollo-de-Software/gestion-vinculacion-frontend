@@ -6,6 +6,7 @@ import { signOut } from "firebase/auth";
 import { LogOut, Settings, Moon, Sun, Monitor } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
+import { clearSessionCookie } from "@/lib/session-cookie";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import { CONFIG_ITEM } from "../sidebar.config";
@@ -83,6 +84,7 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
 
   const handleLogout = async () => {
     try {
+      clearSessionCookie();
       await signOut(auth);
       router.replace("/login");
     } catch (error) {

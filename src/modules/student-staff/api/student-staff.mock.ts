@@ -36,7 +36,12 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       user_lastname: "Uno",
       status: "pendiente",
       rut: "20.000.001-0",
-      degree: null,
+      degree: {
+        id_degree: 7,
+        degree_name: "Ingeniería Comercial",
+        faculty_name: "Economía y Administración",
+        faculty_alias: "EYA",
+      },
     },
     {
       id_staff: 11,
@@ -45,7 +50,12 @@ export function createStudentStaffMockApi(): StudentStaffApi {
       user_lastname: "Dos",
       status: "pendiente",
       rut: "20.000.002-8",
-      degree: null,
+      degree: {
+        id_degree: 42,
+        degree_name: "Química y Farmacia",
+        faculty_name: "Medicina",
+        faculty_alias: "MED",
+      },
     },
     {
       id_staff: 1,

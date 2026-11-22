@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { clearSessionCookie } from "@/lib/session-cookie";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useStaffStatus } from "@/modules/auth/providers/staff-status-provider";
 import {
@@ -37,6 +38,7 @@ export default function OnboardingStatusPage() {
   // Esta pantalla es un callejón sin menú lateral: ofrece salir de la sesión.
   const handleLogout = async () => {
     try {
+      clearSessionCookie();
       await signOut(auth);
       router.replace("/login");
     } catch (error) {

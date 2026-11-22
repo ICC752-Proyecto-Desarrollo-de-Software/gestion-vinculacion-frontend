@@ -38,6 +38,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "../providers/auth-provider";
 import { UserRole } from "../types/session";
+import AuthLoadingView from "./AuthLoadingView";
 
 export default function RoleGuard({
   children,
@@ -66,8 +67,13 @@ export default function RoleGuard({
     }
   }, [status, hasRequiredRole, router]);
 
-  if (status !== "authenticated" || !hasRequiredRole) {
-    return <>{fallback ?? <p>Cargando…</p>}</>;
+  if (status !== "authenticated") {
+    return <AuthLoadingView />;
   }
+
+  if (!hasRequiredRole) {
+    return <>{fallback ?? <AuthLoadingView />}</>;
+  }
+
   return <>{children}</>;
 }

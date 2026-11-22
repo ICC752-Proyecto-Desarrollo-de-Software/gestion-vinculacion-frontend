@@ -6,7 +6,7 @@ import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { studentStaffApi } from "@/modules/student-staff/api";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import { AcademicFilterGroup } from "./AcademicFilterGroup/AcademicFilterGroup";
-import { LaboranteList } from "./LaboranteList/LaboranteList";
+import { LaboranteList } from "@/modules/student-staff/components/LaboranteList/LaboranteList";
 import {
   SearchDropdown,
   type SearchFilterOption,

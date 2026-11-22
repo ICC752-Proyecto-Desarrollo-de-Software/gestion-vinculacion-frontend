@@ -8,7 +8,12 @@
   z-index: 50;
 
   --margin-sidebar: 0.5rem;
-  --sidebar-width-expanded: 16rem;
+
+  /* Ancho expandido fluido: la proporción sidebar/contenido se mantiene
+     estable al cambiar resolución o zoom del navegador (Ctrl+-). `vw`
+     escala con el viewport en CSS px; el clamp evita anchos absurdos en
+     extremos. Ver src/app/(dashboard)/README.md §Proporciones. */
+  --sidebar-width-expanded: clamp(13rem, 16.5vw, 22rem);
   --sidebar-padding-x: 0.5rem;
   --sidebar-icon-size: 1.25rem;
 
@@ -236,7 +241,9 @@
     left: 0;
     bottom: 0;
 
-    width: var(--sidebar-width-expanded);
+    /* Drawer overlay: ancho fijo, aquí la proporción con el contenido
+       no aplica (tap por encima del contenido). */
+    width: 16rem;
     height: 100%;
     min-height: 100vh;
     max-height: none;

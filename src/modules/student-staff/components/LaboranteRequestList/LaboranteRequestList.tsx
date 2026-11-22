@@ -10,8 +10,24 @@ import { LaboranteIdentity } from "../LaboranteIdentity/LaboranteIdentity";
 import styles from "./LaboranteRequestList.module.css";
 import shared from "@/styles/shared.module.css";
 
+export interface LaboranteRequestListProps {
+  /**
+   * Se dispara tras aprobar una solicitud con éxito: la página lo usa para
+   * refrescar el listado de laborantes aprobados que va debajo.
+   */
+  onApproved?: () => void;
+  /**
+   * Notifica el número de solicitudes pendientes en cada cambio del listado.
+   * La página lo usa para el conteo del chip «Solicitudes» del filtro de
+   * sección, que debe ser correcto aunque esta sección esté oculta.
+   */
+  onCountChange?: (count: number) => void;
+}
 
-export default function LaboranteRequestList() {
+export default function LaboranteRequestList({
+  onApproved,
+  onCountChange,
+}: LaboranteRequestListProps) {
   const { user } = useAuth();
   
   const [items, setItems] = useState<StaffProfileResponse[]>([]);
@@ -19,6 +35,12 @@ export default function LaboranteRequestList() {
   const [error, setError] = useState<string | null>(null);
 
   const [processingId, setProcessingId] = useState<number | null>(null);
+
+  // Mantiene el conteo del chip «Solicitudes» de la página al día (también
+  // tras aceptar/rechazar, que muta `items` localmente).
+  useEffect(() => {
+    onCountChange?.(items.length);
+  }, [items, onCountChange]);
 
   useEffect(() => {
     if (!user) return;
@@ -50,6 +72,9 @@ export default function LaboranteRequestList() {
       
       // 2. Si es exitoso, quitamos al laborante de la lista local
       setItems((currentItems) => currentItems.filter((request) => request.id_staff !== id));
+
+      // 3. Avisa a la página para refrescar el listado de aprobados
+      if (newStatus === "aprobado") onApproved?.();
       
     } catch (err) {
       // Idealmente aquí mostrarías un Toast o una alerta de error
@@ -82,14 +107,17 @@ export default function LaboranteRequestList() {
         </span>
       ) : (
         <>
-          <div className={styles["request-list__info"]}>
-            <span className={styles["request-list__info-count"]}>
-              {items.length}
-            </span>
-            <span>
-               Pendientes
-            </span>
-          </div>
+          <header className={styles["request-header"]}>
+            <h2 className={styles["request-title"]}>Solicitudes</h2>
+            <div className={`${shared["info-chip"]} ${styles["request-list__info"]}`}>
+              <span className={shared["info-chip__count"]}>
+                {items.length}
+              </span>
+              <span>
+                Pendientes
+              </span>
+            </div>
+          </header>
           <ul className={styles["request-list__items"]}>
             {items.map((staff) => {
               const id = staff.id_staff;
@@ -101,6 +129,7 @@ export default function LaboranteRequestList() {
                     name={staff.user_name}
                     lastname={staff.user_lastname}
                     rut={staff.rut}
+                    degree={staff.degree?.degree_name}
                   />
 
                   <div className={styles["request-item__actions"]}>
