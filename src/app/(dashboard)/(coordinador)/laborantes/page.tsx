@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { studentStaffApi } from "@/modules/student-staff/api";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import LaboranteRequestList from "@/modules/student-staff/components/LaboranteRequestList/LaboranteRequestList";
+import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
+
 import styles from "./page.module.css";
 import shared from "@/styles/shared.module.css";
-import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
 
 export default function LaborantesPage() {
   const { user } = useAuth();
@@ -61,15 +62,25 @@ export default function LaborantesPage() {
         <header className={styles["directory__header"]}>
           <h2 className={styles["directory__title"]}>Laborantes activos</h2>
 
-          <div className={styles["directory__info"]}>
-            <span className={styles["directory__info-count"]}>
+          <div className={shared["info-chip"]}>
+            <span className={shared["info-chip__count"]}>
               {items.length}
             </span>
             <span>Registrados</span>
           </div>
         </header>
 
-        <ul className={styles["staff-list__items"]}>
+        {error && (
+          <p className={`${shared["info-chip"]} ${shared["info-chip--muted"]}`}>
+            {error}
+          </p>
+        )}
+        {isLoading ? (
+          <p className={`${shared["info-chip"]} ${shared["info-chip--muted"]}`}>
+            Cargando laborantes…
+          </p>
+        ) : (
+          <ul className={styles["staff-list__items"]}>
           {items.map((staff) => {
             const id = staff.id_staff;
               
@@ -87,6 +98,7 @@ export default function LaborantesPage() {
             );
           })}
         </ul>
+        )}
       </section>
     </div>
   );

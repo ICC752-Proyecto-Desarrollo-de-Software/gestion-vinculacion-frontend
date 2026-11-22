@@ -94,8 +94,8 @@ export default function LaboranteRequestList({ onApproved }: LaboranteRequestLis
         <>
           <header className={styles["request-header"]}>
             <h2 className={styles["request-title"]}>Solicitudes</h2>
-            <div className={styles["request-list__info"]}>
-              <span className={styles["request-list__info-count"]}>
+            <div className={`${shared["info-chip"]} ${styles["request-list__info"]}`}>
+              <span className={shared["info-chip__count"]}>
                 {items.length}
               </span>
               <span>

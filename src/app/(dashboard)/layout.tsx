@@ -1,6 +1,6 @@
 import AuthGuard from "@/modules/auth/components/AuthGuard";
+import AuthLoadingView from "@/modules/auth/components/AuthLoadingView";
 import Sidebar from "@/components/layout/Sidebar/Sidebar";
-import PageSkeleton from "@/components/layout/PageSkeleton/PageSkeleton";
 import { CalendarStateProvider } from "@/modules/calendar/providers/calendar-store";
 import { ActivityDetailProvider } from "@/modules/activities/providers/activity-detail-provider";
 import { AttendanceProvider } from "@/modules/attendance/providers/attendance-provider";
@@ -12,47 +12,47 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    // Dashboard accesible a laborantes y coordinadores: el shell (sidebar,
-    // footer y área de contenido) se pinta siempre; el guard solo cubre el
-    // contenido de `<main>`, de modo que una carga dura no muestre pantalla
-    // en blanco sino el skeleton de la página.
-    <CalendarStateProvider>
-      <AttendanceProvider>
-        <ActivityDetailProvider>
-          <div className={styles["dashboard-layout"]}>
-            {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
-            <Sidebar />
+    // Dashboard accesible a laborantes y coordinadores: el shell completo
+    // (sidebar, providers, footer y contenido) solo se monta una vez autenticado.
+    // Durante la resolución de la sesión se muestra una vista dedicada full-screen
+    // evitando parpadeos de la interfaz protegida.
+    <AuthGuard
+      requiredRole={["laborante", "coordinador"]}
+      fallback={<AuthLoadingView />}
+    >
+      <CalendarStateProvider>
+        <AttendanceProvider>
+          <ActivityDetailProvider>
+            <div className={styles["dashboard-layout"]}>
+              {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
+              <Sidebar />
 
-            {/* Área de contenido principal */}
-            <div className={styles["dashboard-layout__content"]}>
-              <main className={styles["dashboard-layout__main"]}>
-                <AuthGuard
-                  requiredRole={["laborante", "coordinador"]}
-                  fallback={<PageSkeleton />}
-                >
+              {/* Área de contenido principal */}
+              <div className={styles["dashboard-layout__content"]}>
+                <main className={styles["dashboard-layout__main"]}>
                   {children}
-                </AuthGuard>
-                <footer className={styles["dashboard-layout__footer"]}>
-                  <span>
-                    © 2026 Universidad de La Frontera - Sistema de Vinculación
-                  </span>
-                  <div className={styles["dashboard-layout__footer-links"]}>
-                    <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                      Soporte
-                    </a>
-                    <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                      Privacidad
-                    </a>
-                    <a href="#" className={styles["dashboard-layout__footer-link"]}>
-                      Contacto
-                    </a>
-                  </div>
-                </footer>
-              </main>
+                  <footer className={styles["dashboard-layout__footer"]}>
+                    <span>
+                      © 2026 Universidad de La Frontera - Sistema de Vinculación
+                    </span>
+                    <div className={styles["dashboard-layout__footer-links"]}>
+                      <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                        Soporte
+                      </a>
+                      <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                        Privacidad
+                      </a>
+                      <a href="#" className={styles["dashboard-layout__footer-link"]}>
+                        Contacto
+                      </a>
+                    </div>
+                  </footer>
+                </main>
+              </div>
             </div>
-          </div>
-        </ActivityDetailProvider>
-      </AttendanceProvider>
-    </CalendarStateProvider>
+          </ActivityDetailProvider>
+        </AttendanceProvider>
+      </CalendarStateProvider>
+    </AuthGuard>
   );
 }

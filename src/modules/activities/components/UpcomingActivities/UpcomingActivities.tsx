@@ -42,7 +42,7 @@ export default function UpcomingActivities({
       {!loading && !error && (
         <p className={styles.meta}>
           {activities.length > maxItems
-            ? `Mostrando ${visibleActivities.length} de ${activities.length} actividades`
+            ? `${visibleActivities.length} de ${activities.length} actividades`
             : `${activities.length} actividad${activities.length === 1 ? "" : "es"}`}
         </p>
       )}

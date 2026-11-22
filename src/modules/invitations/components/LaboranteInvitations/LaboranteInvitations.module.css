@@ -52,30 +52,7 @@
   background-color: var(--color-control);
 }
 
-/* --- CONTADORES DE SECCIÓN (idénticos a request-list__info) --- */
-.invitaciones__info {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0.75rem;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  background-color: var(--color-surface-info);
-  color: var(--color-text-info);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.invitaciones__info-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  width: 1.5rem;
-  height: 1.5rem;
-  background-color: var(--color-text-info);
-  color: var(--color-surface-info);
-}
+/* Contadores de sección: ver `shared["info-chip"]`. */
 
 /* --- SECCIONES --- */
 .invitaciones__section {

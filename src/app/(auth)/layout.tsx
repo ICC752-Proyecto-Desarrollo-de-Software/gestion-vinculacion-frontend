@@ -13,9 +13,10 @@ export default function AuthLayout({
         <div className={styles.auth__brand}>
           <Image
             src="/logo_vct_lt.png"
-            alt="Company name"
-            width={280}
-            height={280}
+            alt="Vinculación Temprana UFRO"
+            width={904}
+            height={904}
+            style={{ width: "280px", height: "auto" }}
             className={styles.auth__logo}
             priority
           />

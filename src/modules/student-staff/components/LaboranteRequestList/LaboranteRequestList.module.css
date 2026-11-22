@@ -26,31 +26,10 @@
   padding: 1rem;
 }
 
+/* Chip de conteo: base en `shared["info-chip"]`; aquí solo el ajuste
+   propio de este contenedor (flex-column → que el chip no se estire). */
 .request-list__info {
-  display: inline-flex;
   align-self: flex-start;
-  align-items: center;
-  justify-content: start;
-  
-  padding: .5rem;
-  gap: .5rem;
-
-  border-radius: .75rem;
-  background-color: var(--color-surface-info);
-  color: var(--color-text-info);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.request-list__info-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: .5rem;
-  width: 1.5rem;
-  height: 1.5rem;
-  background-color: var(--color-text-info);
-  color: var(--color-surface-info);
 }
 
 .request-list__items {

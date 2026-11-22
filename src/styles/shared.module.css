@@ -244,3 +244,44 @@
 select.input {
   cursor: pointer;
 }
+
+/* ---------- Chip de conteo de sección ----------
+   Base común: LaboranteRequestList (solicitudes), Coordinador/
+   LaboranteInvitations (contadores de sección) y la página laborantes/
+   (directorio + estados de carga/error). Variante muted = sin fondo.
+   El descendiente .info-chip--muted .info-chip__count llega a (0,2,0)
+   para vencer siempre a clases de componente (0,1,0), sin depender
+   del orden de imports (mismo criterio que .btn--sm.btn--sm). */
+.info-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.info-chip--muted {
+  background-color: transparent;
+  color: var(--color-text-muted);
+}
+
+.info-chip__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-text-info);
+  color: var(--color-surface-info);
+}
+
+.info-chip--muted .info-chip__count {
+  background-color: var(--color-text-muted);
+  color: var(--color-surface-muted);
+}

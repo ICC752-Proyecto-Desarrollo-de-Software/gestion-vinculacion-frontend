@@ -33,6 +33,7 @@ import { useAuth } from "../providers/auth-provider";
 import { useStaffStatus } from "../providers/staff-status-provider";
 import { routeForStaffStatus, shouldRedirect } from "../staff-routes";
 import { UserRole } from "../types/session";
+import AuthLoadingView from "./AuthLoadingView";
 
 /**
  * Envuelve contenido que requiere sesión (y opcionalmente un rol).
@@ -125,7 +126,7 @@ function AuthGuardInner({
   }, [status, hasRequiredRole, target, pathname, router]);
 
   if (status !== "authenticated" || !hasRequiredRole) {
-    return <>{fallback ?? <p>Cargando…</p>}</>;
+    return <>{fallback ?? <AuthLoadingView />}</>;
   }
 
   // Laborante sin estado conocido: aún no se muestra nada (evita que un
@@ -133,7 +134,7 @@ function AuthGuardInner({
   // Si ya hay un estado y está refrescando, se conserva el último conocido
   // hasta que llegue el nuevo (la redirección se dispara al resolverse).
   if (isStaff && (state === "idle" || (state === "loading" && !profileStatus))) {
-    return <>{fallback ?? <p>Cargando…</p>}</>;
+    return <>{fallback ?? <AuthLoadingView />}</>;
   }
 
   return <>{children}</>;

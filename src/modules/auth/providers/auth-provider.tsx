@@ -19,6 +19,7 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth } from "@/lib/firebase";
 import { ApiError } from "@/lib/api/errors";
+import { setSessionCookie, clearSessionCookie } from "@/lib/session-cookie";
 import type { AuthSession } from "../types/session";
 import { authApi } from "@/modules/auth/api";
 
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Sin sesión: conserva el error previo para poder mostrarlo en el login.
       if (!user) {
         setState((s) => ({ user: null, session: null, status: "unauthenticated", error: s.error }));
+        clearSessionCookie();
         return;
       }
 
@@ -100,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const session = await authApi.verifySession(user);
         if (!session) throw new Error("rechazado");
         setState({ user, session, status: "authenticated", error: null });
+        setSessionCookie(session.role);
       } catch (err) {
         // Un 403 trae el motivo real del backend (p. ej. coordinador sin
         // pre-registro); el resto ve un mensaje genérico.
@@ -112,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               ? err.message
               : "El servidor no validó tu sesión.",
         });
+        clearSessionCookie();
         await signOut(auth); // Limpia la sesión de Firebase
       }
     });
