@@ -6,6 +6,7 @@ import { studentStaffApi } from "@/modules/student-staff/api";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import LaboranteRequestList from "@/modules/student-staff/components/LaboranteRequestList/LaboranteRequestList";
 import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
+import LaboranteSheet from "@/modules/student-staff/components/LaboranteSheet/LaboranteSheet";
 
 import styles from "./page.module.css";
 import shared from "@/styles/shared.module.css";
@@ -41,6 +42,10 @@ export default function LaborantesPage() {
   const handleRequestsCount = useCallback((count: number) => {
     setRequestsCount(count);
   }, []);
+
+  // Perfil abierto en el side sheet (`null` = cerrado).
+  const [selectedStaff, setSelectedStaff] =
+    useState<StaffProfileResponse | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -146,7 +151,7 @@ export default function LaborantesPage() {
                       lastname={staff.user_lastname}
                       rut={staff.rut}
                       degree={staff.degree?.degree_name}
-                      onNameClick={() => console.log(staff)}
+                      onNameClick={() => setSelectedStaff(staff)}
                     />
                   </li>
                 );
@@ -156,6 +161,12 @@ export default function LaborantesPage() {
           </section>
         )}
       </div>
+
+      {/* Ficha del laborante seleccionado (side sheet) */}
+      <LaboranteSheet
+        staff={selectedStaff}
+        onClose={() => setSelectedStaff(null)}
+      />
     </div>
   );
 }
