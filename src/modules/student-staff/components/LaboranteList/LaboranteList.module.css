@@ -43,6 +43,27 @@
   outline-offset: 2px;
 }
 
+/* Modo solo lectura: la fila no es interactiva (no toggle, sin puntero). */
+.item--static {
+  cursor: default;
+}
+
+.item--static:focus-visible {
+  outline: none;
+}
+
+/* Metadatos al final de la fila (carrera/facultad, matrícula, …). */
+.meta {
+  flex: 0 1 auto;
+  margin-left: auto;
+  padding-right: .5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .inv__busyTag {
   display: inline-flex;
   align-items: center;
@@ -135,4 +156,12 @@
   padding: 4px;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .meta {
+    margin-left: 0;
+    padding-right: 0;
+    text-align: left;
+  }
 }

@@ -204,7 +204,8 @@
   [data-collapsed="true"] .sidebar__footer-modal {
     right: auto;
     left: 0.25rem;
-    width: 16rem;
+    /* min() evita que el modal desborde en viewports estrechos */
+    width: min(16rem, 80vw);
   }
 
   /* Texto del perfil fuera de circulación: display:none libera el ancho

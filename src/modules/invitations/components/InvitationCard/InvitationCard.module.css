@@ -16,7 +16,7 @@
   width: 100%;
   gap: 1rem;
   min-width: 0;
-  padding: 1rem;
+  padding: 1rem 0;
 }
 
 .icon__wrapper {

@@ -9,9 +9,9 @@ import styles from "./page.module.css";
  */
 export default function HistorialPage() {
   return (
-    <>
+    <div>
       <h1 className={`${shared["page__title"]} ${styles.title} `}>Historial de Actividades</h1>
       <ActivityHistory />
-    </>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { ElementType } from "react";
 import {
-  Home, Calendar, Clock, Mail, Send, UserPlus, BarChart3, History, FileCheck, Settings
+  Home, Calendar, Clock, Mail, Send, BarChart3, History, FileCheck, Settings,
+  User
 } from "lucide-react";
 
 export interface NavLinkItem {
@@ -30,19 +31,19 @@ const MENU_COORDINADOR: MenuItem[] = [
     icon: Calendar 
   },
   { 
-    name: "Línea de tiempo", 
-    href: "/linea-tiempo", 
-    icon: Clock 
-  },
-  { 
     name: "Convocatorias", 
     href: "/convocatorias", 
     icon: Mail 
   },
   { 
-    name: "Solicitudes", 
-    href: "/solicitudes", 
-    icon: UserPlus 
+    name: "Línea de tiempo", 
+    href: "/linea-tiempo", 
+    icon: Clock 
+  },
+  { 
+    name: "Laborantes", 
+    href: "/laborantes", 
+    icon: User
   },
   { 
     name: "Trazabilidad", 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MessageCircleMore, X } from "lucide-react";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import styles from "./LaboranteList.module.css";
@@ -9,13 +9,26 @@ export interface LaboranteListProps {
   /** Error al cargar la lista (mensaje a mostrar en lugar del estado vacío). */
   error?: string | null;
   filtered: StaffProfileResponse[];
-  selected: string[];
-  onToggleLaborante: (email: string, checked: boolean) => void;
-  onIsBusy: (laborante: StaffProfileResponse) => boolean;
+  /**
+   * `true` (default): filas seleccionables (flujo de invitación).
+   * `false`: filas estáticas de solo lectura — sin toggle, sin `aria-pressed`
+   * y sin cursor de puntero (`onToggleLaborante`/`selected` se ignoran).
+   */
+  selectable?: boolean;
+  selected?: string[];
+  onToggleLaborante?: (email: string, checked: boolean) => void;
+  /** Badge "Ocupado" por fila: solo se pinta si se entrega y devuelve `true`. */
+  onIsBusy?: (laborante: StaffProfileResponse) => boolean;
   onGetComment?: (laborante: StaffProfileResponse) => string | null;
-  laborantesLength: number;
+  /**
+   * Slot de metadatos por fila (derecha): carrera/facultad, matrícula, etc.
+   * Devuelve `null`/vacío para no pintar nada.
+   */
+  renderMeta?: (laborante: StaffProfileResponse) => ReactNode;
+  laborantesLength?: number;
   /** Mensaje alternativo para la lista vacía (p. ej. "…ya están invitados"). */
   emptyMessage?: string | null;
+  ariaLabel?: string;
 }
 
 
@@ -29,17 +42,20 @@ export function LaboranteList({
   loading,
   error,
   filtered,
-  selected,
+  selectable = true,
+  selected = [],
   onToggleLaborante,
   onIsBusy,
   onGetComment,
+  renderMeta,
   laborantesLength,
   emptyMessage,
+  ariaLabel = "Laborantes disponibles",
 }: LaboranteListProps) {
   const [openCommentId, setOpenCommentId] = useState<string | null>(null);
 
   return (
-    <div className={styles.list} role="group" aria-label="Laborantes disponibles">
+    <div className={styles.list} role="group" aria-label={ariaLabel}>
       {loading && <p className={styles.hint}>Cargando laborantes…</p>}
 
       {!loading && error && (
@@ -63,6 +79,8 @@ export function LaboranteList({
           const hasComment = Boolean(comment && comment.trim());
           const commentKey = String(laborante.id_staff ?? laborante.user_email);
           const isSelected = selected.includes(laborante.user_email);
+          const busy = onIsBusy?.(laborante) ?? false;
+          const meta = renderMeta?.(laborante) ?? null;
 
           // El comentario se despliega en línea (en el flujo del dropdown):
           // un popover absoluto quedaba recortado por el `overflow` del panel
@@ -85,26 +103,36 @@ export function LaboranteList({
               </div>
             ) : null;
 
+          const identity = (
+            <LaboranteIdentity
+              email={laborante.user_email}
+              name={laborante.user_name}
+              lastname={laborante.user_lastname}
+              badge={busy ? <span className={styles.inv__busyTag}>Ocupado</span> : null}
+            />
+          );
+
+          // El identity vive en un <button> solo en modo selección: no se
+          // pueden anidar botones y el botón de comentario queda al lado.
+          const rowControl = selectable ? (
+            <button
+              type="button"
+              className={styles.item}
+              aria-pressed={isSelected}
+              onClick={() => onToggleLaborante?.(laborante.user_email, !isSelected)}
+            >
+              {identity}
+            </button>
+          ) : (
+            <div className={`${styles.item} ${styles["item--static"]}`}>
+              {identity}
+            </div>
+          );
+
           return (
             <div key={laborante.user_email} className={styles.row}>
               <div className={styles.itemWrapper}>
-                <button
-                  type="button"
-                  className={styles.item}
-                  aria-pressed={isSelected}
-                  onClick={() => onToggleLaborante(laborante.user_email, !isSelected)}
-                >
-                  <LaboranteIdentity
-                    email={laborante.user_email}
-                    name={laborante.user_name}
-                    lastname={laborante.user_lastname}
-                    badge={
-                      onIsBusy(laborante) ? (
-                        <span className={styles.inv__busyTag}>Ocupado</span>
-                      ) : null
-                    }
-                  />
-                </button>
+                {rowControl}
 
                 {hasComment && (
                   <button
@@ -118,6 +146,8 @@ export function LaboranteList({
                     <MessageCircleMore size={20} />
                   </button>
                 )}
+
+                {meta && <span className={styles.meta}>{meta}</span>}
               </div>
 
               {commentPanel}

@@ -17,6 +17,7 @@ import PaymentReportTable from "../PaymentReportTable/PaymentReportTable";
 import PeriodSelector from "../PeriodSelector/PeriodSelector";
 import ReportSummary from "../ReportSummary/ReportSummary";
 import styles from "./InformesView.module.css";
+import shared from "@/styles/shared.module.css";
 
 /**
  * Vista de Informes y Liquidación de Pagos del coordinador (ruta `/informes`).
@@ -98,24 +99,31 @@ export default function InformesView() {
         />
       ) : (
         <>
-          <ReportSummary
-            loading={loading}
-            totalStaff={report?.totalStaff ?? 0}
-            totalHours={report?.totalHours ?? 0}
-            totalPaymentClp={report?.totalPaymentClp ?? 0}
-          />
-          
-          <div className={styles.toolbar}>
-            <ExportButton
-              onExportCsv={exportCsv}
-              onExportExcel={() => void exportExcel()}
-              disabled={exportDisabled || exporting}
-              exportingExcel={exportingExcel}
-              feedback={feedback?.kind === "error" ? feedback : null}
-            />
-          </div>
+          <div className={styles.contentGrid}>
+            <div className={styles.mainContent}>
+              <ReportSummary
+                loading={loading}
+                totalStaff={report?.totalStaff ?? 0}
+                totalHours={report?.totalHours ?? 0}
+                totalPaymentClp={report?.totalPaymentClp ?? 0}
+              />
 
-          <PaymentReportTable loading={loading} rows={rows} />
+              <PaymentReportTable loading={loading} rows={rows} />
+            </div>
+
+            <aside className={styles.sidebar} aria-label="Acciones del informe">
+              <section className={`${shared.card} ${styles.downloadCard}`}>
+                <h2 className={styles.sidebarTitle}>Descargas</h2>
+                <ExportButton
+                  onExportCsv={exportCsv}
+                  onExportExcel={() => void exportExcel()}
+                  disabled={exportDisabled || exporting}
+                  exportingExcel={exportingExcel}
+                  feedback={feedback?.kind === "error" ? feedback : null}
+                />
+              </section>
+            </aside>
+          </div>
 
           {feedback?.kind === "success" && (
             <div

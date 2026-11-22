@@ -1,5 +1,5 @@
 .container {
-  padding: 1.5rem;
+  padding: 1.5rem 1.5rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -76,19 +76,27 @@
   font-weight: 600;
 }
 
-/* Grilla de tarjetas compactas en UNA sola columna.
-   `row-gap` = el del `ActivityList` del Dashboard (.75rem); con el
-   `padding: 1rem 0` del `ActivityCard`, filas quedan separadas
-   ~2.75rem, igual que las filas del Dashboard. */
+/* Grilla de tarjetas compactas en UNA sola columna. Sin `row-gap`: la
+   separación la aporta el separador de `.item:not(:last-child)`
+   (`.75rem` padding + `.75rem` margin, igual que `ActivityList` del
+   Dashboard); con el `padding: 1rem 0` del `ActivityCard`, filas quedan
+   separadas ~3.5rem con la línea en el centro. */
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  row-gap: .75rem;
   column-gap: 2.75rem;
 }
 
+/* Separador entre tarjetas: solo si hay más de una (mismo patrón que
+   `ActivityList`). Los skeletons de carga no son `.item`, así que no
+   reciben línea y conservan su espaciado por regla aparte. */
+.grid > .item:not(:last-child) {
+  border-bottom: 1px solid var(--color-border);
+}
+
 /* Caja de cada tarjeta: transparente y sin bordes, como en el Dashboard
-   (el `ActivityCard` es transparente por diseño; solo lo separa el `gap`). */
+   (el `ActivityCard` es transparente por diseño; solo lo separa la
+   línea del `border-bottom` anterior). */
 .item {
   min-width: 0;
   overflow: hidden;

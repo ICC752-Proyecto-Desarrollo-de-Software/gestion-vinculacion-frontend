@@ -1,0 +1,65 @@
+.auth-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  width: 100%;
+  padding: 2rem;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+}
+
+.auth-loading__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+.auth-loading__logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.auth-loading__logo {
+  width: 16rem;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Modo claro por defecto */
+.auth-loading__logo--light {
+  display: block;
+}
+
+.auth-loading__logo--dark {
+  display: none;
+}
+
+/* Modo oscuro inmediato por atributo data-theme en el elemento raíz (0ms flash) */
+:global([data-theme="dark"]) .auth-loading__logo--light {
+  display: none !important;
+}
+
+:global([data-theme="dark"]) .auth-loading__logo--dark {
+  display: block !important;
+}
+
+/* Fallback de preferencia del sistema si el atributo data-theme aún no se evalúa */
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .auth-loading__logo--light {
+    display: none !important;
+  }
+
+  :global(:root:not([data-theme="light"])) .auth-loading__logo--dark {
+    display: block !important;
+  }
+}

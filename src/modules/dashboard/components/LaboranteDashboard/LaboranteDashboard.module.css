@@ -1,5 +1,8 @@
 .dashboard {
   width: 100%;
+  /* Sin cap aquí: el ancho máximo de lectura lo define el layout
+     (--content-max-width en (dashboard)/layout.module.css). Este
+     contenedor solo ocupa el 100% del área ya capada. */
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -24,7 +27,9 @@
 
 @media (min-width: 1280px) {
   .dashboard__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Ratio explícito 2:1: el contenido principal crece y la columna
+       lateral mantiene proporción (sin ancho fijo). */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
 
@@ -32,17 +37,14 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
-}
-
-@media (min-width: 1280px) {
-  .dashboard__main-content {
-    grid-column: span 2 / span 2;
-  }
+  min-width: 0;
 }
 
 .dashboard__sidebar {
   display: flex;
   flex-direction: column;
+  /* Sin max-width: la columna sigue el track del grid (1/3 del ancho
+     disponible). Un tope fijo rompería la proporción al crecer. */
   gap: 2rem;
 }
 

@@ -25,7 +25,7 @@
  * sección.
  *
  * La presentación es espejo de la vista laborante: mismos chips, contadores
- * `invitaciones__info`, secciones con `shared.card` y tarjetas con la anatomía
+ * `shared["info-chip"]`, secciones con `shared.card` y tarjetas con la anatomía
  * de `InvitationCard`/`CallCard` (icono de estado + tags + línea de fechas).
  */
 
@@ -215,8 +215,8 @@ export default function CoordinadorInvitations() {
                 Invitaciones directas a laborantes
               </h2>
               {!loadingInv && !errorInv && (
-                <div className={styles.invitaciones__info}>
-                  <span className={styles["invitaciones__info-count"]}>
+                <div className={shared["info-chip"]}>
+                  <span className={shared["info-chip__count"]}>
                     {invitations.length}
                   </span>
                   <span>Enviadas</span>
@@ -294,8 +294,8 @@ export default function CoordinadorInvitations() {
                 Convocatorias de actividades
               </h2>
               {!loading && !error && (
-                <div className={styles.invitaciones__info}>
-                  <span className={styles["invitaciones__info-count"]}>
+                <div className={shared["info-chip"]}>
+                  <span className={shared["info-chip__count"]}>
                     {calls.length}
                   </span>
                   <span>Total</span>

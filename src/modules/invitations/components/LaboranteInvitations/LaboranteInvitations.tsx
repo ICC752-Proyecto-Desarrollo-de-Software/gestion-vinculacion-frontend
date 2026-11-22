@@ -272,8 +272,8 @@ export default function LaboranteInvitations() {
                 Invitaciones recibidas
               </h2>
               {!loadingInv && !errorInv && (
-                <div className={styles.invitaciones__info}>
-                  <span className={styles["invitaciones__info-count"]}>
+                <div className={shared["info-chip"]}>
+                  <span className={shared["info-chip__count"]}>
                     {invitacionesVigentes.length}
                   </span>
                   <span>Recibidas</span>
@@ -342,8 +342,8 @@ export default function LaboranteInvitations() {
                 Convocatorias abiertas
               </h2>
               {!loading && !error && (
-                <div className={styles.invitaciones__info}>
-                  <span className={styles["invitaciones__info-count"]}>
+                <div className={shared["info-chip"]}>
+                  <span className={shared["info-chip__count"]}>
                     {abiertasSinAsignar.length}
                   </span>
                   <span>Disponibles</span>
