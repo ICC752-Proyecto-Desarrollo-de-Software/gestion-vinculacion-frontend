@@ -16,9 +16,18 @@ export interface LaboranteRequestListProps {
    * refrescar el listado de laborantes aprobados que va debajo.
    */
   onApproved?: () => void;
+  /**
+   * Notifica el número de solicitudes pendientes en cada cambio del listado.
+   * La página lo usa para el conteo del chip «Solicitudes» del filtro de
+   * sección, que debe ser correcto aunque esta sección esté oculta.
+   */
+  onCountChange?: (count: number) => void;
 }
 
-export default function LaboranteRequestList({ onApproved }: LaboranteRequestListProps) {
+export default function LaboranteRequestList({
+  onApproved,
+  onCountChange,
+}: LaboranteRequestListProps) {
   const { user } = useAuth();
   
   const [items, setItems] = useState<StaffProfileResponse[]>([]);
@@ -26,6 +35,12 @@ export default function LaboranteRequestList({ onApproved }: LaboranteRequestLis
   const [error, setError] = useState<string | null>(null);
 
   const [processingId, setProcessingId] = useState<number | null>(null);
+
+  // Mantiene el conteo del chip «Solicitudes» de la página al día (también
+  // tras aceptar/rechazar, que muta `items` localmente).
+  useEffect(() => {
+    onCountChange?.(items.length);
+  }, [items, onCountChange]);
 
   useEffect(() => {
     if (!user) return;

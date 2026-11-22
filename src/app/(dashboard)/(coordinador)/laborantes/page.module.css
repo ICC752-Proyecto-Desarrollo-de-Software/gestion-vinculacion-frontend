@@ -1,5 +1,47 @@
-.title {
+/* --- ENCABEZADO: título + filtros de sección --- */
+/* Mismo patrón que `CoordinadorInvitations`: chips a la derecha del título. */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+
   margin-bottom: 1.5rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filter {
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter--active {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.filter:not(.filter--active):hover {
+  background-color: var(--color-control);
+}
+
+/* Las dos secciones se apilan con el mismo gap que había entre ellas:
+   así el espaciado no cambia cuando el filtro deja solo una visible. */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 /* Card del listado completo: el header replica el patrón manual de
@@ -11,7 +53,6 @@
   flex-direction: column;
   gap: 1rem;
 
-  margin-top: 1.5rem;
   padding: 1rem;
 }
 
