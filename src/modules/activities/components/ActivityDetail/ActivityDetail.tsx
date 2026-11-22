@@ -35,6 +35,10 @@ import {
   type Activity,
 } from "@/modules/activities/types/activity";
 import { formatActivityDate } from "@/modules/activities/lib/date";
+import {
+  canDeleteActivity,
+  canEditActivity,
+} from "@/modules/activities/lib/capabilities";
 import { notifyActivitiesChanged } from "@/modules/activities/lib/events";
 import { formatPayment } from "@/modules/activities/lib/payment";
 import { activitiesApi } from "@/modules/activities/api";
@@ -162,8 +166,12 @@ export default function ActivityDetail({
     );
   }
 
+  const editable = canEditActivity(activity);
+  const deletable = canDeleteActivity(activity);
+
   const handleUpdateActivity = async (updated: Activity) => {
     if (!user) throw new Error("Sesión requerida para editar la actividad.");
+    if (!editable) return;
 
     await activitiesApi.update(user, String(activity.id), updated);
     await refresh();
@@ -172,12 +180,10 @@ export default function ActivityDetail({
   };
 
   const handleDeleteActivity = async () => {
-    if (!user || activity.id == null || deleting) return;
+    if (!user || activity.id == null || deleting || !deletable) return;
 
     const warning =
-      activity.status === "finalizada"
-        ? "Esta actividad ya finalizó y forma parte del historial. ¿Eliminarla de todos modos? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación."
-        : "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
+      "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
 
     if (!window.confirm(warning)) return;
 
@@ -326,23 +332,27 @@ export default function ActivityDetail({
                 call={call}
                 onOpen={() => setCallFormOpen(true)}
               />
-              <button
-                type="button"
-                className={`${shared["btn-secondary"]}`}
-                onClick={() => setEditOpen(true)}
-              >
-                <Pencil size={16} aria-hidden="true" />
-                Editar actividad
-              </button>
-              <button
-                type="button"
-                className={`${shared["btn-danger"]}`}
-                onClick={() => void handleDeleteActivity()}
-                disabled={deleting}
-              >
-                <Trash2 size={16} aria-hidden="true" />
-                {deleting ? "Eliminando…" : "Eliminar actividad"}
-              </button>
+              {editable && (
+                <button
+                  type="button"
+                  className={`${shared["btn-secondary"]}`}
+                  onClick={() => setEditOpen(true)}
+                >
+                  <Pencil size={16} aria-hidden="true" />
+                  Editar actividad
+                </button>
+              )}
+              {deletable && (
+                <button
+                  type="button"
+                  className={`${shared["btn-danger"]}`}
+                  onClick={() => void handleDeleteActivity()}
+                  disabled={deleting}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  {deleting ? "Eliminando…" : "Eliminar actividad"}
+                </button>
+              )}
               <button
                 type="button"
                 className={`${shared["btn-primary"]}`}
