@@ -42,10 +42,15 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
   `useRef` + estado `submitting` desde el primer clic para evitar `POST`/`PATCH`
   duplicados; el botón muestra «Guardando…».
 - **Detalle** (`ActivityDetail`): el coordinador ve «Editar actividad» y
-  «Eliminar actividad». Eliminar pide confirmación, cierra el side sheet y
-  refresca los listados.
+  «Eliminar actividad» según el periodo. Eliminar pide confirmación, cierra el
+  side sheet y refresca los listados.
 - **Listado de asistencia** (`AttendancePanel`, ruta `/actividades`): cada card
-  agrega «Editar» y «Eliminar» junto a «Registrar asistencia».
+  agrega «Editar» y «Eliminar» junto a «Registrar asistencia», respetando las
+  mismas capacidades.
+- **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras
+  se pueden editar y eliminar; las que están en curso se pueden editar pero no
+  eliminar; las pasadas (incluidas las `finalizada`) no se editan ni eliminan.
+  El periodo se deriva de las fechas, no solo de `status`.
 - Los errores (`403`, `404`, `409`, `422`) se muestran sin cerrar el modal ni
   perder lo ingresado.
 
