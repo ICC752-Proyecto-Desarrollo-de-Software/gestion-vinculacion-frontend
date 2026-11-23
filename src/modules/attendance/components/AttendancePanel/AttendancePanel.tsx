@@ -17,6 +17,10 @@ import ActivityFormModal from "@/modules/activities/components/ActivityFormModal
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { formatActivityDate } from "@/modules/activities/lib/date";
 import {
+  canDeleteActivity,
+  canEditActivity,
+} from "@/modules/activities/lib/capabilities";
+import {
   ACTIVITY_STATUS_LABELS,
   type Activity,
   type ActivityStatus,
@@ -116,6 +120,8 @@ export default function AttendancePanel() {
   };
 
   const handleUpdateActivity = async (updated: Activity): Promise<void> => {
+    if (!editing || !canEditActivity(editing)) return;
+
     setActionError(null);
     await updateActivity(updated);
     setEditing(null);
@@ -123,11 +129,10 @@ export default function AttendancePanel() {
 
   const handleDeleteActivity = async (activity: Activity) => {
     if (activity.id == null || deletingId !== null) return;
+    if (!canDeleteActivity(activity)) return;
 
     const warning =
-      activity.status === "finalizada"
-        ? "Esta actividad ya finalizó y forma parte del historial. ¿Eliminarla de todos modos? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación."
-        : "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
+      "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
 
     if (!window.confirm(warning)) return;
 
@@ -244,78 +249,87 @@ export default function AttendancePanel() {
 
       {!loading && !error && filtered.length > 0 && (
         <div className={styles.list}>
-          {filtered.map((activity) => (
-            <article
-              key={String(activity.id ?? `${activity.title}-${activity.start}`)}
-              className={styles.card}
-            >
-              <div className={styles.cardHeader}>
-                <span className={styles.cardDate}>
-                  <CalendarDays size={14} aria-hidden="true" />
-                  {formatActivityDate(activity.start)}
-                </span>
+          {filtered.map((activity) => {
+            const editable = canEditActivity(activity);
+            const deletable = canDeleteActivity(activity);
 
-                {activity.status && (
-                  <span
-                    className={`${styles.badge} ${
-                      styles[`badge--${activity.status}`] ?? ""
-                    }`}
+            return (
+              <article
+                key={String(activity.id ?? `${activity.title}-${activity.start}`)}
+                className={styles.card}
+              >
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardDate}>
+                    <CalendarDays size={14} aria-hidden="true" />
+                    {formatActivityDate(activity.start)}
+                  </span>
+
+                  {activity.status && (
+                    <span
+                      className={`${styles.badge} ${
+                        styles[`badge--${activity.status}`] ?? ""
+                      }`}
+                    >
+                      {ACTIVITY_STATUS_LABELS[activity.status]}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className={styles.cardTitle}>{activity.title}</h2>
+
+                <div className={styles.metaRow}>
+                  {activity.location && (
+                    <span className={styles.meta}>
+                      <MapPin size={14} aria-hidden="true" />
+                      {activity.location}
+                    </span>
+                  )}
+                  {typeof activity.hourlyPayment === "number" && (
+                    <span className={styles.meta}>
+                      <Wallet size={14} aria-hidden="true" />
+                      Pago por hora: {formatPayment(activity.hourlyPayment)}
+                    </span>
+                  )}
+                </div>
+
+                <div className={styles.cardActions}>
+                  {editable && (
+                    <button
+                      type="button"
+                      className={`${shared["btn-secondary"]} ${shared["btn--sm"]}`}
+                      onClick={() => setEditing(activity)}
+                      disabled={activity.id == null || deletingId !== null}
+                    >
+                      <Pencil size={16} aria-hidden="true" />
+                      Editar
+                    </button>
+                  )}
+                  {deletable && (
+                    <button
+                      type="button"
+                      className={`${shared["btn-danger"]} ${shared["btn--sm"]}`}
+                      onClick={() => void handleDeleteActivity(activity)}
+                      disabled={activity.id == null || deletingId !== null}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                      {deletingId === String(activity.id)
+                        ? "Eliminando…"
+                        : "Eliminar"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
+                    onClick={() => handleOpen(activity)}
+                    disabled={activity.id == null || deletingId !== null}
                   >
-                    {ACTIVITY_STATUS_LABELS[activity.status]}
-                  </span>
-                )}
-              </div>
-
-              <h2 className={styles.cardTitle}>{activity.title}</h2>
-
-              <div className={styles.metaRow}>
-                {activity.location && (
-                  <span className={styles.meta}>
-                    <MapPin size={14} aria-hidden="true" />
-                    {activity.location}
-                  </span>
-                )}
-                {typeof activity.hourlyPayment === "number" && (
-                  <span className={styles.meta}>
-                    <Wallet size={14} aria-hidden="true" />
-                    Pago por hora: {formatPayment(activity.hourlyPayment)}
-                  </span>
-                )}
-              </div>
-
-              <div className={styles.cardActions}>
-                <button
-                  type="button"
-                  className={`${shared["btn-secondary"]} ${shared["btn--sm"]}`}
-                  onClick={() => setEditing(activity)}
-                  disabled={activity.id == null || deletingId !== null}
-                >
-                  <Pencil size={16} aria-hidden="true" />
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className={`${shared["btn-danger"]} ${shared["btn--sm"]}`}
-                  onClick={() => void handleDeleteActivity(activity)}
-                  disabled={activity.id == null || deletingId !== null}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                  {deletingId === String(activity.id)
-                    ? "Eliminando…"
-                    : "Eliminar"}
-                </button>
-                <button
-                  type="button"
-                  className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
-                  onClick={() => handleOpen(activity)}
-                  disabled={activity.id == null || deletingId !== null}
-                >
-                  <ClipboardCheck size={16} aria-hidden="true" />
-                  Registrar asistencia
-                </button>
-              </div>
-            </article>
-          ))}
+                    <ClipboardCheck size={16} aria-hidden="true" />
+                    Registrar asistencia
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
