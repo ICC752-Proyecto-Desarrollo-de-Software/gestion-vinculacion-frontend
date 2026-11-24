@@ -31,6 +31,8 @@ export default function CalendarioPage() {
   const [form, setForm] = useState<{ open: boolean; slot?: CalendarSlot }>({ open: false });
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  // Cierre manual del error de página; un mensaje nuevo vuelve a mostrarlo.
+  const [dismissedError, setDismissedError] = useState<string | null>(null);
 
   const openForm = (slot?: CalendarSlot) => {
     if (!canCreateActivity) return;
@@ -143,11 +145,20 @@ export default function CalendarioPage() {
         </div>
       )}
 
-      {(error || actionError) && (
-        <div className={styles["cal__error"]}>
-          {error || actionError}
-        </div>
-      )}
+      {(error || actionError) &&
+        (error || actionError) !== dismissedError && (
+          <div className={styles["cal__error"]}>
+            <span>{error || actionError}</span>
+            <button
+              type="button"
+              className={styles.page__noticeClose}
+              onClick={() => setDismissedError(error || actionError)}
+              aria-label="Descartar aviso"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
       {notice && (
         <div

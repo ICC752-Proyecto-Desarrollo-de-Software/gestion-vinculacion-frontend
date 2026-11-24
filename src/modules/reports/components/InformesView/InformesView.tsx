@@ -60,10 +60,17 @@ export default function InformesView() {
     exporting,
     exportingExcel,
     feedback,
+    clearFeedback,
   } = usePaymentExport({
     rows,
     range,
   });
+
+  // Cierre manual del aviso del directorio; una falla nueva (texto distinto)
+  // vuelve a mostrarlo.
+  const [dismissedDirectoryError, setDismissedDirectoryError] = useState<
+    string | null
+  >(null);
 
   const exportDisabled = loading || Boolean(error) || rows.length === 0;
 
@@ -93,19 +100,29 @@ export default function InformesView() {
         />
       </header>
 
-      {directoryError && (
+      {directoryError && directoryError !== dismissedDirectoryError && (
         <div className={styles.notice} role="status">
           <p className={styles.noticeText}>
             {directoryError} El reporte sigue disponible; las filas sin RUT
             muestran “—”.
           </p>
-          <button
-            type="button"
-            className={styles.noticeAction}
-            onClick={() => void refreshDirectory()}
-          >
-            Reintentar RUT
-          </button>
+          <div className={styles.noticeActions}>
+            <button
+              type="button"
+              className={styles.noticeAction}
+              onClick={() => void refreshDirectory()}
+            >
+              Reintentar RUT
+            </button>
+            <button
+              type="button"
+              className={styles.noticeClose}
+              onClick={() => setDismissedDirectoryError(directoryError)}
+              aria-label="Descartar aviso"
+            >
+              ×
+            </button>
+          </div>
         </div>
       )}
 
@@ -138,6 +155,7 @@ export default function InformesView() {
                   disabled={exportDisabled || exporting}
                   exportingExcel={exportingExcel}
                   feedback={feedback?.kind === "error" ? feedback : null}
+                  onDismiss={clearFeedback}
                 />
               </section>
             </aside>
@@ -150,6 +168,14 @@ export default function InformesView() {
               aria-live="polite"
             >
               <span className={styles.successText}>{feedback.text}</span>
+              <button
+                type="button"
+                className={styles.successClose}
+                onClick={clearFeedback}
+                aria-label="Descartar aviso"
+              >
+                ×
+              </button>
             </div>
           )}
         </>

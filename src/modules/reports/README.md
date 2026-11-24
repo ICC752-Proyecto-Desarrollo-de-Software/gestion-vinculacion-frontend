@@ -79,6 +79,12 @@ src/modules/reports/
   cubre el rango completo. El Excel SBL es la descarga oficial de Finanzas: se
   pide un archivo por mes que cruza el rango (mes completo) y se descargan en
   secuencia.
+- El aviso de éxito de exportación se oculta solo a los5 s
+  (`SUCCESS_FEEDBACK_MS` en `usePaymentExport`); los errores persisten hasta
+  cambiar de rango o reintentar.
+- Todos los avisos de la sección incluyen un botón **×** para descartarlos:
+  el toast de éxito, el feedback del `ExportButton` y el aviso del directorio
+  RUT (al cerrarlo desaparece también el botón «Reintentar RUT»).
 
 ## Formatos
 

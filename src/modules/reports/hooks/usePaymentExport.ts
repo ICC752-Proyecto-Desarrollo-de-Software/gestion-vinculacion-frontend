@@ -28,6 +28,9 @@ import {
 } from "../lib/reports";
 import type { ReportRange, StaffPaymentRow } from "../types/report";
 
+/** Duración del aviso de éxito de exportación (ms); los errores no se ocultan. */
+export const SUCCESS_FEEDBACK_MS = 5000;
+
 export interface ExportFeedback {
   kind: "success" | "error";
   text: string;
@@ -69,6 +72,17 @@ export function usePaymentExport({
   useEffect(() => {
     setFeedback(null);
   }, [startDate, endDate]);
+
+  // El éxito es informativo: se oculta solo. Los errores persisten hasta
+  // cambiar de rango o reintentar.
+  useEffect(() => {
+    if (feedback?.kind !== "success") return;
+    const timer = window.setTimeout(
+      () => setFeedback(null),
+      SUCCESS_FEEDBACK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
 
   const clearFeedback = useCallback(() => setFeedback(null), []);
 

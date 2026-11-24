@@ -16,6 +16,8 @@ interface ExportButtonProps {
   exportingExcel?: boolean;
   /** Resultado de la última exportación, anunciado con `aria-live`. */
   feedback?: ExportFeedback | null;
+  /** Descarta el mensaje de feedback visible. */
+  onDismiss?: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export default function ExportButton({
   disabled = false,
   exportingExcel = false,
   feedback = null,
+  onDismiss,
 }: ExportButtonProps) {
   return (
     <div className={styles.exports}>
@@ -67,7 +70,17 @@ export default function ExportButton({
             styles[`feedback--${feedback.kind}`] ?? ""
           }`}
         >
-          {feedback.text}
+          <span>{feedback.text}</span>
+          {onDismiss && (
+            <button
+              type="button"
+              className={styles.feedbackClose}
+              onClick={onDismiss}
+              aria-label="Descartar aviso"
+            >
+              ×
+            </button>
+          )}
         </p>
       )}
     </div>
