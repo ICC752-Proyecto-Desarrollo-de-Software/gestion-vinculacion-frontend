@@ -34,9 +34,11 @@ export interface ActivityFormModalProps {
     event: Activity,
     call?: ApplicationCallDraft,
     staffIds?: number[],
-  ) => void;
+  ) => void | Promise<void>;
   /** Pre-fills the date (and time) from a calendar press. Defaults to the next full hour today. */
   slot?: CalendarSlot;
+  /** Si viene, el modal abre en modo edición con los campos precargados. */
+  activity?: Activity;
   /** Muestra el bloque «Abrir convocatoria» (solo coordinador). */
   showCallSection?: boolean;
 }
@@ -46,9 +48,11 @@ export default function ActivityFormModal({
   onClose,
   onSubmit,
   slot,
+  activity,
   showCallSection = false,
 }: ActivityFormModalProps) {
   const formId = useId();
+  const isEditing = Boolean(activity);
 
   /** Paso activo, reportado por ActivityForm. */
   const [step, setStep] = useState(0);
@@ -64,7 +68,11 @@ export default function ActivityFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={STEP_TITLES[step] ?? STEP_TITLES[0]}
+      title={
+        isEditing
+          ? "Editar Actividad"
+          : (STEP_TITLES[step] ?? STEP_TITLES[0])
+      }
       dialogClassName={styles["activity-dialog"]}
     >
       {/* Modal monta los hijos solo mientras está abierto, así que cada apertura
@@ -72,6 +80,7 @@ export default function ActivityFormModal({
       <ActivityForm
         id={formId}
         slot={slot}
+        activity={activity}
         onSubmit={onSubmit}
         showCallSection={showCallSection}
         onStepChange={setStep}

@@ -7,6 +7,7 @@
  * Endpoints (módulo `activities`, respaldo en PostgreSQL + Google Calendar):
  *  - GET    /api/activities/             → lista ({ items, total_count })
  *  - POST   /api/activities/             → crea (requiere rol coordinador)
+ *  - PATCH  /api/activities/{id_activity} → actualización parcial
  *  - DELETE /api/activities/{id_activity} → cancelación lógica
  *  - GET    /api/application-call/my-activities → actividades asignadas al
  *    laborante autenticado (`MyActivityResponse`; solo laborante aprobado)
@@ -43,6 +44,22 @@ export interface ActivityCreateDTO {
   attendees?: string[];
   /** Valor en CLP por hora de trabajo (`null` cuando la UI no lo envía). */
   activity_hourly_payment: number | null;
+}
+
+/**
+ * `ActivityUpdate` del backend (body de `PATCH /activities/{id}`).
+ * Es una actualización parcial: no incluye `color` porque el backend no lo
+ * acepta, ni identificadores ni datos del coordinador.
+ */
+export interface ActivityUpdateDTO {
+  title?: string;
+  description?: string | null;
+  location?: string | null;
+  start_datetime?: string;
+  end_datetime?: string;
+  activity_type?: ActivityType;
+  activity_hourly_payment?: number | null;
+  attendees?: string[];
 }
 
 export interface ActivityListDTO {

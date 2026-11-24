@@ -13,7 +13,7 @@ import { simulateLatency } from "@/lib/api/mock";
 import { ApiError } from "@/lib/api/errors";
 
 import type { ActivityDTO } from "./activities.dto";
-import { toActivity, toCreateDto } from "./activities.mapper";
+import { toActivity, toCreateDto, toUpdateDto } from "./activities.mapper";
 import type { ActivitiesApi, ListActivitiesOptions } from "./activities.types";
 import { createLogger } from "@/lib/api/logger";
 
@@ -459,6 +459,34 @@ export function createActivitiesMockApi(): ActivitiesApi {
       store.push(created);
       activitiesRegistry.set(created.id_activity, created);
       return toActivity(created);
+    },
+
+    async update(_user, activityId, event) {
+      logger.debug("PATCH /activities/", activityId);
+      await simulateLatency(350);
+
+      const index = store.findIndex((e) => e.id_activity === activityId);
+      const current = store[index];
+      if (!current) {
+        throw new ApiError(404, "Actividad no encontrada.");
+      }
+
+      const payload = toUpdateDto(event);
+      const updated: ActivityDTO = {
+        ...current,
+        title: payload.title ?? current.title,
+        description: payload.description,
+        location: payload.location,
+        start_datetime: payload.start_datetime ?? current.start_datetime,
+        end_datetime: payload.end_datetime ?? current.end_datetime,
+        activity_type: payload.activity_type ?? current.activity_type,
+        activity_hourly_payment: payload.activity_hourly_payment,
+        attendees: payload.attendees ?? current.attendees,
+      };
+
+      store[index] = updated;
+      activitiesRegistry.set(activityId, updated);
+      return toActivity(updated);
     },
 
     async remove(_user, eventId) {

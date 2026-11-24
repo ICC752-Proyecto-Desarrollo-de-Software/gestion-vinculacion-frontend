@@ -13,7 +13,7 @@ import type {
   ActivityListDTO,
   MyActivityDTO,
 } from "./activities.dto";
-import { toActivity, toCreateDto } from "./activities.mapper";
+import { toActivity, toCreateDto, toUpdateDto } from "./activities.mapper";
 import type {
   ActivitiesApi,
   AssignedActivity,
@@ -128,6 +128,25 @@ export const activitiesHttpApi: ActivitiesApi = {
       },
       fallbackMessage: "No se pudo crear la actividad",
     });
+
+    return toActivity(dto);
+  },
+
+  async update(user, activityId, activity) {
+    const dto = await request<ActivityDTO>(
+      `${BASE_PATH}/${encodeURIComponent(activityId)}`,
+      {
+        user,
+        method: "PATCH",
+        body: toUpdateDto(activity),
+        errorMessages: {
+          403: "Acceso denegado: solo los coordinadores pueden editar actividades.",
+          404: "La actividad ya no existe.",
+          422: "Datos de la actividad inválidos: revise fechas, tipo y pago.",
+        },
+        fallbackMessage: "No se pudo actualizar la actividad",
+      },
+    );
 
     return toActivity(dto);
   },
