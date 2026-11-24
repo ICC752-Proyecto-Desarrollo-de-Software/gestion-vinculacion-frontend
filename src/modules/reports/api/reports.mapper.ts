@@ -61,13 +61,27 @@ export function toStaffPaymentRow(dto: PaymentReportItemDTO): StaffPaymentRow {
   };
 }
 
+/** Primer y último día de un mes (`YYYY-MM-DD`), como respaldo si el backend no envía el corte. */
+function monthBoundsFallback(
+  month: number,
+  year: number,
+): { start: string; end: string } {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    start: `${year}-${pad(month)}-01`,
+    end: `${year}-${pad(month)}-${pad(lastDay)}`,
+  };
+}
+
 /** Respuesta completa del backend → reporte de dominio. */
 export function toPaymentReport(dto: PaymentReportPreviewDTO): PaymentReport {
   const items = Array.isArray(dto.items) ? dto.items.map(toStaffPaymentRow) : [];
+  const fallback = monthBoundsFallback(dto.month, dto.year);
 
   return {
-    month: dto.month,
-    year: dto.year,
+    startDate: toText(dto.start_date, fallback.start),
+    endDate: toText(dto.end_date, fallback.end),
     totalStaff:
       typeof dto.total_staff === "number" ? dto.total_staff : items.length,
     totalHours: toFiniteNumber(dto.total_hours),

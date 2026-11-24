@@ -33,10 +33,16 @@ function exportFallbackFilename(
 }
 
 export const reportsHttpApi: ReportsApi = {
-  async getPaymentReport(user, month, year, { signal }: GetPaymentReportOptions = {}) {
+  async getPaymentReport(user, params, { signal }: GetPaymentReportOptions = {}) {
+    const { month, year, startDate, endDate } = params;
     const dto = await request<PaymentReportPreviewDTO>(BASE_PATH, {
       user,
-      query: { month, year },
+      query: {
+        month,
+        year,
+        start_date: startDate,
+        end_date: endDate,
+      },
       signal,
       errorMessages: {
         400: "El periodo seleccionado no es válido.",

@@ -17,6 +17,24 @@ export interface ExportPaymentReportOptions {
 }
 
 /**
+ * Parámetros de `GET /reports/payments`.
+ *
+ * `month`/`year` son la etiqueta contable que el backend usa solo para el eco
+ * de la respuesta; el contenido lo define `startDate`/`endDate` (opcional: sin
+ * ellas el backend usa el mes completo).
+ */
+export interface PaymentReportParams {
+  /** Mes etiqueta (1-12). */
+  month: number;
+  /** Año etiqueta (2020-2100). */
+  year: number;
+  /** Fecha inicial personalizada (`YYYY-MM-DD`). Requiere `endDate`. */
+  startDate?: string;
+  /** Fecha final personalizada (`YYYY-MM-DD`). Requiere `startDate`. */
+  endDate?: string;
+}
+
+/**
  * Contrato de la API de reportes (pagos y KPIs personales).
  *
  * Lo implementan `reports.api.ts` (backend real) y `reports.mock.ts`
@@ -26,8 +44,7 @@ export interface ReportsApi {
   /** GET /reports/payments. */
   getPaymentReport(
     user: User,
-    month: number,
-    year: number,
+    params: PaymentReportParams,
     options?: GetPaymentReportOptions,
   ): Promise<PaymentReport>;
 

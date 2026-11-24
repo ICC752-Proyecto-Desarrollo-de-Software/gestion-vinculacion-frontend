@@ -2,7 +2,7 @@
  * DTOs del reporte de pagos: espejo exacto del JSON del backend (`snake_case`).
  *
  * Endpoints reales:
- *  - GET /api/reports/payments?month=&year=
+ *  - GET /api/reports/payments?month=&year=&start_date=&end_date=
  *  - GET /api/reports/payments/export?month=&year=&export_type=
  *
  * No deben importarse desde componentes; la UI trabaja con el dominio de
@@ -35,8 +35,14 @@ export interface PaymentReportItemDTO {
 
 /** Respuesta de `GET /reports/payments` (`PaymentReportPreviewResponse`). */
 export interface PaymentReportPreviewDTO {
+  /** Mes enviado como etiqueta; en modo rango no describe el contenido. */
   month: number;
+  /** Año enviado como etiqueta; en modo rango no describe el contenido. */
   year: number;
+  /** Fecha inicial efectiva del corte (`YYYY-MM-DD`). */
+  start_date?: string | null;
+  /** Fecha de término efectiva del corte (`YYYY-MM-DD`). */
+  end_date?: string | null;
   total_staff: number;
   total_hours: number;
   total_payment_clp: number;

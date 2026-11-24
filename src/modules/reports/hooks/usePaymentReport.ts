@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * Hook de carga del reporte consolidado de pagos de un periodo.
+ * Hook de carga del reporte consolidado de pagos de un rango de fechas.
  *
- * Cancela la petición anterior al cambiar de mes/año con `AbortController` y
- * expone `refresh` para el botón de reintento.
+ * Cancela la petición anterior al cambiar de rango con `AbortController` y
+ * expone `refresh` para el botón de reintento. Un rango nulo o inválido no
+ * dispara consulta: espera a que la vista lo resuelva.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,22 +14,22 @@ import { isAbortError } from "@/lib/api";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 
 import { reportsApi } from "../api";
-import type { PaymentReport } from "../types/report";
+import { monthYearOf, validateRange } from "../lib/reports";
+import type { PaymentReport, ReportRange } from "../types/report";
 
 export interface UsePaymentReportResult {
-  /** Reporte cargado; `null` mientras carga o si el periodo no tiene datos. */
+  /** Reporte cargado; `null` mientras carga o si el rango no tiene datos. */
   report: PaymentReport | null;
   /** `true` mientras la consulta está en vuelo. */
   loading: boolean;
   /** Fallo de carga; `null` si no hubo error. */
   error: string | null;
-  /** Repite la consulta del periodo actual. */
+  /** Repite la consulta del rango actual. */
   refresh: () => Promise<void>;
 }
 
 export function usePaymentReport(
-  month: number,
-  year: number,
+  range: ReportRange | null,
 ): UsePaymentReportResult {
   const { user } = useAuth();
 
@@ -38,8 +39,12 @@ export function usePaymentReport(
 
   const abortRef = useRef<AbortController | null>(null);
 
+  const startDate = range?.startDate ?? null;
+  const endDate = range?.endDate ?? null;
+  const invalid = !range || validateRange(range) !== null;
+
   const fetchReport = useCallback(async () => {
-    if (!user) {
+    if (!user || !startDate || !endDate || invalid) {
       abortRef.current?.abort();
       setReport(null);
       setLoading(false);
@@ -56,9 +61,12 @@ export function usePaymentReport(
     setReport(null);
 
     try {
-      const result = await reportsApi.getPaymentReport(user, month, year, {
-        signal: controller.signal,
-      });
+      const { month, year } = monthYearOf(startDate);
+      const result = await reportsApi.getPaymentReport(
+        user,
+        { month, year, startDate, endDate },
+        { signal: controller.signal },
+      );
       if (!controller.signal.aborted) setReport(result);
     } catch (err: unknown) {
       if (isAbortError(err) || controller.signal.aborted) return;
@@ -72,7 +80,7 @@ export function usePaymentReport(
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [user, month, year]);
+  }, [user, startDate, endDate, invalid]);
 
   useEffect(() => {
     void fetchReport();
