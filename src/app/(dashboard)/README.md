@@ -112,7 +112,9 @@ capado. Cero cambios de TSX.
 Propiedades:
 
 - **Footer y avisos de páginas** (notices, errores de calendario) son
-  hijos de `<main>` → se capan y alinean solos con el contenido.
+  hijos de `<main>` → se capan y alinean solos con el contenido. Todos los
+  avisos incluyen un botón × para cerrarlos (el × del toast de Informes se
+  habilita con `pointer-events: auto` porque su contenedor no intercepta clics).
 - **Media queries móviles** (`padding: 1.25rem` / `1rem`) van después en
   el archivo → siguen ganando por orden. En móvil el cap no aplica.
 - **Páginas con cap interno menor** (attendance 1000px e invitaciones 600px)

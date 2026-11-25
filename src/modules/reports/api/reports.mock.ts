@@ -6,8 +6,9 @@
  * modo mock ejercita el contrato completo.
  *
  * Fixtures:
- *  - Cualquier periodo (excepto febrero): 3 laborantes con 5 actividades.
- *  - Febrero: periodo vacío para probar ese estado.
+ *  - Cualquier rango (excepto febrero completo): 3 laborantes con 5 actividades
+ *    distribuidas dentro del rango.
+ *  - Rangos contenidos en febrero: periodo vacío para probar ese estado.
  *  - Los `id_staff` coinciden con `student-staff.mock.ts`, así el cruce de RUT
  *    funciona también sin backend.
  *
@@ -29,6 +30,7 @@ import type {
 } from "./reports.dto";
 import { toPaymentReport, toLaboranteKpis } from "./reports.mapper";
 import type { PaymentExportType, ReportsApi } from "./reports.types";
+import { formatIsoDate, parseIsoDate } from "../lib/reports";
 
 const logger = createLogger("mock api");
 
@@ -92,64 +94,138 @@ function activity(
   };
 }
 
-function buildItems(
-  month: number,
-  year: number,
-): PaymentReportItemDTO[] {
-  const activityId = (suffix: string) => `mock-report-${year}-${month}-${suffix}`;
+const STAFF_META: Record<
+  number,
+  Pick<
+    PaymentReportItemDTO,
+    "enrollment_number" | "staff_name" | "degree_name"
+  >
+> = {
+  1: {
+    enrollment_number: "12345678-920",
+    staff_name: "Camila Rojas",
+    degree_name: "Ingeniería Civil Informática",
+  },
+  2: {
+    enrollment_number: "19876543-210",
+    staff_name: "Diego Muñoz",
+    degree_name: "Contador Público Auditor",
+  },
+  3: {
+    enrollment_number: "15432109-330",
+    staff_name: "Fernanda Soto",
+    degree_name: "Pedagogía en Educación Básica",
+  },
+};
 
-  const activitiesByStaff: Record<number, PaymentReportActivityDTO[]> = {
-    1: [
-      activity(activityId("a1"), 5, month, year, "charla", 2, 30000),
-      activity(activityId("a2"), 18, month, year, "taller", 3.5, 17500),
-    ],
-    2: [activity(activityId("b1"), 12, month, year, "feria", 4, 40000)],
-    3: [
-      activity(activityId("c1"), 9, month, year, "charla", 1.5, 22500),
-      activity(activityId("c2"), 26, month, year, "taller", 2, 30000),
-    ],
+/** Plan determinista: 5 actividades repartidas entre 3 laborantes del rango. */
+const ACTIVITY_PLAN: Record<
+  number,
+  {
+    suffix: string;
+    /** Posición relativa dentro del rango (0 = inicio, 1 = término). */
+    ratio: number;
+    type: string;
+    hours: number;
+    payment: number;
+  }[]
+> = {
+  1: [
+    { suffix: "a1", ratio: 0, type: "charla", hours: 2, payment: 30000 },
+    { suffix: "a2", ratio: 0.25, type: "taller", hours: 3.5, payment: 17500 },
+  ],
+  2: [{ suffix: "b1", ratio: 0.5, type: "feria", hours: 4, payment: 40000 }],
+  3: [
+    { suffix: "c1", ratio: 0.75, type: "charla", hours: 1.5, payment: 22500 },
+    { suffix: "c2", ratio: 1, type: "taller", hours: 2, payment: 30000 },
+  ],
+};
+
+/** Días inclusivos entre dos fechas locales. */
+function daysInclusive(start: Date, end: Date): number {
+  return Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+}
+
+/**
+ * Construye las filas del reporte con actividades dentro de `[start, end]`.
+ *
+ * Cada actividad cae en una fracción fija del rango, así un preset de 30/60/90
+ * días siempre muestra datos y las fechas respetan el filtro elegido.
+ */
+function buildItemsForRange(
+  start: Date,
+  end: Date,
+  rangeKey: string,
+): PaymentReportItemDTO[] {
+  const span = Math.max(daysInclusive(start, end), 1);
+  const dateAt = (ratio: number): Date => {
+    const day = new Date(start);
+    day.setDate(day.getDate() + Math.round(ratio * (span - 1)));
+    return day;
   };
 
-  return [
-    {
-      id_staff: 1,
-      enrollment_number: "12345678-920",
-      staff_name: "Camila Rojas",
-      degree_name: "Ingeniería Civil Informática",
-      total_activities: activitiesByStaff[1].length,
-      total_hours: 5.5,
-      total_payment_clp: 47500,
-      activities: activitiesByStaff[1],
-    },
-    {
-      id_staff: 2,
-      enrollment_number: "19876543-210",
-      staff_name: "Diego Muñoz",
-      degree_name: "Contador Público Auditor",
-      total_activities: activitiesByStaff[2].length,
-      total_hours: 4,
-      total_payment_clp: 40000,
-      activities: activitiesByStaff[2],
-    },
-    {
-      id_staff: 3,
-      enrollment_number: "15432109-330",
-      staff_name: "Fernanda Soto",
-      degree_name: "Pedagogía en Educación Básica",
-      total_activities: activitiesByStaff[3].length,
-      total_hours: 3.5,
-      total_payment_clp: 52500,
-      activities: activitiesByStaff[3],
-    },
-  ];
+  return Object.entries(ACTIVITY_PLAN).map(([id, entries]) => {
+    const staffId = Number(id);
+    const activities = entries.map((entry) => {
+      const day = dateAt(entry.ratio);
+      return activity(
+        `mock-report-${rangeKey}-${entry.suffix}`,
+        day.getDate(),
+        day.getMonth() + 1,
+        day.getFullYear(),
+        entry.type,
+        entry.hours,
+        entry.payment,
+      );
+    });
+
+    const totalHours =
+      Math.round(
+        activities.reduce((sum, item) => sum + item.duration_hours, 0) * 100,
+      ) / 100;
+    const totalPaymentClp = activities.reduce(
+      (sum, item) => sum + item.payment_clp,
+      0,
+    );
+
+    return {
+      id_staff: staffId,
+      ...STAFF_META[staffId],
+      total_activities: activities.length,
+      total_hours: totalHours,
+      total_payment_clp: totalPaymentClp,
+      activities,
+    };
+  });
 }
 
 function buildReportDTO(
   month: number,
   year: number,
+  startDate: string | undefined,
+  endDate: string | undefined,
   forceEmpty: boolean,
 ): PaymentReportPreviewDTO {
-  const items = forceEmpty || month === 2 ? [] : buildItems(month, year);
+  const start =
+    (startDate ? parseIsoDate(startDate) : undefined) ??
+    new Date(year, month - 1, 1);
+  const end =
+    (endDate ? parseIsoDate(endDate) : undefined) ?? new Date(year, month, 0);
+
+  // Fixture histórico: febrero siempre viene vacío.
+  const februaryOnly =
+    start.getMonth() === 1 &&
+    end.getMonth() === 1 &&
+    start.getFullYear() === end.getFullYear();
+  const items =
+    forceEmpty || februaryOnly
+      ? []
+      : buildItemsForRange(
+          start,
+          end,
+          `${formatIsoDate(start)}_${formatIsoDate(end)}`,
+        );
+
   const totalHours = items.reduce((sum, item) => sum + item.total_hours, 0);
   const totalPaymentClp = items.reduce(
     (sum, item) => sum + item.total_payment_clp,
@@ -159,6 +235,8 @@ function buildReportDTO(
   return {
     month,
     year,
+    start_date: formatIsoDate(start),
+    end_date: formatIsoDate(end),
     total_staff: items.length,
     total_hours: Math.round(totalHours * 100) / 100,
     total_payment_clp: totalPaymentClp,
@@ -258,9 +336,12 @@ export function createReportsMockApi(): ReportsApi {
       return toLaboranteKpis(dto);
     },
 
-    async getPaymentReport(user, month, year, { signal } = {}) {
+    async getPaymentReport(user, params, { signal } = {}) {
       await user.getIdToken();
-      logger.debug(`GET /reports/payments?month=${month}&year=${year}`);
+      logger.debug(
+        `GET /reports/payments?month=${params.month}&year=${params.year}` +
+          `&start_date=${params.startDate ?? ""}&end_date=${params.endDate ?? ""}`,
+      );
       await simulateLatency(400);
 
       if (signal?.aborted) {
@@ -270,7 +351,13 @@ export function createReportsMockApi(): ReportsApi {
       assertNoForcedError();
 
       return toPaymentReport(
-        buildReportDTO(month, year, readFlag(FORCE_EMPTY_KEY)),
+        buildReportDTO(
+          params.month,
+          params.year,
+          params.startDate,
+          params.endDate,
+          readFlag(FORCE_EMPTY_KEY),
+        ),
       );
     },
 
@@ -287,7 +374,7 @@ export function createReportsMockApi(): ReportsApi {
 
       assertNoForcedError();
 
-      const report = buildReportDTO(month, year, false);
+      const report = buildReportDTO(month, year, undefined, undefined, false);
       const text = buildExportText(report, exportType);
 
       return {

@@ -39,18 +39,23 @@ export interface StaffPaymentRow {
   activities: StaffActivityReport[];
 }
 
-/** Reporte consolidado de pagos de un periodo. */
+/** Reporte consolidado de pagos de un rango de fechas. */
 export interface PaymentReport {
-  month: number;
-  year: number;
+  /** Fecha inicial efectiva consultada (`YYYY-MM-DD`). */
+  startDate: string;
+  /** Fecha de término efectiva consultada (`YYYY-MM-DD`). */
+  endDate: string;
   totalStaff: number;
   totalHours: number;
   totalPaymentClp: number;
   items: StaffPaymentRow[];
 }
 
-/** Periodo seleccionado en la vista (mes 1–12 y año). */
-export interface ReportPeriod {
-  month: number;
-  year: number;
+/** Rango de fechas seleccionado en la vista (`YYYY-MM-DD`). */
+export interface ReportRange {
+  startDate: string;
+  endDate: string;
 }
+
+/** Presets del filtro de rango; `custom` = fechas elegidas a mano. */
+export type ReportRangePreset = "30d" | "60d" | "90d" | "custom";

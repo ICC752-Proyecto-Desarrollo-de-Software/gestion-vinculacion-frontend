@@ -6,7 +6,7 @@
  * solo se formatean, nunca se recalculan.
  */
 
-import type { PaymentReport, ReportPeriod, StaffPaymentRow } from "../types/report";
+import type { PaymentReport, ReportRange, StaffPaymentRow } from "../types/report";
 
 export const MONTH_NAMES = [
   "Enero",
@@ -26,20 +26,10 @@ export const MONTH_NAMES = [
 const CSV_HEADER =
   "RUT;Nombre;Carrera;Actividades;Horas;Monto a liquidar (CLP)";
 
-/** Periodo actual (mes 1–12) según la fecha local del navegador. */
-export function currentPeriod(now = new Date()): ReportPeriod {
-  return { month: now.getMonth() + 1, year: now.getFullYear() };
-}
-
 /** `9, 2026` → `"Septiembre 2026"`. */
 export function formatPeriodLabel(month: number, year: number): string {
   const name = MONTH_NAMES[month - 1] ?? "Periodo";
   return `${name} ${year}`;
-}
-
-/** `9` → `"09"` (para nombres de archivo `YYYY_MM`). */
-export function padMonth(month: number): string {
-  return String(month).padStart(2, "0");
 }
 
 /** Horas con coma decimal y hasta dos decimales (`5,5 h`, `0 h`). */
@@ -174,7 +164,119 @@ export function buildPaymentCsv(rows: readonly StaffPaymentRow[]): string {
   return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
 
-/** `liquidacion_YYYY_MM.csv`. */
-export function paymentReportFileName(month: number, year: number): string {
-  return `liquidacion_${year}_${padMonth(month)}.csv`;
+/** `liquidacion_2026_10_22_a_2026_11_20.csv`. */
+export function paymentReportFileName(range: ReportRange): string {
+  const start = range.startDate.replaceAll("-", "_");
+  const end = range.endDate.replaceAll("-", "_");
+  return `liquidacion_${start}_a_${end}.csv`;
+}
+
+/* ---------- Rango de fechas ---------- */
+
+/** Límite de duración del rango en días; el backend valida lo mismo. */
+export const MAX_RANGE_DAYS = 366;
+
+/** Convierte `YYYY-MM-DD` a `Date` local; `undefined` si el valor es inválido. */
+export function parseIsoDate(value: string): Date | undefined {
+  if (!value) return undefined;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  return new Date(year, month - 1, day);
+}
+
+/** Convierte `Date` a `YYYY-MM-DD` en la zona local. */
+export function formatIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/** Suma días a una fecha `YYYY-MM-DD` (devuelve el valor si es inválido). */
+export function addDays(value: string, days: number): string {
+  const date = parseIsoDate(value);
+  if (!date) return value;
+  date.setDate(date.getDate() + days);
+  return formatIsoDate(date);
+}
+
+/**
+ * Diferencia en días entre dos fechas `YYYY-MM-DD` (`end - start`).
+ * Calcula sobre componentes de fecha para no verse afectado por horarios de verano.
+ */
+export function diffDays(startDate: string, endDate: string): number {
+  const start = parseIsoDate(startDate);
+  const end = parseIsoDate(endDate);
+  if (!start || !end) return Number.NaN;
+  const ms =
+    Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) -
+    Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  return Math.round(ms / 86_400_000);
+}
+
+/**
+ * Rango de los últimos `days` días incluyendo hoy.
+ *
+ * @param days - Duración del preset (`30`, `60` o `90`).
+ * @param now - Fecha de referencia (hoy por defecto).
+ */
+export function presetRange(days: 30 | 60 | 90, now = new Date()): ReportRange {
+  const endDate = formatIsoDate(now);
+  return { startDate: addDays(endDate, -(days - 1)), endDate };
+}
+
+/** Meses calendario cubiertos por el rango, en orden cronológico. */
+export function monthsInRange(
+  range: ReportRange,
+): { month: number; year: number }[] {
+  const start = parseIsoDate(range.startDate);
+  const end = parseIsoDate(range.endDate);
+  if (!start || !end || start > end) return [];
+
+  const months: { month: number; year: number }[] = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  const last = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cursor <= last) {
+    months.push({ month: cursor.getMonth() + 1, year: cursor.getFullYear() });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+
+/** Mes y año de una fecha `YYYY-MM-DD` (etiqueta del query para el backend). */
+export function monthYearOf(isoDate: string): { month: number; year: number } {
+  const date = parseIsoDate(isoDate) ?? new Date();
+  return { month: date.getMonth() + 1, year: date.getFullYear() };
+}
+
+const RANGE_DATE_FORMAT = new Intl.DateTimeFormat("es-CL", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+/** `2026-10-22` + `2026-11-20` → `"22 oct 2026 al 20 nov 2026"`. */
+export function rangeLabel(range: ReportRange): string {
+  const start = parseIsoDate(range.startDate);
+  const end = parseIsoDate(range.endDate);
+  if (!start || !end) return "Rango inválido";
+  return `${RANGE_DATE_FORMAT.format(start)} al ${RANGE_DATE_FORMAT.format(end)}`;
+}
+
+/**
+ * Valida un rango antes de consultar.
+ *
+ * @returns Mensaje de error o `null` si el rango es válido.
+ */
+export function validateRange(range: ReportRange): string | null {
+  const start = parseIsoDate(range.startDate);
+  const end = parseIsoDate(range.endDate);
+  if (!start || !end) return "Ingresa la fecha de inicio y la de término.";
+  if (start > end) {
+    return "La fecha inicial no puede ser posterior a la fecha final.";
+  }
+  if (diffDays(range.startDate, range.endDate) > MAX_RANGE_DAYS) {
+    return `El rango no puede exceder ${MAX_RANGE_DAYS} días.`;
+  }
+  return null;
 }
