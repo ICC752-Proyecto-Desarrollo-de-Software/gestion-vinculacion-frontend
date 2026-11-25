@@ -155,9 +155,10 @@
 
 .applicant-card {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 1rem;
+  row-gap: 0.5rem;
   padding: 0.875rem 1rem;
   border-radius: 0.625rem;
   background-color: var(--color-control);
@@ -216,12 +217,20 @@
   opacity: 0.5;
 }
 
-/* Acciones individuales por fila (promover / retirar / restaurar) */
+/* Acciones individuales por fila (aprobar / retirar / restaurar).
+   Ocupan una fila propia debajo de los datos para no comprimir el nombre,
+   el correo y la carrera del laborante. */
 .applicant-actions {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.applicant-actions:empty {
+  display: none;
 }
 
 .applicant-actions .btn {

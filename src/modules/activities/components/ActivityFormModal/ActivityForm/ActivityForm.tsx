@@ -8,7 +8,7 @@ import { CallForm } from "../CallForm/CallForm";
 import Switch from "@/components/ui/Switch/Switch";
 import InviteLaborantes from "../InviteLaborantes/InviteLaborantes";
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
-import { pad, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
+import { pad, parseLocal, toDateInput, toTimeInput } from "@/modules/calendar/lib/date";
 import { CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./ActivityForm.module.css";
 import shared from "@/styles/shared.module.css";
@@ -60,7 +60,29 @@ function plusOneHour(time: string): string {
   return h >= 23 ? "23:59" : `${pad(h + 1)}:${pad(m)}`;
 }
 
-function initialValues(slot?: CalendarSlot): FormValues {
+function initialValues(slot?: CalendarSlot, activity?: Activity): FormValues {
+  if (activity) {
+    const allDay = !activity.start.includes("T");
+    const start = parseLocal(activity.start);
+    const end = activity.end
+      ? parseLocal(activity.end)
+      : new Date(start.getTime() + 60 * 60000);
+
+    return {
+      title: activity.title,
+      description: activity.description ?? "",
+      allDay,
+      startDate: toDateInput(start),
+      startTime: toTimeInput(start),
+      endDate: toDateInput(end),
+      endTime: toTimeInput(end),
+      color: activity.color ?? EVENT_COLORS[0]!,
+      payment:
+        activity.hourlyPayment != null ? String(activity.hourlyPayment) : "",
+      activityType: activity.activityType ?? "",
+    };
+  }
+
   const allDay = slot?.allDay ?? false;
   let start: Date;
   if (slot) {
@@ -89,6 +111,7 @@ function initialValues(slot?: CalendarSlot): FormValues {
 export function ActivityForm({
   id,
   slot,
+  activity,
   onSubmit,
   showCallSection = false,
   onStepChange,
@@ -99,6 +122,8 @@ export function ActivityForm({
    */
   id: string;
   slot?: CalendarSlot;
+  /** Si viene, el formulario entra en modo edición y conserva el id. */
+  activity?: Activity;
   /**
    * Entrega la actividad y, si el usuario lo pidió, la intención de
    * convocatoria y los `staff_ids` de los laborantes invitados en el paso 1.
@@ -107,17 +132,23 @@ export function ActivityForm({
     event: Activity,
     call?: ApplicationCallDraft,
     staffIds?: number[],
-  ) => void;
+  ) => void | Promise<void>;
   /** Muestra el bloque «Convocatoria» (solo coordinador). */
   showCallSection?: boolean;
   onStepChange?: (step: number) => void;
 }) {
-  const [values, setValues] = useState<FormValues>(() => initialValues(slot));
+  const isEditing = Boolean(activity);
+  const [values, setValues] = useState<FormValues>(() =>
+    initialValues(slot, activity),
+  );
   const [error, setError] = useState<string | null>(null);
   /** Errores inline del paso 1 (bajo cada input). */
   const [fieldErrors, setFieldErrors] = useState<BaseFieldErrors>({});
   const errorRef = useRef<HTMLParagraphElement>(null);
   const [step, setStep] = useState(0);
+  /** Bloqueo síncrono del envío: un doble clic no alcanza dos POST/PATCH. */
+  const submitLock = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     onStepChange?.(step);
@@ -131,7 +162,8 @@ export function ActivityForm({
   // InviteLaborantes) porque ese paso se desmonta al navegar entre pasos.
   const [invited, setInvited] = useState<InvitedTarget[]>([]);
 
-  const totalSteps = showCallSection ? 3 : 1;
+  const showCallFlow = showCallSection && !isEditing;
+  const totalSteps = showCallFlow ? 3 : 1;
 
   useEffect(() => {
     setStep(0);
@@ -192,8 +224,8 @@ export function ActivityForm({
   };
 
   const handleNextStep = () => {
-    if (!showCallSection) {
-      handleSubmit({ preventDefault: () => undefined } as FormEvent<HTMLFormElement>);
+    if (!showCallFlow) {
+      void handleSubmit({ preventDefault: () => undefined } as FormEvent<HTMLFormElement>);
       return;
     }
 
@@ -221,17 +253,19 @@ export function ActivityForm({
     if (target.tagName === "TEXTAREA" || target.closest("textarea")) return;
     event.preventDefault();
 
-    if (showCallSection && step < totalSteps - 1) {
-      handleNextStep();
+    if (showCallFlow && step < totalSteps - 1) {
+      void handleNextStep();
       return;
     }
 
-    handleSubmit();
+    void handleSubmit();
   };
 
-  const handleSubmit = (e?: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e?: FormEvent<HTMLFormElement>) => {
     e?.preventDefault();
-    if (showCallSection && step < totalSteps - 1) {
+    if (submitLock.current) return;
+
+    if (showCallFlow && step < totalSteps - 1) {
       handleNextStep();
       return;
     }
@@ -251,21 +285,23 @@ export function ActivityForm({
     // Los tres casos ya quedaron reportados como errores inline arriba.
     if (!title || !activityType || payment === null) return;
 
-    if (showCallSection && step === 2 && openCall && callDegrees !== null && callDegrees.length === 0) {
-      return setError(
-        "Selecciona al menos una carrera o marca «Todas las carreras».",
-      );
+    if (showCallFlow && step === 2 && openCall && callDegrees !== null && callDegrees.length === 0) {
+      setError("Selecciona al menos una carrera o marca «Todas las carreras».");
+      return;
     }
 
     const common = {
-      id: `activity-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      ...activity,
+      id:
+        activity?.id ??
+        `activity-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       title,
       description: v.description.trim() || undefined,
       color: v.color,
       activityType,
       hourlyPayment: payment,
     };
-    const activity: Activity = v.allDay
+    const payload: Activity = v.allDay
       ? { ...common, start: v.startDate, end: v.endDate !== v.startDate ? v.endDate : undefined }
       : { ...common, start: `${v.startDate}T${v.startTime}`, end: `${v.endDate}T${v.endTime}` };
 
@@ -274,11 +310,23 @@ export function ActivityForm({
       .map((target) => target.staffId)
       .filter((staffId): staffId is number => typeof staffId === "number");
 
-    onSubmit(
-      activity,
-      showCallSection && step === 2 && openCall ? { degreeIds: callDegrees ?? [] } : undefined,
-      staffIds.length > 0 ? staffIds : undefined,
-    );
+    submitLock.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await onSubmit(
+        payload,
+        showCallFlow && step === 2 && openCall ? { degreeIds: callDegrees ?? [] } : undefined,
+        staffIds.length > 0 ? staffIds : undefined,
+      );
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo guardar la actividad.",
+      );
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
+    }
   };
 
   const activityStartDateTime = values.allDay
@@ -289,16 +337,17 @@ export function ActivityForm({
     ? `${values.endDate}T23:59`
     : `${values.endDate}T${values.endTime}`;
 
-  const showBaseFields = !showCallSection || step === 0;
-  const showInvitations = showCallSection && step === 1;
-  const showCallForm = showCallSection && step === 2;
+  const showBaseFields = !showCallFlow || step === 0;
+  const showInvitations = showCallFlow && step === 1;
+  const showCallForm = showCallFlow && step === 2;
 
   return (
     <form
       id={id}
       className={styles["activity-form"]}
       noValidate
-      onSubmit={(e) => handleSubmit(e)}
+      aria-busy={submitting}
+      onSubmit={(e) => void handleSubmit(e)}
       onKeyDown={handleFormKeyDown}
     >
       {showBaseFields && (
@@ -313,6 +362,7 @@ export function ActivityForm({
               maxLength={120}
               placeholder="Ingresa el título de la actividad"
               value={values.title}
+              disabled={submitting}
               aria-invalid={!!fieldErrors.title}
               aria-describedby={fieldErrors.title ? `${BASE_FIELD_IDS.title}-error` : undefined}
               onChange={(e) => update({ title: e.target.value })}
@@ -328,6 +378,7 @@ export function ActivityForm({
               required
               aria-label="Tipo de actividad"
               value={values.activityType}
+              disabled={submitting}
               aria-invalid={!!fieldErrors.activityType}
               aria-describedby={
                 fieldErrors.activityType ? `${BASE_FIELD_IDS.activityType}-error` : undefined
@@ -355,6 +406,7 @@ export function ActivityForm({
                 required
                 aria-label="Start date"
                 value={values.startDate}
+                disabled={submitting}
                 onChange={(e) => update({ startDate: e.target.value })}
               />
               {!values.allDay && (
@@ -364,6 +416,7 @@ export function ActivityForm({
                   required
                   aria-label="Start time"
                   value={values.startTime}
+                  disabled={submitting}
                   onChange={(e) => update({ startTime: e.target.value })}
                 />
               )}
@@ -381,6 +434,7 @@ export function ActivityForm({
                 aria-label="End date"
                 min={values.startDate}
                 value={values.endDate}
+                disabled={submitting}
                 aria-invalid={!!fieldErrors.endDate}
                 aria-describedby={
                   fieldErrors.endDate ? `${BASE_FIELD_IDS.endDate}-error` : undefined
@@ -394,6 +448,7 @@ export function ActivityForm({
                   required
                   aria-label="End time"
                   value={values.endTime}
+                  disabled={submitting}
                   onChange={(e) => update({ endTime: e.target.value })}
                 />
               )}
@@ -408,6 +463,7 @@ export function ActivityForm({
             <Switch 
               checked={values.allDay} 
               onToggle={(isChecked) => update({ allDay: isChecked })}
+              disabled={submitting}
               aria-labelledby="allday-label" 
             />
           </div>
@@ -419,6 +475,7 @@ export function ActivityForm({
               rows={3}
               placeholder="(Opcional)"
               value={values.description}
+              disabled={submitting}
               onChange={(e) => update({ description: e.target.value })}
             />
           </label>
@@ -436,6 +493,7 @@ export function ActivityForm({
               aria-label="Pago por hora"
               placeholder="Ej: 5000"
               value={values.payment}
+              disabled={submitting}
               aria-invalid={!!fieldErrors.payment}
               aria-describedby={fieldErrors.payment ? `${BASE_FIELD_IDS.payment}-error` : undefined}
               onChange={(e) => update({ payment: e.target.value })}
@@ -443,8 +501,9 @@ export function ActivityForm({
             <FieldError fieldId={BASE_FIELD_IDS.payment} message={fieldErrors.payment} />
           </label>
 
-          <fieldset className={shared.field}>
-            <legend className={shared["field__label"]}>Color</legend>
+          {!isEditing && (
+            <fieldset className={shared.field}>
+              <legend className={shared["field__label"]}>Color</legend>
             <div className={styles["activity-colors"]}>
               {EVENT_COLORS.map((c, i) => (
                 <label key={c} className={styles["activity-color"]}>
@@ -454,13 +513,15 @@ export function ActivityForm({
                     value={c}
                     aria-label={`Color ${i + 1}`}
                     checked={values.color === c}
+                    disabled={submitting}
                     onChange={() => update({ color: c })}
                   />
                   <span style={{ background: c, "--swatch": c } as CSSProperties} />
                 </label>
               ))}
-            </div>
-          </fieldset>
+              </div>
+            </fieldset>
+          )}
         </>
       )}
 
@@ -488,25 +549,42 @@ export function ActivityForm({
         </p>
       )}
 
-      {showCallSection && (
-        <div className={styles["activity-form__footer"]}>
-          {step > 0 && (
-            <button type="button" className={shared["btn-secondary"]} onClick={() => setStep((prev) => prev - 1)}>
-              Atrás
-            </button>
-          )}
+      <div className={styles["activity-form__footer"]}>
+        {step > 0 && (
+          <button
+            type="button"
+            className={shared["btn-secondary"]}
+            disabled={submitting}
+            onClick={() => setStep((prev) => prev - 1)}
+          >
+            Atrás
+          </button>
+        )}
 
-          {step < totalSteps - 1 ? (
-            <button type="button" className={shared["btn-primary"]} onClick={handleNextStep}>
-              Continuar
-            </button>
-          ) : (
-            <button type="button" className={shared["btn-primary"]} onClick={() => handleSubmit()}>
-              Guardar actividad
-            </button>
-          )}
-        </div>
-      )}
+        {showCallFlow && step < totalSteps - 1 ? (
+          <button
+            type="button"
+            className={shared["btn-primary"]}
+            disabled={submitting}
+            onClick={handleNextStep}
+          >
+            Continuar
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={shared["btn-primary"]}
+            disabled={submitting}
+            onClick={() => void handleSubmit()}
+          >
+            {submitting
+              ? "Guardando…"
+              : isEditing
+                ? "Guardar cambios"
+                : "Guardar actividad"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

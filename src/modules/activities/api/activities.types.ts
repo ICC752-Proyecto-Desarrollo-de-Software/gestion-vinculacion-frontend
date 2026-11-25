@@ -65,6 +65,9 @@ export interface ActivitiesApi {
     options?: CreateActivityOptions,
   ): Promise<Activity>;
 
+  /** PATCH /activities/{id_activity}. Requiere rol de Coordinador. */
+  update(user: User, activityId: string, activity: Activity): Promise<Activity>;
+
   /** DELETE /activities/{id_activity}. Requiere rol de Coordinador (cancelación lógica). */
   remove(user: User, eventId: string): Promise<void>;
 }

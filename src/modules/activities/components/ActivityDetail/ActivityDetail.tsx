@@ -20,7 +20,9 @@ import {
   TagIcon,
   InfoIcon,
   ClipboardCheck,
-  Wallet
+  Pencil,
+  Trash2,
+  Wallet,
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
@@ -30,9 +32,17 @@ import type { UseActivityResult } from "@/modules/activities/hooks/useActivity";
 import {
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_TYPE_LABELS,
+  type Activity,
 } from "@/modules/activities/types/activity";
 import { formatActivityDate } from "@/modules/activities/lib/date";
+import {
+  canDeleteActivity,
+  canEditActivity,
+} from "@/modules/activities/lib/capabilities";
+import { notifyActivitiesChanged } from "@/modules/activities/lib/events";
 import { formatPayment } from "@/modules/activities/lib/payment";
+import { activitiesApi } from "@/modules/activities/api";
+import ActivityFormModal from "@/modules/activities/components/ActivityFormModal/ActivityFormModal";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
 import { useAttendanceModal } from "@/modules/attendance/providers/attendance-provider";
@@ -68,6 +78,9 @@ export default function ActivityDetail({
   );
   const [callFormOpen, setCallFormOpen] = useState(false);
   const [staffProfiles, setStaffProfiles] = useState<StaffProfileResponse[]>([]);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const call = useMemo(
     () => (activity ? byActivity.get(String(activity.id)) : undefined),
@@ -152,6 +165,43 @@ export default function ActivityDetail({
       />
     );
   }
+
+  const editable = canEditActivity(activity);
+  const deletable = canDeleteActivity(activity);
+
+  const handleUpdateActivity = async (updated: Activity) => {
+    if (!user) throw new Error("Sesión requerida para editar la actividad.");
+    if (!editable) return;
+
+    await activitiesApi.update(user, String(activity.id), updated);
+    await refresh();
+    notifyActivitiesChanged();
+    setEditOpen(false);
+  };
+
+  const handleDeleteActivity = async () => {
+    if (!user || activity.id == null || deleting || !deletable) return;
+
+    const warning =
+      "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
+
+    if (!window.confirm(warning)) return;
+
+    setActionError(null);
+    setDeleting(true);
+    try {
+      await activitiesApi.remove(user, String(activity.id));
+      notifyActivitiesChanged();
+      closeActivityDetail();
+    } catch (err: unknown) {
+      console.error("Error al eliminar la actividad:", err);
+      setActionError(
+        err instanceof Error ? err.message : "No se pudo eliminar la actividad.",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <>
@@ -269,35 +319,69 @@ export default function ActivityDetail({
         {isCoordinator && (
           <section className={styles.section}>
             <h2 className={styles.section__title}>Acciones de coordinación</h2>
-            {callsError ? (
+            {callsError && (
               <p className={styles.description}>{callsError}</p>
-            ) : (
-              <div className={styles["coordination-actions"]}>
-                <CallDetailActions
-                  call={call}
-                  onOpen={() => setCallFormOpen(true)}
-                />
+            )}
+            {actionError && (
+              <p className={styles["action-error"]} role="alert">
+                {actionError}
+              </p>
+            )}
+            <div className={styles["coordination-actions"]}>
+              <CallDetailActions
+                call={call}
+                onOpen={() => setCallFormOpen(true)}
+              />
+              {editable && (
                 <button
                   type="button"
-                  className={`${shared["btn-primary"]}`}
-                  onClick={handleOpenAttendance}
+                  className={`${shared["btn-secondary"]}`}
+                  onClick={() => setEditOpen(true)}
                 >
-                  <ClipboardCheck size={16} aria-hidden="true" />
-                  Registrar asistencia
+                  <Pencil size={16} aria-hidden="true" />
+                  Editar actividad
                 </button>
-              </div>
-            )}
+              )}
+              {deletable && (
+                <button
+                  type="button"
+                  className={`${shared["btn-danger"]}`}
+                  onClick={() => void handleDeleteActivity()}
+                  disabled={deleting}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  {deleting ? "Eliminando…" : "Eliminar actividad"}
+                </button>
+              )}
+              <button
+                type="button"
+                className={`${shared["btn-primary"]}`}
+                onClick={handleOpenAttendance}
+              >
+                <ClipboardCheck size={16} aria-hidden="true" />
+                Registrar asistencia
+              </button>
+            </div>
           </section>
         )}
       </div>
 
       {isCoordinator && (
-        <ConvocatoriaFormModal
-          open={callFormOpen}
-          activity={{ id: String(activity.id), title: activity.title }}
-          onClose={() => setCallFormOpen(false)}
-          onSubmit={handleCreateCall}
-        />
+        <>
+          <ActivityFormModal
+            open={editOpen}
+            activity={activity}
+            onClose={() => setEditOpen(false)}
+            onSubmit={handleUpdateActivity}
+            showCallSection={false}
+          />
+          <ConvocatoriaFormModal
+            open={callFormOpen}
+            activity={{ id: String(activity.id), title: activity.title }}
+            onClose={() => setCallFormOpen(false)}
+            onSubmit={handleCreateCall}
+          />
+        </>
       )}
     </>
   );

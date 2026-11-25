@@ -10,7 +10,11 @@
 
 import type { Activity } from "@/modules/activities/types/activity";
 
-import type { ActivityCreateDTO, ActivityDTO } from "./activities.dto";
+import type {
+  ActivityCreateDTO,
+  ActivityDTO,
+  ActivityUpdateDTO,
+} from "./activities.dto";
 import type { NewActivity } from "./activities.types";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -107,5 +111,27 @@ export function toCreateDto(
     activity_type: activity.activityType ?? "otros",
     attendees,
     activity_hourly_payment: activity.hourlyPayment ?? null,
+  };
+}
+
+/**
+ * UI → Backend (cuerpo de `PATCH /activities/{id}`).
+ *
+ * Solo se envían los campos que el formulario de edición puede modificar y que
+ * acepta `ActivityUpdate`. `color` queda fuera a propósito: el backend no lo
+ * soporta en la actualización.
+ */
+export function toUpdateDto(activity: Activity): ActivityUpdateDTO {
+  const { start, end } = toIsoRange(activity);
+
+  return {
+    title: activity.title,
+    description: activity.description?.trim() || null,
+    location: activity.location ?? null,
+    start_datetime: start,
+    end_datetime: end,
+    activity_type: activity.activityType ?? "otros",
+    activity_hourly_payment: activity.hourlyPayment ?? null,
+    attendees: [...(activity.attendees ?? [])],
   };
 }
