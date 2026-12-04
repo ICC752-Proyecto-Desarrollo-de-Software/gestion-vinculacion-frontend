@@ -9,8 +9,8 @@
  */
 
 import { createLogger, request } from "@/lib/api";
+import { requestActivityList } from "@/modules/activities/api";
 import type { User } from "firebase/auth";
-import type { ActivityListDTO } from "@/modules/activities/api/activities.dto";
 import type {
   ApplicationCallCreateDTO,
   ApplicationCallDTO,
@@ -39,24 +39,20 @@ import type {
  * sin ella el backend redirige 307, igual que en `activities`).
  */
 const BASE_PATH = "/application-call";
-const ACTIVITIES_PATH = "/activities/";
 
 const logger = createLogger("application-calls");
 
 /**
  * `GET /available` no incluye el resumen de la actividad: solo `activity_id`.
- * Se cruza con `GET /activities/` para que la vista del laborante tenga título,
- * fecha y ubicación sin una petición por convocatoria.
+ * Se cruza con `GET /activities/` vía `requestActivityList` (dedup compartido
+ * con los demás consumidores del listado) para que la vista del laborante
+ * tenga título, fecha y ubicación sin una petición por convocatoria.
  */
 async function listActivitySummaries(
   user: User,
 ): Promise<Map<string, ActivitySummary>> {
   try {
-    const data = await request<ActivityListDTO>(ACTIVITIES_PATH, {
-      user,
-      fallbackMessage:
-        "No se pudieron cargar las actividades de las convocatorias",
-    });
+    const data = await requestActivityList(user);
 
     return new Map(
       (data?.items ?? []).map((item) => [

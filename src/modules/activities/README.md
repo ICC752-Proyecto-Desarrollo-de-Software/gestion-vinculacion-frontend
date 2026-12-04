@@ -34,6 +34,34 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
   editar/eliminar en una vista se refleja en calendario y `/actividades` sin
   recargar la página.
 
+## Dedup de `GET /activities/` (protección de carga)
+
+Cada `GET /activities/` dispara en el backend la sincronización con Google
+Calendar, así que una ráfaga de peticiones idénticas lo satura (síntoma
+observado: fallos al cambiar rápido de secciones). Antes cada consumidor
+disparaba la suya:
+
+- `/convocatorias` (laborante) hacía **3 a la vez**: `useMyInvitations`
+  (cruce en `listActivityDetails`), `useApplicationCalls` (cruce en
+  `listActivitySummaries`) y `useActivities`.
+- El evento `vct:activities:changed` re-lanzaba **N** (una por instancia
+  montada de `useActivities`: calendario, dashboards, asistencia, invitaciones).
+
+`requestActivityList()` (`api/activities.api.ts`) centraliza el listado crudo
+(`ActivityListDTO`) y lo pasa por `dedupe()` (`src/lib/api/inflight.ts`): si la
+misma key (uid + `time_min`/`time_max`) ya está en vuelo, los consumidores se
+unen a esa promesa en vez de abrir otra petición. La key se borra al asentarse
+→ **dedup de peticiones concurrentes, no caché**: la siguiente consulta siempre
+refresca. `GET /application-call/my-activities` usa el mismo mecanismo.
+
+Los cruces de `invitations` y `application-calls` entran por
+`requestActivityList`, de modo que en `/convocatorias` los tres consumidores
+comparten **una sola** petición.
+
+> **TODO(abort)**: el dedup evita duplicados mientras la petición está en
+> vuelo, pero desmontar una sección no cancela la suya. Pendiente refcount +
+> `AbortSignal` por consumidor en `dedupe()` (ver `src/lib/api/inflight.ts`).
+
 ## Edición y eliminación
 
 - **Formulario** (`ActivityFormModal`): con la prop `activity` entra en modo

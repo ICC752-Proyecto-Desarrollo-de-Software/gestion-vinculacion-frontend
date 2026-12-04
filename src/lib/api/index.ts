@@ -18,6 +18,7 @@ export {
   isAbortError,
 } from "./errors";
 export { request, requestFile } from "./http";
+export { dedupe } from "./inflight";
 export type {
   DownloadFile,
   HttpMethod,

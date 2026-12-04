@@ -7,7 +7,7 @@
  */
 
 import type { User } from "firebase/auth";
-import { request } from "@/lib/api/http";
+import { dedupe, request } from "@/lib/api";
 import type {
   ActivityDTO,
   ActivityListDTO,
@@ -25,36 +25,65 @@ const BASE_PATH = "/activities";
 /** El endpoint de actividades asignadas vive en el módulo `application_call`. */
 const MY_ACTIVITIES_PATH = "/application-call/my-activities";
 
+/** Normaliza un valor de rango a una parte de key estable (`Date` → ISO). */
+function toKeyPart(value?: Date | string): string {
+  if (value === undefined) return "";
+  return value instanceof Date ? value.toISOString() : value;
+}
+
+/**
+ * `GET /activities/` crudo (DTO de lista) con dedup de peticiones en vuelo.
+ *
+ * Es el único punto del frontend hacia el listado: lo usan `fetchActivities`,
+ * `invitations.listActivityDetails` y `application-calls.listActivitySummaries`.
+ * Si la misma consulta (uid + rango) ya está en vuelo, los consumidores se
+ * unen a esa promesa en vez de disparar otra petición (ver
+ * `src/lib/api/inflight.ts` y el README de `activities`).
+ *
+ * `options.signal` se ignora: la promesa es compartida y una cancelación
+ * individual rompería a los demás unidos. TODO(abort) en `inflight.ts`.
+ */
+export function requestActivityList(
+  user: User,
+  { timeMin, timeMax }: ListActivitiesOptions = {},
+): Promise<ActivityListDTO> {
+  const key = `activities:list:${user.uid}:${toKeyPart(timeMin)}:${toKeyPart(timeMax)}`;
+  return dedupe(key, () =>
+    request<ActivityListDTO>(`${BASE_PATH}/`, {
+      user,
+      query: { time_min: timeMin, time_max: timeMax },
+      fallbackMessage: "Error al obtener actividades",
+    }),
+  );
+}
+
 /**
  * Consulta el listado de actividades del rango y lo normaliza a dominio.
  * La baja es lógica: el backend sigue devolviendo las canceladas, se descartan.
  */
 async function fetchActivities(
   user: User,
-  { timeMin, timeMax, signal }: ListActivitiesOptions = {},
+  options: ListActivitiesOptions = {},
 ) {
-  const data = await request<ActivityListDTO>(`${BASE_PATH}/`, {
-    user,
-    signal,
-    query: { time_min: timeMin, time_max: timeMax },
-    fallbackMessage: "Error al obtener actividades",
-  });
+  const data = await requestActivityList(user, options);
 
   return (data?.items ?? [])
     .filter((item) => item.activity_status !== "cancelada")
     .map(toActivity);
 }
 
-/** Asignaciones del laborante (`MyActivityResponse[]`), aún sin cruzar con el detalle. */
-async function fetchMyAssignments(
-  user: User,
-  signal?: AbortSignal,
-): Promise<MyActivityDTO[]> {
-  const data = await request<MyActivityDTO[]>(MY_ACTIVITIES_PATH, {
-    user,
-    signal,
-    fallbackMessage: "Error al obtener tus actividades asignadas",
-  });
+/**
+ * Asignaciones del laborante (`MyActivityResponse[]`), aún sin cruzar con el
+ * detalle. Dedup por uid: `listMine` y `listMineDetailed` comparten la misma
+ * petición cuando coinciden en el tiempo.
+ */
+async function fetchMyAssignments(user: User): Promise<MyActivityDTO[]> {
+  const data = await dedupe(`activities:mine:${user.uid}`, () =>
+    request<MyActivityDTO[]>(MY_ACTIVITIES_PATH, {
+      user,
+      fallbackMessage: "Error al obtener tus actividades asignadas",
+    }),
+  );
 
   return data ?? [];
 }
@@ -70,7 +99,7 @@ async function fetchAssignedActivities(
   options: ListActivitiesOptions = {},
 ): Promise<AssignedActivity[]> {
   const [assignments, activities] = await Promise.all([
-    fetchMyAssignments(user, options?.signal),
+    fetchMyAssignments(user),
     fetchActivities(user, options),
   ]);
 

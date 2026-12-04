@@ -60,7 +60,9 @@ El endpoint ya filtra por perfil (convocatoria abierta, actividad no cancelada
 ni finalizada, carrera habilitada y perfil de laborante aprobado).
 
 Como la vista necesita título, fecha y ubicación, `listAvailable` hace además
-`GET /activities/` y cruza ambos listados por `activity_id` para componer
+`GET /activities/` (vía `requestActivityList`, con dedup compartido con los
+demás consumidores del listado; ver `activities/README.md`, sección «Dedup de
+`GET /activities/`») y cruza ambos listados por `activity_id` para componer
 `activitySummary` en el dominio. Si una actividad no aparece en ese listado, se
 usa un resumen mínimo para no ocultar la convocatoria. El 403 se deja tal como
 lo entrega el backend (perfil no aprobado o rol incorrecto).

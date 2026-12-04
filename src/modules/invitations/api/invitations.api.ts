@@ -10,8 +10,8 @@
  */
 
 import { createLogger, request } from "@/lib/api";
+import { requestActivityList } from "@/modules/activities/api";
 import type { User } from "firebase/auth";
-import type { ActivityListDTO } from "@/modules/activities/api/activities.dto";
 import type {
   InvitationCreateDTO,
   InvitationDTO,
@@ -25,7 +25,6 @@ import type { InvitationsApi } from "./invitations.types";
  * en `application-call` y `activities`).
  */
 const BASE_PATH = "/application-call/invitations";
-const ACTIVITIES_PATH = "/activities/";
 
 const logger = createLogger("invitations");
 
@@ -33,17 +32,15 @@ const logger = createLogger("invitations");
  * Detalles de actividad (`title`/`location`) para enriquecer las invitaciones.
  *
  * El listado de invitaciones no trae esos campos, así que se cruzan con
- * `GET /activities/`. Si el cruce falla, la vista sigue siendo útil con el
- * fallback ("Actividad"), por eso el error solo se registra.
+ * `GET /activities/` vía `requestActivityList` (dedup compartido con los demás
+ * consumidores del listado). Si el cruce falla, la vista sigue siendo útil con
+ * el fallback ("Actividad"), por eso el error solo se registra.
  */
 async function listActivityDetails(
   user: User,
 ): Promise<Map<string, { title: string; location: string | null }>> {
   try {
-    const data = await request<ActivityListDTO>(ACTIVITIES_PATH, {
-      user,
-      fallbackMessage: "No se pudieron cargar las actividades invitadas",
-    });
+    const data = await requestActivityList(user);
 
     return new Map(
       (data?.items ?? []).map((item) => [
