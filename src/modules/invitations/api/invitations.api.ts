@@ -9,7 +9,7 @@
  * `@/lib/api`.
  */
 
-import { createLogger, request } from "@/lib/api";
+import { createLogger, isAbortError, request } from "@/lib/api";
 import { requestActivityList } from "@/modules/activities/api";
 import type { User } from "firebase/auth";
 import type {
@@ -34,13 +34,15 @@ const logger = createLogger("invitations");
  * El listado de invitaciones no trae esos campos, así que se cruzan con
  * `GET /activities/` vía `requestActivityList` (dedup compartido con los demás
  * consumidores del listado). Si el cruce falla, la vista sigue siendo útil con
- * el fallback ("Actividad"), por eso el error solo se registra.
+ * el fallback ("Actividad"), por eso el error solo se registra. Una
+ * cancelación (`AbortError`) sí se propaga: no es un fallo del cruce.
  */
 async function listActivityDetails(
   user: User,
+  signal?: AbortSignal,
 ): Promise<Map<string, { title: string; location: string | null }>> {
   try {
-    const data = await requestActivityList(user);
+    const data = await requestActivityList(user, { signal });
 
     return new Map(
       (data?.items ?? []).map((item) => [
@@ -49,6 +51,7 @@ async function listActivityDetails(
       ]),
     );
   } catch (err: unknown) {
+    if (isAbortError(err)) throw err;
     logger.warn(
       "No se pudo cruzar invitaciones con /activities/",
       err instanceof Error ? err.message : "error desconocido",
@@ -80,16 +83,17 @@ export const invitationsHttpApi: InvitationsApi = {
     return (data ?? []).map(toInvitation);
   },
 
-  async listMine(user) {
+  async listMine(user, signal) {
     const [data, details] = await Promise.all([
       request<InvitationDTO[]>(`${BASE_PATH}/me`, {
         user,
+        signal,
         errorMessages: {
           403: "Tu perfil de laborante debe estar aprobado para ver invitaciones.",
         },
         fallbackMessage: "No se pudieron cargar tus invitaciones",
       }),
-      listActivityDetails(user),
+      listActivityDetails(user, signal),
     ]);
 
     return (data ?? []).map((dto) => {

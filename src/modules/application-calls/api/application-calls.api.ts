@@ -8,7 +8,7 @@
  * en `@/lib/api`.
  */
 
-import { createLogger, request } from "@/lib/api";
+import { createLogger, isAbortError, request } from "@/lib/api";
 import { requestActivityList } from "@/modules/activities/api";
 import type { User } from "firebase/auth";
 import type {
@@ -46,13 +46,15 @@ const logger = createLogger("application-calls");
  * `GET /available` no incluye el resumen de la actividad: solo `activity_id`.
  * Se cruza con `GET /activities/` vía `requestActivityList` (dedup compartido
  * con los demás consumidores del listado) para que la vista del laborante
- * tenga título, fecha y ubicación sin una petición por convocatoria.
+ * tenga título, fecha y ubicación sin una petición por convocatoria. Una
+ * cancelación (`AbortError`) sí se propaga: no es un fallo del cruce.
  */
 async function listActivitySummaries(
   user: User,
+  signal?: AbortSignal,
 ): Promise<Map<string, ActivitySummary>> {
   try {
-    const data = await requestActivityList(user);
+    const data = await requestActivityList(user, { signal });
 
     return new Map(
       (data?.items ?? []).map((item) => [
@@ -61,6 +63,7 @@ async function listActivitySummaries(
       ]),
     );
   } catch (err: unknown) {
+    if (isAbortError(err)) throw err;
     // El listado de convocatorias sigue siendo útil aunque falle el cruce.
     logger.warn(
       "No se pudo cruzar /available con /activities/",
@@ -114,9 +117,10 @@ async function applyHttp(
 }
 
 export const applicationCallsHttpApi: ApplicationCallsApi = {
-  async listAll(user) {
+  async listAll(user, signal) {
     const data = await request<ApplicationCallDTO[]>(`${BASE_PATH}/`, {
       user,
+      signal,
       errorMessages: {
         403: "Acceso denegado: solo los coordinadores pueden listar convocatorias.",
       },
@@ -147,13 +151,14 @@ export const applicationCallsHttpApi: ApplicationCallsApi = {
     return toApplicationCall(dto);
   },
 
-  async listAvailable(user) {
+  async listAvailable(user, signal) {
     const [data, summaries] = await Promise.all([
       request<AvailableApplicationCallDTO[]>(`${BASE_PATH}/available`, {
         user,
+        signal,
         fallbackMessage: "No se pudieron cargar las convocatorias disponibles",
       }),
-      listActivitySummaries(user),
+      listActivitySummaries(user, signal),
     ]);
 
     return (data ?? []).map((dto) =>

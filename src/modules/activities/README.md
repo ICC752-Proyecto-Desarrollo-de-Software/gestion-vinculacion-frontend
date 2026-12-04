@@ -34,7 +34,7 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
   editar/eliminar en una vista se refleja en calendario y `/actividades` sin
   recargar la página.
 
-## Dedup de `GET /activities/` (protección de carga)
+## Dedup y abort de `GET /activities/` (protección de carga)
 
 Cada `GET /activities/` dispara en el backend la sincronización con Google
 Calendar, así que una ráfaga de peticiones idénticas lo satura (síntoma
@@ -46,6 +46,8 @@ disparaba la suya:
   `listActivitySummaries`) y `useActivities`.
 - El evento `vct:activities:changed` re-lanzaba **N** (una por instancia
   montada de `useActivities`: calendario, dashboards, asistencia, invitaciones).
+- Cambiar rápido de secciones dejaba peticiones huérfanas en vuelo, sin
+  cancelarlas.
 
 `requestActivityList()` (`api/activities.api.ts`) centraliza el listado crudo
 (`ActivityListDTO`) y lo pasa por `dedupe()` (`src/lib/api/inflight.ts`): si la
@@ -58,9 +60,24 @@ Los cruces de `invitations` y `application-calls` entran por
 `requestActivityList`, de modo que en `/convocatorias` los tres consumidores
 comparten **una sola** petición.
 
-> **TODO(abort)**: el dedup evita duplicados mientras la petición está en
-> vuelo, pero desmontar una sección no cancela la suya. Pendiente refcount +
-> `AbortSignal` por consumidor en `dedupe()` (ver `src/lib/api/inflight.ts`).
+### Abort al desmontar (refcount por consumidor)
+
+`dedupe()` acepta un `AbortSignal` por consumidor (el de cada hook, que se
+dispara en el cleanup del `useEffect`). La petición real solo se cancela cuando
+**todos** los consumidores la abandonan (refcount en 0), de modo que:
+
+- desmontar una sección cancela su petición **sin romper** a las demás que
+  comparten la misma promesa;
+- un consumidor sin `signal` mantiene viva la petición (no puede cancelar);
+- al cancelarse el último se aborta el `fetch` y se retira la key de inmediato,
+  para que nadie más se una a una petición ya cancelada;
+- un consumidor que llega ya cancelado se rechaza al instante (`AbortError`),
+  sin unirse ni disparar nada.
+
+Los hooks `useActivities`, `useMyInvitations`, `useApplicationCalls` y
+`useActivityHistory` crean un `AbortController` por consulta, cancelan la
+anterior, ignoran los `AbortError` en el `catch` (no son fallos) y abortan en
+el cleanup del efecto.
 
 ## Edición y eliminación
 

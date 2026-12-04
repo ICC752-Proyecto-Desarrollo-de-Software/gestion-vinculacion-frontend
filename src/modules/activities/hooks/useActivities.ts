@@ -13,7 +13,8 @@
  * @example
  * const { activities, loading, error, createActivity } = useActivities(monthWindow(date));
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { isAbortError } from "@/lib/api";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { activitiesApi } from "../api";
 import {
@@ -64,30 +65,47 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const abortRef = useRef<AbortController | null>(null);
+
   const fetchActivities = useCallback(async () => {
     if (!user) {
       setLoading(false);
       return;
     }
+    // Cancela la consulta anterior (p. ej. al cambiar de rango o desmontar).
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const backendEvents = onlyMine
-        ? await activitiesApi.listMine(user, { timeMin, timeMax })
-        : await activitiesApi.list(user, { timeMin, timeMax });
-      setActivities(backendEvents);
+        ? await activitiesApi.listMine(user, {
+            timeMin,
+            timeMax,
+            signal: controller.signal,
+          })
+        : await activitiesApi.list(user, {
+            timeMin,
+            timeMax,
+            signal: controller.signal,
+          });
+      if (!controller.signal.aborted) setActivities(backendEvents);
     } catch (err: unknown) {
+      if (isAbortError(err) || controller.signal.aborted) return;
       console.error("Error al cargar actividades:", err);
       const msg =
         err instanceof Error ? err.message : "No se pudieron cargar las actividades.";
       setError(msg);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [user, onlyMine, timeMin, timeMax]);
 
   useEffect(() => {
     void fetchActivities();
+    return () => abortRef.current?.abort();
   }, [fetchActivities]);
 
   // Sincroniza las demás instancias del hook (calendario, detalle, /actividades)

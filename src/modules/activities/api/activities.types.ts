@@ -9,9 +9,10 @@ export interface ListActivitiesOptions {
   timeMin?: Date | string;
   timeMax?: Date | string;
   /**
-   * Actualmente se ignora en los listados: la petición es compartida entre
-   * consumidores (dedup) y una cancelación individual rompería a los demás.
-   * TODO(abort): ver `src/lib/api/inflight.ts`.
+   * Permite cancelar la petición (p. ej. el `signal` que entrega TanStack
+   * Query o el de un `AbortController` al desmontar). En los listados con
+   * dedup, cancela solo cuando se suelta el último consumidor
+   * (ver `src/lib/api/inflight.ts`).
    */
   signal?: AbortSignal;
 }

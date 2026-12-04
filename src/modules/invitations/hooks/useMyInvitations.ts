@@ -12,6 +12,7 @@
  * Sin sesión no consulta nada (útil en pantallas compartidas entre roles).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isAbortError } from "@/lib/api";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { invitationsApi } from "../api";
 import type { Invitation, InvitationAnswer } from "../api";
@@ -43,6 +44,8 @@ export function useMyInvitations(): UseMyInvitationsResult {
     invitationsRef.current = invitations;
   }, [invitations]);
 
+  const abortRef = useRef<AbortController | null>(null);
+
   const fetchMine = useCallback(async () => {
     if (!user) {
       setInvitations([]);
@@ -51,23 +54,30 @@ export function useMyInvitations(): UseMyInvitationsResult {
       return;
     }
 
+    // Cancela la consulta anterior (p. ej. al desmontar o re-consultar).
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
-      const data = await invitationsApi.listMine(user);
-      setInvitations(data);
+      const data = await invitationsApi.listMine(user, controller.signal);
+      if (!controller.signal.aborted) setInvitations(data);
     } catch (err: unknown) {
+      if (isAbortError(err) || controller.signal.aborted) return;
       console.error("Error al cargar invitaciones:", err);
       setError(
         err instanceof Error ? err.message : "No se pudieron cargar tus invitaciones.",
       );
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
     void fetchMine();
+    return () => abortRef.current?.abort();
   }, [fetchMine]);
 
   const refresh = useCallback(async () => {

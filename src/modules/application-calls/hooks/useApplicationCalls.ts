@@ -28,6 +28,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isAbortError } from "@/lib/api";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { applicationCallsApi } from "../api";
 import { callResponsesStorage, resolveMyStatus } from "../lib/call-responses.storage";
@@ -70,6 +71,8 @@ export function useApplicationCalls(
     callsRef.current = calls;
   }, [calls]);
 
+  const abortRef = useRef<AbortController | null>(null);
+
   const fetchCalls = useCallback(async () => {
     if (!user || !resolvedScope) {
       setCalls([]);
@@ -78,13 +81,20 @@ export function useApplicationCalls(
       return;
     }
 
+    // Cancela la consulta anterior (p. ej. al cambiar de scope o desmontar).
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const data =
         resolvedScope === "coordinador"
-          ? await applicationCallsApi.listAll(user)
-          : await applicationCallsApi.listAvailable(user);
+          ? await applicationCallsApi.listAll(user, controller.signal)
+          : await applicationCallsApi.listAvailable(user, controller.signal);
+
+      if (controller.signal.aborted) return;
 
       const merged =
         resolvedScope === "laborante"
@@ -93,17 +103,19 @@ export function useApplicationCalls(
 
       setCalls(merged);
     } catch (err: unknown) {
+      if (isAbortError(err) || controller.signal.aborted) return;
       console.error("Error al cargar convocatorias:", err);
       const msg =
         err instanceof Error ? err.message : "No se pudieron cargar las convocatorias.";
       setError(msg);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [user, resolvedScope]);
 
   useEffect(() => {
     void fetchCalls();
+    return () => abortRef.current?.abort();
   }, [fetchCalls]);
 
   const refresh = useCallback(async () => {

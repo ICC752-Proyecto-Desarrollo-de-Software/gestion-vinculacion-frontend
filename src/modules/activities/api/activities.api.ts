@@ -40,20 +40,25 @@ function toKeyPart(value?: Date | string): string {
  * unen a esa promesa en vez de disparar otra petición (ver
  * `src/lib/api/inflight.ts` y el README de `activities`).
  *
- * `options.signal` se ignora: la promesa es compartida y una cancelación
- * individual rompería a los demás unidos. TODO(abort) en `inflight.ts`.
+ * `options.signal` cancela la petición **solo cuando se suelta el último
+ * consumidor** (refcount en `dedupe`): cancelar de forma individual no rompe
+ * a los demás unidos a la misma promesa.
  */
 export function requestActivityList(
   user: User,
-  { timeMin, timeMax }: ListActivitiesOptions = {},
+  { timeMin, timeMax, signal }: ListActivitiesOptions = {},
 ): Promise<ActivityListDTO> {
   const key = `activities:list:${user.uid}:${toKeyPart(timeMin)}:${toKeyPart(timeMax)}`;
-  return dedupe(key, () =>
-    request<ActivityListDTO>(`${BASE_PATH}/`, {
-      user,
-      query: { time_min: timeMin, time_max: timeMax },
-      fallbackMessage: "Error al obtener actividades",
-    }),
+  return dedupe(
+    key,
+    (shared) =>
+      request<ActivityListDTO>(`${BASE_PATH}/`, {
+        user,
+        signal: shared,
+        query: { time_min: timeMin, time_max: timeMax },
+        fallbackMessage: "Error al obtener actividades",
+      }),
+    signal,
   );
 }
 
@@ -75,14 +80,22 @@ async function fetchActivities(
 /**
  * Asignaciones del laborante (`MyActivityResponse[]`), aún sin cruzar con el
  * detalle. Dedup por uid: `listMine` y `listMineDetailed` comparten la misma
- * petición cuando coinciden en el tiempo.
+ * petición cuando coinciden en el tiempo. `signal` cancela solo si es el
+ * último consumidor (ver `inflight.ts`).
  */
-async function fetchMyAssignments(user: User): Promise<MyActivityDTO[]> {
-  const data = await dedupe(`activities:mine:${user.uid}`, () =>
-    request<MyActivityDTO[]>(MY_ACTIVITIES_PATH, {
-      user,
-      fallbackMessage: "Error al obtener tus actividades asignadas",
-    }),
+async function fetchMyAssignments(
+  user: User,
+  signal?: AbortSignal,
+): Promise<MyActivityDTO[]> {
+  const data = await dedupe(
+    `activities:mine:${user.uid}`,
+    (shared) =>
+      request<MyActivityDTO[]>(MY_ACTIVITIES_PATH, {
+        user,
+        signal: shared,
+        fallbackMessage: "Error al obtener tus actividades asignadas",
+      }),
+    signal,
   );
 
   return data ?? [];
@@ -99,7 +112,7 @@ async function fetchAssignedActivities(
   options: ListActivitiesOptions = {},
 ): Promise<AssignedActivity[]> {
   const [assignments, activities] = await Promise.all([
-    fetchMyAssignments(user),
+    fetchMyAssignments(user, options?.signal),
     fetchActivities(user, options),
   ]);
 
