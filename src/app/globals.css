@@ -3,7 +3,7 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #faf9f9;
+  --color-bg: #f1eff8;
 
   --color-surface: #fff;
   --color-surface-muted: #e1e3e1;
@@ -22,8 +22,8 @@
   --color-text-warning: #805000;
   --color-text-success: #087f55;
 
-  --color-control: #ebebeb;
-  --color-control-focus: #dfdddd;
+  --color-control: #e3e3e9;
+  --color-control-focus: #d9d9e1;
 
   --color-brand: #005092;
 
@@ -43,9 +43,9 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #1d1f1f;
+  --color-bg: #131414;
 
-  --color-surface: #161717;
+  --color-surface: #1d1f1f;
   --color-surface-muted: #2e2e2e;
   --color-surface-info: #203b60;
   --color-surface-danger: #492629;
@@ -60,7 +60,7 @@
   --color-text-warning: #ffdb85;
   --color-text-success: #65e6ae;
 
-  --color-control: #272727;
+  --color-control: #2f2f2f;
   --color-control-focus: #3d3d3d;
 
   --color-brand: #1870B8;

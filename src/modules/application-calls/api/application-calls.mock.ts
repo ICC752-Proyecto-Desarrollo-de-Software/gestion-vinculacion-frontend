@@ -157,7 +157,8 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
         call_created_at: new Date(Date.now() - 86_400_000).toISOString(),
         degree_ids: [], // todas las carreras
         // Canónico: una convocatoria abierta solo tiene aceptada/rechazada.
-        counts: countsOf({ aceptada: 8, rechazada: 2 }),
+        // 14 postulados en total: lista larga para el modal del coordinador.
+        counts: countsOf({ aceptada: 12, rechazada: 2 }),
       },
       myApplicationStatus: "aceptada",
     },
@@ -402,6 +403,49 @@ export function createApplicationCallsMockApi(): ApplicationCallsApi {
       staffName: "Daniela Bravo",
       staffEmail: "daniela.bravo@ufromail.cl",
       degreeName: "Ingeniería Civil Eléctrica",
+    },
+    // Cuatro aceptadas más (211–214): llevan la convocatoria 2 a 14
+    // postulados, para probar la lista larga del modal y la paginación de
+    // asistentes en `ActivityDetail` (los 14 correos calzan con el mock-2).
+    {
+      idApplication: 211,
+      idCall: 2,
+      staffId: 101,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 14 * 3_600_000).toISOString(),
+      staffName: "Rafael Ortiz",
+      staffEmail: "rafael.ortiz@ufromail.cl",
+      degreeName: "Ingeniería Comercial",
+    },
+    {
+      idApplication: 212,
+      idCall: 2,
+      staffId: 102,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 9 * 3_600_000).toISOString(),
+      staffName: "Trinidad Álvarez",
+      staffEmail: "trinidad.alvarez@ufromail.cl",
+      degreeName: "Arquitectura",
+    },
+    {
+      idApplication: 213,
+      idCall: 2,
+      staffId: 103,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 5 * 3_600_000).toISOString(),
+      staffName: "Antonio Bustos",
+      staffEmail: "antonio.bustos@ufromail.cl",
+      degreeName: "Ingeniería Civil",
+    },
+    {
+      idApplication: 214,
+      idCall: 2,
+      staffId: 104,
+      status: "aceptada",
+      respondedAt: new Date(Date.now() - 1 * 3_600_000).toISOString(),
+      staffName: "Catalina Muñoz",
+      staffEmail: "catalina.munoz@ufromail.cl",
+      degreeName: "Odontología",
     },
     // Convocatoria 3 (mock-3: Cerrada)
     {

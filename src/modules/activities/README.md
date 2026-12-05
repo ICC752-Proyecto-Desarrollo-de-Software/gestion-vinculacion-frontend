@@ -86,9 +86,13 @@ el cleanup del efecto.
   color). El botón final es «Guardar cambios». El envío queda bloqueado con
   `useRef` + estado `submitting` desde el primer clic para evitar `POST`/`PATCH`
   duplicados; el botón muestra «Guardando…».
-- **Detalle** (`ActivityDetail`): el coordinador ve «Editar actividad» y
-  «Eliminar actividad» según el periodo. Eliminar pide confirmación, cierra el
-  side sheet y refresca los listados.
+- **Detalle** (`ActivityDetail`): el coordinador ve iconos de editar y
+  eliminar en la **cabecera del side sheet** (junto al ×, portalados desde la
+  ficha vía `useModalHeaderSlot`), según el periodo. Editar ya **no abre un
+  segundo modal**: el body del sheet reemplaza las pestañas por el
+  `ActivityForm` en línea (con «Cancelar»), y los iconos se ocultan mientras
+  dura la edición. Eliminar pide confirmación, cierra el side sheet y refresca
+  los listados.
 - **Listado de asistencia** (`AttendancePanel`, ruta `/actividades`): cada card
   agrega «Editar» y «Eliminar» junto a «Registrar asistencia», respetando las
   mismas capacidades.

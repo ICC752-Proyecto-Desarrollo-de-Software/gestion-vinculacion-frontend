@@ -66,7 +66,26 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       activity_type: "taller_vocacional",
       color: "#2f9e6e",
       activity_hourly_payment: 20000,
-      attendees: ["ana.perez@ufromail.cl", "laborante1@ufromail.cl"],
+      // 14 asistentes = los 12 aceptados de la convocatoria 2 (ver
+      // `application-calls.mock.ts`) + la laborante de sesión (aceptada) +
+      // el coordinador. >10 para probar la paginación de la pestaña
+      // «Asistentes» en `ActivityDetail` (10 por página → 2 páginas).
+      attendees: [
+        "benjamin.araya@ufromail.cl",
+        "fernanda.castro@ufromail.cl",
+        "nicolas.fuentes@ufromail.cl",
+        "javiera.silva@ufromail.cl",
+        "diego.contreras@ufromail.cl",
+        "isidora.vega@ufromail.cl",
+        "sebastian.rojas@ufromail.cl",
+        "florencia.nunez@ufromail.cl",
+        "rafael.ortiz@ufromail.cl",
+        "trinidad.alvarez@ufromail.cl",
+        "antonio.bustos@ufromail.cl",
+        "catalina.munoz@ufromail.cl",
+        "ana.perez@ufromail.cl",
+        "coordinador@ufrontera.cl",
+      ],
     },
     {
       ...base,

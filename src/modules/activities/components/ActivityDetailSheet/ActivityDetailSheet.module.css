@@ -1,7 +1,0 @@
-/* Footer fijo del side sheet: link de Google Calendar. */
-
-.footer__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}

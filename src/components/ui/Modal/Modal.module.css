@@ -107,7 +107,7 @@
   padding: 0;
 }
 
-/* Header fijo: título + botón cerrar (no scrollea con el contenido). */
+/* Header fijo: título + slot de acciones + botón cerrar (no scrollea con el contenido). */
 .ui-dialog__header {
   flex: none;
   display: flex;
@@ -115,6 +115,29 @@
   justify-content: space-between;
   gap: 1rem;
   padding: var(--dialog-header-padding, 1.5rem);
+}
+
+/* Slot de cabecera: los hijos portalan aquí sus controles (ver useModalHeaderSlot).
+   Vacío → invisible, el header queda exactamente como antes (título + ×). */
+.ui-dialog__header-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ui-dialog__header-slot:empty {
+  display: none;
+}
+
+/* Con acciones, el slot empuja todo a la derecha y el × queda pegado a ellas
+   (si no, el margin-left:auto de .ui-dialog__close las separaría).
+   Especificidad (0,3,0) > (0,2,0) de la regla del ×. */
+.ui-dialog__header-slot:not(:empty) {
+  margin-left: auto;
+}
+
+.ui-dialog__header-slot:not(:empty) ~ .ui-dialog__close {
+  margin-left: 0;
 }
 
 .ui-dialog__title {

@@ -8,15 +8,13 @@
  * dashboard monta este componente y lo abre/cierra según el id en contexto.
  *
  * El hook `useActivity` vive **aquí** (una sola consulta por apertura) porque
- * el resultado alimenta a vez el body (ficha) y el footer (link de Google
- * Calendar, que queda fuera del área de scroll).
+ * el resultado alimenta la ficha. El link a Google Calendar (`htmlLink`) se
+ * pinta dentro de la pestaña «Descripción» de `ActivityDetail`, así que el
+ * sheet no tiene footer (y en edición, donde las pestañas se ocultan, tampoco).
  */
-import { ExternalLink } from "lucide-react";
 import SideSheet from "@/components/ui/SideSheet/SideSheet";
 import ActivityDetail from "@/modules/activities/components/ActivityDetail/ActivityDetail";
 import { useActivity } from "@/modules/activities/hooks/useActivity";
-import styles from "./ActivityDetailSheet.module.css";
-import shared from "@/styles/shared.module.css";
 
 interface ActivityDetailSheetProps {
   /** Id de la actividad abierta; `null` cierra el panel. */
@@ -39,27 +37,11 @@ export default function ActivityDetailSheet({
     String(activity.id) !== activityId;
   const isLoading = loading || stale;
 
-  const htmlLink =
-    !isLoading && !error && !notFound ? activity?.htmlLink : undefined;
-
   return (
     <SideSheet
       open={activityId !== null}
       onClose={onClose}
       focusKey={activityId ?? undefined}
-      footer={
-        htmlLink ? (
-          <a
-            href={htmlLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${styles["footer__link"]} ${shared["btn-secondary"]}`}
-          >
-            <ExternalLink size={16} aria-hidden="true" />
-            Ver en Google Calendar
-          </a>
-        ) : undefined
-      }
     >
       {activityId !== null && (
         <ActivityDetail

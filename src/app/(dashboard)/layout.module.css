@@ -32,7 +32,6 @@
 
   /* ================================================================
      CAP GLOBAL DE ANCHO — fuente única para todas las páginas.
-     Ver PLAN_CAP.md y src/app/(dashboard)/README.md §Cap global.
 
      `padding-inline` centrado en vez de `max-width` en este nodo porque
      <main> es el contenedor de scroll: un max-width con margin:auto

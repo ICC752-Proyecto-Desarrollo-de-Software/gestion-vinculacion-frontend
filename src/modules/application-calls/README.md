@@ -94,7 +94,7 @@ y de `closeCall` (aceptadas restantes a `en_espera`, seleccionadas intactas).
 | id_call | Actividad | Estado | `my_status` | Observa |
 |---|---|---|---|---|
 | 1 | `mock-1` (hoy 10:00) | abierta | `null` | Se oculta en la vista laborante al terminar la actividad |
-| 2 | `mock-2` (mañana) | abierta | `aceptada` | Actividad **asignada** al laborante → no aparece como «por postular» |
+| 2 | `mock-2` (mañana) | abierta | `aceptada` | Actividad **asignada** al laborante → no aparece como «por postular». 14 postulados (12 aceptadas, 2 rechazadas) y 14 asistentes en `mock-2` → lista larga en el modal del coordinador y paginación en la pestaña «Asistentes» de `ActivityDetail` |
 | 3 | `mock-3` (+2 d) | cerrada | `seleccionada` | Promoción desde `en_espera` en la UI coordinador |
 | 4 | `mock-4` (+4 d) | cerrada | `rechazada` | — |
 | 5 | `mock-5` (+6 d) | cerrada | `en_espera` | — |
