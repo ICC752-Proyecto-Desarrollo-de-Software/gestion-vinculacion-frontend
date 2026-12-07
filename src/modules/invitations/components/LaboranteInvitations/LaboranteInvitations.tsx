@@ -272,7 +272,7 @@ export default function LaboranteInvitations() {
                 Invitaciones recibidas
               </h2>
               {!loadingInv && !errorInv && (
-                <div className={shared["info-chip"]}>
+                <div className={`${shared["info-chip"]}${invitacionesVigentes.length === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}>
                   <span className={shared["info-chip__count"]}>
                     {invitacionesVigentes.length}
                   </span>
@@ -342,7 +342,7 @@ export default function LaboranteInvitations() {
                 Convocatorias abiertas
               </h2>
               {!loading && !error && (
-                <div className={shared["info-chip"]}>
+                <div className={`${shared["info-chip"]}${abiertasSinAsignar.length === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}>
                   <span className={shared["info-chip__count"]}>
                     {abiertasSinAsignar.length}
                   </span>

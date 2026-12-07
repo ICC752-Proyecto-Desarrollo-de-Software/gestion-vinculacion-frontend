@@ -11,6 +11,7 @@
 
 import { simulateLatency } from "@/lib/api/mock";
 import { ApiError } from "@/lib/api/errors";
+import { MOCK_SESSION_EMAIL, MOCK_SESSION_ROLE } from "@/lib/api/config";
 
 import type { ActivityDTO } from "./activities.dto";
 import { toActivity, toCreateDto, toUpdateDto } from "./activities.mapper";
@@ -25,6 +26,13 @@ const DAY_MS = 24 * HOUR_MS;
 
 const CALENDAR_URL = "https://calendar.google.com";
 
+/**
+ * Email del coordinador en el mock. **Nunca** es asistente: la pestaña
+ * «Asistentes» y la tabla de asistencia derivan ambas de `attendees`, así que
+ * excluirlo aquí mantiene las dos vistas iguales (ver `initialAttendanceState`).
+ */
+const COORDINATOR_EMAIL = "coordinador@ufrontera.cl";
+
 const toMillis = (value: Date | string): number => new Date(value).getTime();
 
 /** Eventos de ejemplo, relativos al momento en que se crea el mock. */
@@ -38,7 +46,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
     activity_status: "programada" as const,
     id_coordinator: 1,
     coordinator_name: "Coordinación VCT",
-    coordinator_email: "coordinador@ufrontera.cl",
+    coordinator_email: COORDINATOR_EMAIL,
     html_link: CALENDAR_URL,
   };
 
@@ -53,7 +61,8 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: todayAt(11, 30),
       activity_type: "charla",
       color: "#3b5bdb",
-      attendees: ["ana.perez@ufromail.cl", "coordinador@ufrontera.cl"],
+      // El coordinador no es asistente (invariante de `attendees`).
+      attendees: ["ana.perez@ufromail.cl"],
     },
     {
       ...base,
@@ -66,10 +75,8 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       activity_type: "taller_vocacional",
       color: "#2f9e6e",
       activity_hourly_payment: 20000,
-      // 14 asistentes = los 12 aceptados de la convocatoria 2 (ver
-      // `application-calls.mock.ts`) + la laborante de sesión (aceptada) +
-      // el coordinador. >10 para probar la paginación de la pestaña
-      // «Asistentes» en `ActivityDetail` (10 por página → 2 páginas).
+      // 13 asistentes: los 12 aceptados de la convocatoria 2 + Ana Pérez.
+      // >10 se conserva para probar la paginación (10 por página).
       attendees: [
         "benjamin.araya@ufromail.cl",
         "fernanda.castro@ufromail.cl",
@@ -84,7 +91,6 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
         "antonio.bustos@ufromail.cl",
         "catalina.munoz@ufromail.cl",
         "ana.perez@ufromail.cl",
-        "coordinador@ufrontera.cl",
       ],
     },
     {
@@ -151,7 +157,7 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       end_datetime: fromNow(DAY_MS + 12 * HOUR_MS + 30 * MINUTE_MS),
       activity_type: "pasantia",
       color: "#e0564a",
-      attendees: ["laborante2@ufromail.cl"],
+      attendees: [],
     },
     {
       ...base,
@@ -290,6 +296,28 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
   ];
 }
 
+const SESSION_ATTENDANCE = new Map<string, boolean | null>([
+  ["mock-6", true],
+  ["mock-8", true],
+  ["mock-9", false],
+  ["mock-11", null],
+]);
+
+/** Normaliza una actividad para que el laborante asignado aparezca en attendees. */
+function normalizeAssignedAttendees(dto: ActivityDTO): ActivityDTO {
+  if (
+    !assignedActivityIds.has(dto.id_activity) ||
+    dto.attendees?.includes(MOCK_SESSION_EMAIL)
+  ) {
+    return dto;
+  }
+
+  return {
+    ...dto,
+    attendees: [...(dto.attendees ?? []), MOCK_SESSION_EMAIL],
+  };
+}
+
 /**
  * Registro compartido de actividades del modo mock.
  *
@@ -318,24 +346,12 @@ const assignedActivityIds = new Set<string>([
   "mock-11",
 ]);
 
-/**
- * Asistencia simulada por actividad asignada (`attended` en el backend):
- * `true` = confirmada, `false` = no asistió, `null` = sin registrar.
- * `mock-11` queda explícita en `null` para observar "pendiente de
- * confirmación" en Historial.
- */
-const assignedAttendance = new Map<string, boolean | null>([
-  ["mock-6", true],
-  ["mock-8", true],
-  ["mock-9", false],
-  ["mock-11", null],
-]);
-
 /** Registra las actividades semilla una sola vez. Idempotente. */
 function ensureSeedsRegistered(): void {
   if (seedsRegistered) return;
   seedsRegistered = true;
-  for (const dto of buildSeedEvents()) {
+  for (const seed of buildSeedEvents()) {
+    const dto = normalizeAssignedAttendees(seed);
     activitiesRegistry.set(dto.id_activity, dto);
   }
 }
@@ -367,11 +383,39 @@ export function isMockAssigned(activityId: string): boolean {
  */
 export function assignMockActivity(activityId: string): void {
   assignedActivityIds.add(activityId);
+  const activity = activitiesRegistry.get(activityId);
+  if (activity) {
+    activitiesRegistry.set(activityId, normalizeAssignedAttendees(activity));
+  }
+}
+
+/**
+ * Estado inicial compartido por Historial y la tabla de asistencia.
+ * - La sesión usa los overrides de fixtures indicados; las demás asignadas quedan pendientes.
+ * - Los demás asistentes usan un patrón estable por su índice en attendees.
+ */
+export function initialAttendanceState(
+  activityId: string,
+  email: string,
+): boolean | null {
+  if (email === MOCK_SESSION_EMAIL) {
+    if (SESSION_ATTENDANCE.has(activityId)) {
+      return SESSION_ATTENDANCE.get(activityId) ?? null;
+    }
+    return assignedActivityIds.has(activityId) ? null : null;
+  }
+
+  const activity = getMockActivity(activityId);
+  const attendees = activity?.attendees ?? [];
+  const index = attendees.findIndex((attendee) => attendee === email);
+  if (index < 0) return null;
+
+  return [true, false, null][index % 3] ?? null;
 }
 
 export function createActivitiesMockApi(): ActivitiesApi {
   ensureSeedsRegistered();
-  let store = buildSeedEvents();
+  let store = buildSeedEvents().map(normalizeAssignedAttendees);
   let sequence = store.length;
 
   /** Actividades asignadas al laborante mock, con el mismo filtro de rango que `list`. */
@@ -380,6 +424,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
     await simulateLatency(300);
 
     let items = store.filter((e) => assignedActivityIds.has(e.id_activity));
+    items = items.map(normalizeAssignedAttendees);
 
     if (timeMin) {
       const min = toMillis(timeMin);
@@ -415,7 +460,7 @@ export function createActivitiesMockApi(): ActivitiesApi {
 
       items.sort((a, b) => toMillis(a.start_datetime) - toMillis(b.start_datetime));
 
-      // La baja es lógica: el backend sigue devoliendo las canceladas.
+      // La baja es lógica: el backend sigue devolviendo las canceladas.
       return items
         .filter((e) => e.activity_status !== "cancelada")
         .map(toActivity);
@@ -428,12 +473,10 @@ export function createActivitiesMockApi(): ActivitiesApi {
     async listMineDetailed(_user, options) {
       const activities = await listAssigned(options);
 
-      // El mock sí registra asistencia (ver `assignedAttendance`); el resto de
-      // las asignadas quedan "sin registrar" (`null`), como en el backend.
       return activities.map((activity) => ({
         activity,
         attended: activity.id !== undefined
-          ? (assignedAttendance.get(String(activity.id)) ?? null)
+          ? initialAttendanceState(String(activity.id), MOCK_SESSION_EMAIL)
           : null,
         // El mock no guarda cuándo se asignó: se reutiliza el inicio.
         assignedAt: activity.start,
@@ -457,6 +500,14 @@ export function createActivitiesMockApi(): ActivitiesApi {
       await simulateLatency(400);
 
       const payload = toCreateDto(event, currentUserEmail);
+      const creatorEmail = currentUserEmail ?? _user.email;
+      const excludedEmails = new Set([COORDINATOR_EMAIL]);
+      if (MOCK_SESSION_ROLE === "coordinador" && creatorEmail) {
+        excludedEmails.add(creatorEmail);
+      }
+      const attendees = (payload.attendees ?? []).filter(
+        (email) => !excludedEmails.has(email),
+      );
 
       const created: ActivityDTO = {
         id_activity: `mock-${++sequence}`,
@@ -470,9 +521,9 @@ export function createActivitiesMockApi(): ActivitiesApi {
         activity_hourly_payment: payload.activity_hourly_payment,
         id_coordinator: 1,
         coordinator_name: "Coordinación VCT",
-        coordinator_email: "coordinador@ufrontera.cl",
+        coordinator_email: COORDINATOR_EMAIL,
         html_link: CALENDAR_URL,
-        attendees: payload.attendees ?? [],
+        attendees,
       };
 
       store.push(created);

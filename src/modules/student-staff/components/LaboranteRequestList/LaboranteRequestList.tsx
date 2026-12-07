@@ -109,7 +109,7 @@ export default function LaboranteRequestList({
         <>
           <header className={styles["request-header"]}>
             <h2 className={styles["request-title"]}>Solicitudes</h2>
-            <div className={`${shared["info-chip"]} ${styles["request-list__info"]}`}>
+            <div className={`${shared["info-chip"]}${items.length === 0 ? ` ${shared["info-chip--muted"]}` : ""} ${styles["request-list__info"]}`}>
               <span className={shared["info-chip__count"]}>
                 {items.length}
               </span>

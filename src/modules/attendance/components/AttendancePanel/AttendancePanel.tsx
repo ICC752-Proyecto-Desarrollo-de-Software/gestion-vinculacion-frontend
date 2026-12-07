@@ -15,7 +15,10 @@ import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import shared from "@/styles/shared.module.css";
 import ActivityFormModal from "@/modules/activities/components/ActivityFormModal/ActivityFormModal";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
-import { formatActivityDate } from "@/modules/activities/lib/date";
+import {
+  formatActivityDate,
+  isActivityFinished,
+} from "@/modules/activities/lib/date";
 import {
   canDeleteActivity,
   canEditActivity,
@@ -107,7 +110,7 @@ export default function AttendancePanel() {
   }, [activities, status, query]);
 
   const handleOpen = (activity: Activity) => {
-    if (activity.id == null) return;
+    if (activity.id == null || !isActivityFinished(activity)) return;
 
     openAttendance(String(activity.id), {
       title: activity.title,
@@ -317,15 +320,17 @@ export default function AttendancePanel() {
                         : "Eliminar"}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
-                    onClick={() => handleOpen(activity)}
-                    disabled={activity.id == null || deletingId !== null}
-                  >
-                    <ClipboardCheck size={16} aria-hidden="true" />
-                    Registrar asistencia
-                  </button>
+                  {isActivityFinished(activity) && (
+                    <button
+                      type="button"
+                      className={`${shared["btn-primary"]} ${shared["btn--sm"]}`}
+                      onClick={() => handleOpen(activity)}
+                      disabled={activity.id == null || deletingId !== null}
+                    >
+                      <ClipboardCheck size={16} aria-hidden="true" />
+                      Registrar asistencia
+                    </button>
+                  )}
                 </div>
               </article>
             );

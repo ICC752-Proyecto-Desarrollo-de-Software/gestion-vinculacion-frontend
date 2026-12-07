@@ -92,7 +92,19 @@ el cleanup del efecto.
   segundo modal**: el body del sheet reemplaza las pestañas por el
   `ActivityForm` en línea (con «Cancelar»), y los iconos se ocultan mientras
   dura la edición. Eliminar pide confirmación, cierra el side sheet y refresca
-  los listados.
+  los listados; si falla, el mensaje queda en `actionError` y se pinta en el
+  contenedor de pestañas (**visible desde cualquier pestaña**). **Registrar
+  asistencia tampoco abre un segundo modal**: el botón vive en la pestaña
+  «Asistentes» (solo para coordinadores) y despliega ahí mismo el
+  `AttendanceForm`, que sustituye a la lista mientras esté abierto. El tag de
+  estado por asistente solo se pinta cuando la asistencia ya cargó (evita el
+  «Pendiente» falso para el laborante, que no consulta ese endpoint).
+
+  El componente es un orquestador: la lógica vive en hooks
+  (`useActivityEdit`, `useActivityDelete`, `useCallForm`,
+  `useEmbeddedAttendance`, `useAttendeesPagination`, `useStaffProfiles`) y el
+  JSX por bloques en `ActivityHeaderActions`, `ConvocatoriaTab` y
+  `attendees/` (`AttendanceToolbar`, `AttendeesList`, `Pagination`).
 - **Listado de asistencia** (`AttendancePanel`, ruta `/actividades`): cada card
   agrega «Editar» y «Eliminar» junto a «Registrar asistencia», respetando las
   mismas capacidades.

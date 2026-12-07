@@ -1,6 +1,7 @@
 "use client";
 
 import shared from "@/styles/shared.module.css";
+import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
 
 import {
   ATTENDANCE_EDITABLE_HOURS_ENABLED,
@@ -21,6 +22,8 @@ export interface AttendanceRowProps {
   /** Duración de la actividad; base de las horas al marcar asistencia. */
   durationHours: number;
   disabled?: boolean;
+  /** Filas en una columna con etiquetas visibles (contenedor angosto). */
+  stacked?: boolean;
   onStatusChange: (status: AttendanceStatus) => void;
   onHoursChange: (hours: number) => void;
   onObservationsChange: (observations: string) => void;
@@ -34,6 +37,7 @@ export default function AttendanceRow({
   value,
   durationHours,
   disabled = false,
+  stacked = false,
   onStatusChange,
   onHoursChange,
   onObservationsChange,
@@ -50,15 +54,25 @@ export default function AttendanceRow({
       : 0;
 
   return (
-    <div className={styles.row}>
-      <div className={styles.person}>
-        <span className={styles.name}>{fullName}</span>
-        <span className={styles.meta}>{record.email}</span>
-        {record.rut && <span className={styles.meta}>RUT {record.rut}</span>}
-      </div>
+    <div
+      className={`${styles.row}${stacked ? ` ${styles["row--stacked"]}` : ""}`}
+    >
+      {stacked ? (
+        <LaboranteIdentity
+          email={record.email}
+          name={record.name}
+          lastname={record.lastname}
+        />
+      ) : (
+        <div className={styles.person}>
+          <span className={styles.name}>{fullName}</span>
+          <span className={styles.meta}>{record.email}</span>
+          {record.rut && <span className={styles.meta}>RUT {record.rut}</span>}
+        </div>
+      )}
 
       <div className={styles.field}>
-        <span className={styles.label}>Asistencia</span>
+        {!stacked && <span className={styles.label}>Asistencia</span>}
         <AttendanceStatusControl
           value={value.status}
           onChange={onStatusChange}
@@ -67,26 +81,28 @@ export default function AttendanceRow({
         />
       </div>
 
-      <div className={styles.field}>
-        <span className={styles.label}>Horas</span>
-        {ATTENDANCE_EDITABLE_HOURS_ENABLED ? (
-          <input
-            type="number"
-            className={`${shared.input} ${styles.hoursInput}`}
-            aria-label={`Horas trabajadas de ${fullName}`}
-            min={0}
-            step={0.25}
-            value={displayHours}
-            disabled={disabled}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              onHoursChange(Number.isFinite(next) && next >= 0 ? next : 0);
-            }}
-          />
-        ) : (
-          <span className={styles.hours}>{formatHours(displayHours)}</span>
-        )}
-      </div>
+      {!stacked && (
+        <div className={styles.field}>
+          <span className={styles.label}>Horas</span>
+          {ATTENDANCE_EDITABLE_HOURS_ENABLED ? (
+            <input
+              type="number"
+              className={`${shared.input} ${styles.hoursInput}`}
+              aria-label={`Horas trabajadas de ${fullName}`}
+              min={0}
+              step={0.25}
+              value={displayHours}
+              disabled={disabled}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                onHoursChange(Number.isFinite(next) && next >= 0 ? next : 0);
+              }}
+            />
+          ) : (
+            <span className={styles.hours}>{formatHours(displayHours)}</span>
+          )}
+        </div>
+      )}
 
       {ATTENDANCE_OBSERVATIONS_ENABLED && (
         <div className={styles.field}>

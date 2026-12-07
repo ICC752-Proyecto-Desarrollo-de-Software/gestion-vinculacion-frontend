@@ -9,8 +9,16 @@ import type {
   ActivityAttendance,
   AttendanceDraftValue,
   AttendanceRecord,
+  AttendanceStatus,
   AttendanceUpdate,
 } from "../types/attendance";
+
+/** Texto visible de cada estado de asistencia (compartido por toda la UI). */
+export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
+  pending: "Pendiente",
+  attended: "Asistió",
+  absent: "No asistió",
+};
 
 export interface AttendanceTotals {
   totalAssigned: number;

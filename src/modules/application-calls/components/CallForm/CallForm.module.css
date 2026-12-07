@@ -6,7 +6,7 @@
   width: 100%;
   cursor: pointer;
   font-weight: 600;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   padding: .5rem 0;
 }
 
