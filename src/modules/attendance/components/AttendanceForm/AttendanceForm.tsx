@@ -3,9 +3,8 @@
 /**
  * Formulario de registro de asistencia por actividad.
  *
- * Es el contenido compartido entre el `<dialog>` de `AttendanceModal` (panel
- * `/actividades`) y la pestaña «Asistentes» del detalle de actividad, donde va
- * embebido sin segundo modal.
+ * Es el contenido que va embebido en la pestaña «Asistentes» del detalle
+ * de actividad, sin segundo modal.
  *
  * - `AttendanceFormBody`: avisos, resumen, estado vacío y tabla de filas.
  * - `AttendanceFormActions`: mensaje de éxito/error + Cancelar / Guardar.

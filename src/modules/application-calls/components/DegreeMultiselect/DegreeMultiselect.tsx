@@ -21,7 +21,7 @@
  * Los datos salen de `useAcademicCatalog` (catálogo compartido con el
  * onboarding y el formulario de actividad, con caché por sesión).
  * No renderiza `<form>`: se usa dentro de uno (ActivityForm /
- * ConvocatoriaFormModal), por lo que los toggles son `type="button"`.
+ * CallForm), por lo que los toggles son `type="button"`.
  */
 
 import { useState } from "react";

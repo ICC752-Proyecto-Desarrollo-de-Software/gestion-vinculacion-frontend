@@ -66,7 +66,7 @@ export default function PaymentReportTable({
         <p className={styles.emptyText}>
           No hay actividades con asistencia confirmada en este periodo.
         </p>
-        <Link className={styles.emptyLink} href="/actividades">
+        <Link className={styles.emptyLink} href="/linea-tiempo">
           Revisar actividades
         </Link>
       </div>

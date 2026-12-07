@@ -5,7 +5,7 @@
  *
  * Extraída de la pestaña «Asistentes» de `ActivityDetail` con interfaz
  * agnóstica para poder reutilizarla en otros listados que paginen en el
- * cliente (p. ej. `AttendancePanel`).
+ * cliente.
  */
 import { ChevronLeft, ChevronRight } from "lucide-react";
 

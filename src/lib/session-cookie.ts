@@ -24,11 +24,3 @@ export function clearSessionCookie(): void {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${SESSION_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secure}`;
 }
-
-export function hasSessionCookie(): boolean {
-  if (typeof document === "undefined") return false;
-
-  return document.cookie
-    .split(";")
-    .some((cookie) => cookie.trim().startsWith(`${SESSION_COOKIE_NAME}=`));
-}

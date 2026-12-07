@@ -1,10 +1,10 @@
 /* Contenido del formulario de asistencia.
-   Estilos migrados desde AttendanceModal.module.css: el contenido ahora vive
-   con su componente y tanto el <dialog> del modal como la versión embebida en
-   la pestaña «Asistentes» los importan desde aquí. */
+   Estilos migrados desde AttendanceModal.module.css (modal retirado): el
+   contenido vive con su componente y lo importa la versión embebida en
+   la pestaña «Asistentes». */
 
-/* Versión embebida (detalle de actividad): sustituye al <dialog>, así que
-   aporta aquí la tipografía base que en el modal declara `.dialog`. */
+/* Versión embebida (detalle de actividad): aporta aquí la tipografía base
+   que en su momento declaraba el `<dialog>` del modal. */
 .form {
   display: flex;
   flex-direction: column;

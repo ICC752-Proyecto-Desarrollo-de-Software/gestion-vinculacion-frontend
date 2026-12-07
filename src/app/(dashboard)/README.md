@@ -138,7 +138,7 @@ Calendario usa el **mismo cap** que el resto (sin excepción): mes ≈ 214px
 por celda a 1500px ≈ 205px a 1920px — regresión nula. Si en QA visual
 quedara apretado, mecanismo de reserva: atributo `data-content="wide"` en
 la raíz de la página + `:has()` en el layout para subir
-`--content-max-width` (documentado en `PLAN_CAP.md`, no implementado).
+`--content-max-width`.
 
 ## Checklist al tocar anchos
 

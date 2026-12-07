@@ -1,7 +1,7 @@
 # Módulo `activities` (Actividades)
 
 Dominio de actividades de vinculación. Expone la API, los hooks y los
-componentes que consumen el calendario, el detalle lateral y `/actividades`.
+componentes que consumen el calendario y el detalle lateral.
 
 ## Endpoints usados (reales)
 
@@ -31,7 +31,7 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
 - `hooks/useActivity.ts` — detalle individual para el side sheet.
 - `lib/events.ts` — evento `vct:activities:changed`. Todas las instancias de
   `useActivities` se suscriben y vuelven a consultar el listado, de modo que
-  editar/eliminar en una vista se refleja en calendario y `/actividades` sin
+  editar/eliminar en una vista se refleja en calendario y detalle sin
   recargar la página.
 
 ## Dedup y abort de `GET /activities/` (protección de carga)
@@ -105,9 +105,6 @@ el cleanup del efecto.
   `useEmbeddedAttendance`, `useAttendeesPagination`, `useStaffProfiles`) y el
   JSX por bloques en `ActivityHeaderActions`, `ConvocatoriaTab` y
   `attendees/` (`AttendanceToolbar`, `AttendeesList`, `Pagination`).
-- **Listado de asistencia** (`AttendancePanel`, ruta `/actividades`): cada card
-  agrega «Editar» y «Eliminar» junto a «Registrar asistencia», respetando las
-  mismas capacidades.
 - **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras
   se pueden editar y eliminar; las que están en curso se pueden editar pero no
   eliminar; las pasadas (incluidas las `finalizada`) no se editan ni eliminan.

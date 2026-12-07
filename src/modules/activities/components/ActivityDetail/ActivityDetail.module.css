@@ -1,4 +1,4 @@
-/* Ficha de detalle de actividad (/actividades/[id]) */
+/* Ficha de detalle de actividad (embebida en el side sheet) */
 
 .detail {
   display: flex;

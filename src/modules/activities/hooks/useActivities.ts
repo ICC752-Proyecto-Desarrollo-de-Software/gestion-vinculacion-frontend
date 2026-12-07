@@ -108,7 +108,7 @@ export function useActivities(range?: ActivitiesRange): UseActivitiesResult {
     return () => abortRef.current?.abort();
   }, [fetchActivities]);
 
-  // Sincroniza las demás instancias del hook (calendario, detalle, /actividades)
+  // Sincroniza las demás instancias del hook (calendario y detalle)
   // después de crear, editar o eliminar una actividad.
   useEffect(
     () => subscribeActivitiesChanged(() => void fetchActivities()),

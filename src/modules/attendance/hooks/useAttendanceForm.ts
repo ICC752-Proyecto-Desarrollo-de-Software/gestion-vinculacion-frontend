@@ -3,10 +3,9 @@
 /**
  * Lógica del formulario de registro de asistencia por actividad.
  *
- * Concentra todo el estado que antes vivía en `AttendanceModal` (borrador
- * editable, totales, updates y guardado) para que el mismo formulario sirva
- * tanto en el `<dialog>` del modal como embebido en la pestaña «Asistentes»
- * del detalle de actividad.
+ * Concentra el estado del formulario (borrador editable, totales, updates y
+ * guardado) que vive embebido en la pestaña «Asistentes» del detalle de
+ * actividad.
  *
  * `onDirtyChange` avisa al caller cada vez que hay cambios sin guardar: así
  * quien desmonta el formulario (cambio de pestaña/actividad) puede pedir
