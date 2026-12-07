@@ -41,11 +41,11 @@
   min-width: 0;
 }
 
-/* Desktop: main content gets 2/3, sidebar gets 1/3 (ratio explícito,
-   sin ancho fijo: ambos tracks crecen proporcionalmente) */
+/* Desktop: main flexible (absorbe todo el crecimiento por zoom-out, colapso
+   del sidebar o pantalla ancha), columna lateral con ancho fijo en rem. */
 @media (min-width: 1280px) {
   .dashboard__grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 22rem;
   }
 }
 

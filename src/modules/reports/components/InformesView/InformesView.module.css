@@ -185,7 +185,9 @@
 
 @media (min-width: 1280px) {
   .contentGrid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    /* Main flexible (absorbe todo el crecimiento), columna lateral con
+       ancho fijo en rem: solo el main se redimensiona. */
+    grid-template-columns: minmax(0, 1fr) 22rem;
   }
 
   .sidebar {
