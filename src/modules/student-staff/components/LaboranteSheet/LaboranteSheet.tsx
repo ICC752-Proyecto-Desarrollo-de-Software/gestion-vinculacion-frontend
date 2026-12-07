@@ -17,8 +17,11 @@
  *    `InviteLaborantes`) con una ventana de 5 minutos desde el momento en
  *    que se abrió el sheet.
  *
- * Solo lectura: sin acciones en el footer (cierra con Escape/backdrop/botón
- * que aporta el `Modal` subyacente al `SideSheet`).
+ * Solo lectura: sin acciones en el footer. Fuera de una pila cierra con
+ * Escape/backdrop/botón × (lo aporta el `Modal` subyacente al `SideSheet`);
+ * apilado sobre otra hoja (p. ej. el detalle de una actividad) el × se
+ * reemplaza por un botón «Volver» de solo ícono y la hoja inferior se
+ * desplaza a la derecha.
  */
 
 import { useMemo, type ReactNode } from "react";
@@ -33,6 +36,7 @@ import {
 } from "lucide-react";
 
 import SideSheet from "@/components/ui/SideSheet/SideSheet";
+import { useSheetStack } from "@/components/ui/SheetStack/SheetStack";
 import ProfileSchedule from "@/modules/student-staff/components/ProfileSchedule/ProfileSchedule";
 import { useStaffAvailabilityById } from "@/modules/student-staff/hooks/useStaffAvailabilityById";
 import { useStaffAvailability } from "@/modules/student-staff/hooks/useStaffAvailability";
@@ -101,6 +105,11 @@ function DetailRow({
 }
 
 export default function LaboranteSheet({ staff, onClose }: LaboranteSheetProps) {
+  // Con la hoja de detalle debajo (pila del SheetStackProvider) el cierre es
+  // «Volver»: mismo handler, otro affordance en la cabecera.
+  const { depth } = useSheetStack();
+  const stacked = depth > 0;
+
   // Periodo académico vigente: fijo durante la vida del sheet.
   const period = useMemo(() => getCurrentAcademicPeriod(), []);
 
@@ -139,6 +148,7 @@ export default function LaboranteSheet({ staff, onClose }: LaboranteSheetProps) 
       open={staff !== null}
       onClose={onClose}
       focusKey={staff ? String(staff.id_staff ?? staff.user_email) : undefined}
+      onBack={stacked ? onClose : undefined}
     >
       {staff && (
         <div className={styles.detail}>

@@ -6,7 +6,8 @@
  * Cada fila muestra el laborante (`LaboranteIdentity`, con perfil si se
  * cargó) y, cuando hay datos de asistencia, el tag de estado
  * (`attendanceStatusTag--{status}`, vía template literal sobre el módulo de
- * estilos de la ficha).
+ * estilos de la ficha). Con perfil, el nombre abre la ficha del laborante en
+ * una hoja apilada (`onSelectProfile`).
  */
 import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
@@ -22,6 +23,8 @@ interface AttendeesListProps {
   statusByEmail: ReadonlyMap<string, AttendanceStatus>;
   /** `true` solo si la asistencia cargó (evita tags «Pendiente» falsos). */
   showStatus: boolean;
+  /** Abre el perfil del laborante en una hoja apilada (click en el nombre). */
+  onSelectProfile?: (profile: StaffProfileResponse) => void;
 }
 
 export default function AttendeesList({
@@ -29,6 +32,7 @@ export default function AttendeesList({
   staffProfiles,
   statusByEmail,
   showStatus,
+  onSelectProfile,
 }: AttendeesListProps) {
   return (
     <ul className={styles.attendees}>
@@ -45,6 +49,13 @@ export default function AttendeesList({
               email={email}
               name={profile?.user_name}
               lastname={profile?.user_lastname}
+              // Solo hay perfil para laborantes aprobados: sin él la fila
+              // queda sin enlace (no hay nada que abrir).
+              onNameClick={
+                profile && onSelectProfile
+                  ? () => onSelectProfile(profile)
+                  : undefined
+              }
             />
             {showStatus && (
               <span

@@ -68,6 +68,11 @@ export interface ModalProps {
   closeButtonClassName?: string;
   /** Skip the built-in close button (the caller renders its own). */
   hideCloseButton?: boolean;
+  /**
+   * Fuerza la cabecera (header) aunque no haya `title` ni botón cerrar:
+   * necesario cuando el caller portaliza sus propios controles al slot.
+   */
+  forceHeader?: boolean;
   children: ReactNode;
 }
 
@@ -85,6 +90,7 @@ export default function Modal({
   innerClassName,
   closeButtonClassName,
   hideCloseButton = false,
+  forceHeader = false,
   children,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -162,7 +168,7 @@ export default function Modal({
         <div className={innerClassName ?? styles["ui-dialog__inner"]}>
           {structured ? (
             <>
-              {(hasTitle || closeButton) && (
+              {(hasTitle || closeButton || forceHeader) && (
                 <header className={styles["ui-dialog__header"]}>
                   {hasTitle && (
                     <h2 id={fallbackId} className={styles["ui-dialog__title"]}>

@@ -100,6 +100,14 @@ el cleanup del efecto.
   estado por asistente solo se pinta cuando la asistencia ya cargó (evita el
   «Pendiente» falso para el laborante, que no consulta ese endpoint).
 
+  **Ver el perfil de un laborante sí apila una segunda hoja**: si el
+  asistente tiene perfil aprobado, su nombre es un botón (`onNameClick`) que
+  llama a `useStaffProfileSheet` → `SheetStackProvider.push` con el
+  `LaboranteSheet`. El sheet de la actividad **no se desmonta**: se desplaza a
+  la derecha con transición (fuera de vista, backdrop transparente) y vuelve
+  a su sitio al cerrar la hoja superior con «← Volver»/Escape/backdrop.
+  Asistentes sin perfil no son clickeables. Ver `components/ui/SheetStack/`.
+
   El componente es un orquestador: la lógica vive en hooks
   (`useActivityEdit`, `useActivityDelete`, `useCallForm`,
   `useEmbeddedAttendance`, `useAttendeesPagination`, `useStaffProfiles`) y el

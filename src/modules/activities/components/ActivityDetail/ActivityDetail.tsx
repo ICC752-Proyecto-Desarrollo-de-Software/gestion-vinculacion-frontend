@@ -53,6 +53,7 @@ import {
   ATTENDEES_PER_PAGE,
 } from "@/modules/activities/hooks/useAttendeesPagination";
 import { useStaffProfiles } from "@/modules/activities/hooks/useStaffProfiles";
+import { useStaffProfileSheet } from "@/modules/student-staff/hooks/useStaffProfileSheet";
 import ActivityHeaderActions from "@/modules/activities/components/ActivityDetail/ActivityHeaderActions";
 import ConvocatoriaTab from "@/modules/activities/components/ActivityDetail/ConvocatoriaTab";
 import AttendanceToolbar from "@/modules/activities/components/ActivityDetail/attendees/AttendanceToolbar";
@@ -118,6 +119,8 @@ export default function ActivityDetail({
     toggleAttendance,
   } = useEmbeddedAttendance({ activity, isCoordinator });
   const staffProfiles = useStaffProfiles(isCoordinator);
+  // Perfil del laborante en una hoja apilada sobre este sheet («Volver»).
+  const { openStaffProfile } = useStaffProfileSheet();
 
   // ── Navegación de pestañas ──────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<DetailTabId>("description");
@@ -407,6 +410,7 @@ export default function ActivityDetail({
                   staffProfiles={staffProfiles}
                   statusByEmail={attendanceStatusByEmail}
                   showStatus={canRegisterAttendance && attendanceData != null}
+                  onSelectProfile={openStaffProfile}
                 />
               ) : (
                 <p

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import Modal from "@/components/ui/Modal/Modal";
+import { createPortal } from "react-dom";
+import { ArrowLeft } from "lucide-react";
+import Modal, { useModalHeaderSlot } from "@/components/ui/Modal/Modal";
 import styles from "./SideSheet.module.css";
 
 /**
@@ -9,7 +11,13 @@ import styles from "./SideSheet.module.css";
  * Es un wrapper fino del `Modal`: él aporta el ciclo de vida del <dialog>, el
  * foco, Escape, el cierre por backdrop, el bloqueo del scroll de la página y la
  * estructura header (fijo) / body (scroll) / footer (fijo). Aquí solo se
- * define la posición y el aspecto del panel (ver SideSheet.module.css).
+ * define la posición, el aspecto del panel y el comportamiento de pila
+ * (ver SideSheet.module.css).
+ *
+ * Pila de hojas (`SheetStackProvider`): cuando hay otra hoja encima, la prop
+ * `shifted` desplaza esta a la derecha, fuera de vista, con transición; al
+ * quitar la hoja de encima vuelve a su posición. `onBack` reemplaza el × por
+ * un botón «Volver» en la cabecera (modo apilado).
  */
 export interface SideSheetProps {
   open: boolean;
@@ -20,7 +28,37 @@ export interface SideSheetProps {
   focusKey?: string;
   /** Contenido del footer fijo (opcional; se pinta bajo el área de scroll). */
   footer?: ReactNode;
+  /**
+   * Hay una hoja apilada encima: el panel se desplaza a la derecha (fuera de
+   * vista) y su backdrop se vuelve transparente.
+   */
+  shifted?: boolean;
+  /** Reemplaza el × por un botón «Volver» (la cabecera se fuerza a existir). */
+  onBack?: () => void;
+  /** Nombre accesible (aria-label/title) del botón «Volver»: es solo ícono. */
+  backLabel?: string;
+  /** aria-label del botón ×. */
+  closeLabel?: string;
   children: ReactNode;
+}
+
+/** Portaliza el botón «Volver» (solo ícono) al slot de la cabecera del Modal. */
+function SheetBackButton({ label, onBack }: { label: string; onBack: () => void }) {
+  const slot = useModalHeaderSlot();
+  if (!slot) return null;
+
+  return createPortal(
+    <button
+      type="button"
+      className={styles["side-sheet__back"]}
+      onClick={onBack}
+      aria-label={label}
+      title={label}
+    >
+      <ArrowLeft size={18} aria-hidden="true" />
+    </button>,
+    slot,
+  );
 }
 
 export default function SideSheet({
@@ -29,6 +67,10 @@ export default function SideSheet({
   title,
   focusKey,
   footer,
+  shifted,
+  onBack,
+  backLabel = "Volver",
+  closeLabel = "Cerrar detalle",
   children,
 }: SideSheetProps) {
   return (
@@ -40,9 +82,18 @@ export default function SideSheet({
       focusKey={focusKey}
       // Siempre con header/body/footer, aunque no haya título ni footer.
       structured
-      closeLabel="Cerrar detalle"
-      dialogClassName={styles["side-sheet"]}
+      closeLabel={closeLabel}
+      // Con «Volver» el × desaparece; el header existe solo por el slot.
+      hideCloseButton={Boolean(onBack)}
+      forceHeader={Boolean(onBack)}
+      dialogClassName={[
+        styles["side-sheet"],
+        shifted ? styles["side-sheet--pushed"] : null,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
+      {onBack && <SheetBackButton label={backLabel} onBack={onBack} />}
       {children}
     </Modal>
   );
