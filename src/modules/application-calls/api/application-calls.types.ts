@@ -106,8 +106,11 @@ export interface CallApplicant {
  * los DTOs del backend quedan encapsulados en el mapper.
  */
 export interface ApplicationCallsApi {
-  /** GET /application-call/ — listado completo con conteos. Solo coordinador. */
-  listAll(user: User): Promise<ApplicationCall[]>;
+  /**
+   * GET /application-call/ — listado completo con conteos. Solo coordinador.
+   * `signal` cancela la petición si el consumidor se desmonta.
+   */
+  listAll(user: User, signal?: AbortSignal): Promise<ApplicationCall[]>;
 
   /** POST /application-call/ — abre la convocatoria de una actividad. Solo coordinador. */
   create(user: User, input: CreateApplicationCallInput): Promise<ApplicationCall>;
@@ -115,9 +118,10 @@ export interface ApplicationCallsApi {
   /**
    * GET /application-call/available — convocatorias abiertas aplicables al
    * perfil del laborante. El backend entrega `my_status`; la capa HTTP compone
-   * `activitySummary` cruzando `GET /activities/`.
+   * `activitySummary` cruzando `GET /activities/`. `signal` cancela la petición
+   * (y el cruce) si el consumidor se desmonta.
    */
-  listAvailable(user: User): Promise<ApplicationCall[]>;
+  listAvailable(user: User, signal?: AbortSignal): Promise<ApplicationCall[]>;
 
   /**
    * POST /application-call/{id}/applications — registra (o cambia) mi

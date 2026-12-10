@@ -8,7 +8,12 @@ export type NewActivity = Omit<Activity, "id">;
 export interface ListActivitiesOptions {
   timeMin?: Date | string;
   timeMax?: Date | string;
-  /** Permite cancelar la petición (p. ej. el `signal` que entrega TanStack Query). */
+  /**
+   * Permite cancelar la petición (p. ej. el `signal` que entrega TanStack
+   * Query o el de un `AbortController` al desmontar). En los listados con
+   * dedup, cancela solo cuando se suelta el último consumidor
+   * (ver `src/lib/api/inflight.ts`).
+   */
   signal?: AbortSignal;
 }
 

@@ -78,8 +78,12 @@ export interface InvitationsApi {
    */
   create(user: User, input: CreateInvitationsInput): Promise<Invitation[]>;
 
-  /** GET /application-call/invitations/me — invitaciones del laborante autenticado. */
-  listMine(user: User): Promise<Invitation[]>;
+  /**
+   * GET /application-call/invitations/me — invitaciones del laborante
+   * autenticado. `signal` cancela la petición (y el cruce con `GET /activities/`)
+   * si el consumidor se desmonta.
+   */
+  listMine(user: User, signal?: AbortSignal): Promise<Invitation[]>;
 
   /** GET /application-call/invitations/activity/{activity_id} — solo coordinador. */
   listByActivity(user: User, activityId: string): Promise<Invitation[]>;

@@ -6,56 +6,72 @@
  * Se monta dentro del side sheet de detalle (`ActivityDetailSheet`), que
  * reemplazó a la antigua página `/actividades/detalle?id=…`.
  *
- * Es **presentacional**: los datos llegan en `result` (el sheet los carga con
- * `useActivity`, una sola consulta que también alimenta el footer). Distingue
- * los tres estados: cargando (skeleton), 404 (`NotFound`) y fallo
- * (`ErrorState` con reintento).
+ * Es el **orquestador**: carga los datos (vía `result`, que el sheet llena
+ * con `useActivity`), distingue los tres estados de carga (skeleton, 404,
+ * fallo con reintento) y compone las pestañas. La lógica vive en hooks
+ * (`useActivityEdit`, `useActivityDelete`, `useCallForm`,
+ * `useEmbeddedAttendance`, `useAttendeesPagination`, `useStaffProfiles`) y
+ * el JSX por bloques en subcomponentes (`ActivityHeaderActions`,
+ * `ConvocatoriaTab`, `attendees/*`).
+ *
+ * Los controles de **editar/eliminar** se portalan al slot de la cabecera
+ * del sheet (`useModalHeaderSlot`, al lado del ×). Al editar, el body
+ * reemplaza las pestañas por el `ActivityForm` en línea (sin un segundo
+ * `<dialog>` encima) y los iconos de la cabecera se ocultan.
  *
  * Con `embedded` va "al ras" dentro del panel: sin card, borde ni padding
  * propios (los aporta el shell del sheet).
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   CalendarIcon,
   TagIcon,
   InfoIcon,
-  ClipboardCheck,
-  Pencil,
-  Trash2,
-  Wallet,
+  DollarSign,
+  ExternalLink,
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import NotFound from "@/components/ui/NotFound/NotFound";
+import { useModalHeaderSlot } from "@/components/ui/Modal/Modal";
 import type { UseActivityResult } from "@/modules/activities/hooks/useActivity";
 import {
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_TYPE_LABELS,
-  type Activity,
 } from "@/modules/activities/types/activity";
 import { formatActivityDate } from "@/modules/activities/lib/date";
-import {
-  canDeleteActivity,
-  canEditActivity,
-} from "@/modules/activities/lib/capabilities";
-import { notifyActivitiesChanged } from "@/modules/activities/lib/events";
 import { formatPayment } from "@/modules/activities/lib/payment";
-import { activitiesApi } from "@/modules/activities/api";
-import ActivityFormModal from "@/modules/activities/components/ActivityFormModal/ActivityFormModal";
+import { ActivityForm } from "@/modules/activities/components/ActivityFormModal/ActivityForm/ActivityForm";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { useActivityDetail } from "@/modules/activities/providers/activity-detail-provider";
-import { useAttendanceModal } from "@/modules/attendance/providers/attendance-provider";
+import { useActivityEdit } from "@/modules/activities/hooks/useActivityEdit";
+import { useActivityDelete } from "@/modules/activities/hooks/useActivityDelete";
+import { useCallForm } from "@/modules/activities/hooks/useCallForm";
+import { useEmbeddedAttendance } from "@/modules/activities/hooks/useEmbeddedAttendance";
+import {
+  useAttendeesPagination,
+  ATTENDEES_PER_PAGE,
+} from "@/modules/activities/hooks/useAttendeesPagination";
+import { useStaffProfiles } from "@/modules/activities/hooks/useStaffProfiles";
+import { useStaffProfileSheet } from "@/modules/student-staff/hooks/useStaffProfileSheet";
+import ActivityHeaderActions from "@/modules/activities/components/ActivityDetail/ActivityHeaderActions";
+import ConvocatoriaTab from "@/modules/activities/components/ActivityDetail/ConvocatoriaTab";
+import AttendanceToolbar from "@/modules/activities/components/ActivityDetail/attendees/AttendanceToolbar";
+import AttendeesList from "@/modules/activities/components/ActivityDetail/attendees/AttendeesList";
+import Pagination from "@/modules/activities/components/ActivityDetail/attendees/Pagination";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
-import CallDetailActions from "@/modules/application-calls/components/CallDetailActions/CallDetailActions";
-import ConvocatoriaFormModal from "@/modules/application-calls/components/ConvocatoriaFormModal/ConvocatoriaFormModal";
-import { applicationCallsApi } from "@/modules/application-calls/api";
-import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteIdentity/LaboranteIdentity";
-import { studentStaffApi } from "@/modules/student-staff/api";
-import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
+import AttendanceForm from "@/modules/attendance/components/AttendanceForm/AttendanceForm";
 
 import styles from "./ActivityDetail.module.css";
 import shared from "@/styles/shared.module.css";
+
+type DetailTabId = "description" | "attendees" | "convocatoria";
+
+interface DetailTab {
+  id: DetailTabId;
+  label: string;
+  badge?: number;
+}
 
 interface ActivityDetailProps {
   /** Datos ya cargados por el sheet (hook `useActivity`). */
@@ -69,74 +85,101 @@ export default function ActivityDetail({
   embedded = false,
 }: ActivityDetailProps) {
   const { activity, loading, error, notFound, refresh } = result;
-  const { session, user } = useAuth();
-  const { closeActivityDetail } = useActivityDetail();
-  const { openAttendance } = useAttendanceModal();
+  const { session } = useAuth();
+  /** Slot de la cabecera del sheet: aquí se portalan los iconos de editar/eliminar. */
+  const headerSlot = useModalHeaderSlot();
   const isCoordinator = session?.role === "coordinador";
-  const { byActivity, refresh: refreshCalls, error: callsError } = useApplicationCalls(
-    isCoordinator ? "coordinador" : null,
-  );
-  const [callFormOpen, setCallFormOpen] = useState(false);
-  const [staffProfiles, setStaffProfiles] = useState<StaffProfileResponse[]>([]);
-  const [editOpen, setEditOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
 
+  const { byActivity, refresh: refreshCalls, error: callsError } =
+    useApplicationCalls(isCoordinator ? "coordinador" : null);
+
+  // ── Lógica por responsabilidad (hooks) ──────────────────────────────
+  const {
+    editing,
+    setEditing,
+    editFormRef,
+    editFormId,
+    editable,
+    handleUpdateActivity,
+  } = useActivityEdit({ activity, refresh });
+  const { deleting, actionError, deletable, handleDeleteActivity } =
+    useActivityDelete({ activity });
+  const callForm = useCallForm({ activity, refreshCalls });
+  const {
+    canRegisterAttendance,
+    attendanceData,
+    attendanceOpen,
+    setAttendanceOpen,
+    handleAttendanceDirtyChange,
+    handleAttendanceSaved,
+    attendanceStatusByEmail,
+    attendanceMeta,
+    attendanceTotals,
+    confirmDiscardAttendance,
+    toggleAttendance,
+  } = useEmbeddedAttendance({ activity, isCoordinator });
+  const staffProfiles = useStaffProfiles(isCoordinator);
+  // Perfil del laborante en una hoja apilada sobre este sheet («Volver»).
+  const { openStaffProfile } = useStaffProfileSheet();
+
+  // ── Navegación de pestañas ──────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState<DetailTabId>("description");
+
+  const tabs = useMemo<DetailTab[]>(() => {
+    const baseTabs: DetailTab[] = [
+      { id: "description", label: "Descripción" },
+      {
+        id: "attendees",
+        label: "Asistentes",
+        badge: activity?.attendees?.length ?? 0,
+      },
+    ];
+
+    if (isCoordinator) {
+      baseTabs.push({ id: "convocatoria", label: "Convocatoria" });
+    }
+
+    return baseTabs;
+  }, [activity?.attendees?.length, isCoordinator]);
+
+  const currentTab: DetailTabId = useMemo(() => {
+    if (tabs.some((tab) => tab.id === activeTab)) {
+      return activeTab;
+    }
+    return "description";
+  }, [activeTab, tabs]);
+
+  /** Cambia de pestaña; con asistencia sin guardar, pide confirmación. */
+  const handleSelectTab = (tabId: DetailTabId) => {
+    if (tabId === currentTab) return;
+    if (!confirmDiscardAttendance()) return;
+    if (tabId !== "attendees") setAttendanceOpen(false);
+    setActiveTab(tabId);
+  };
+
+  // ── Asistentes (lista + paginación) ─────────────────────────────────
+  const attendees = useMemo(
+    () => activity?.attendees ?? [],
+    [activity?.attendees],
+  );
+  const {
+    page: attendeesPage,
+    totalPages: totalAttendeePages,
+    paginatedAttendees,
+    setPage: setAttendeesPage,
+  } = useAttendeesPagination({ attendees, resetKey: activity?.id });
+
+  // ── Convocatoria ────────────────────────────────────────────────────
   const call = useMemo(
-    () => (activity ? byActivity.get(String(activity.id)) : undefined),
+    () => (activity ? (byActivity.get(String(activity.id)) ?? null) : null),
     [activity, byActivity],
   );
 
-  const handleCreateCall = async (degreeIds: number[] | null) => {
-    if (!activity || !user) {
-      throw new Error("Sesión requerida para abrir una convocatoria.");
-    }
-
-    await applicationCallsApi.create(user, {
-      activityId: String(activity.id),
-      degreeIds: degreeIds ?? [],
-    });
-    await refreshCalls();
+  /** Iconos ✎/🗑 con la confirmación de asistencia pendiente. */
+  const handleEditClick = () => {
+    if (!confirmDiscardAttendance()) return;
+    setEditing(true);
   };
-
-  /**
-   * Cierra el side sheet antes de abrir el modal de asistencia: ambos son
-   * `<dialog>` y no conviene dejar dos abiertos a la vez.
-   */
-  const handleOpenAttendance = () => {
-    if (!activity || activity.id == null) return;
-
-    closeActivityDetail();
-    openAttendance(String(activity.id), {
-      title: activity.title,
-      start: activity.start,
-      end: activity.end,
-      location: activity.location,
-      status: activity.status,
-      hourlyPayment: activity.hourlyPayment,
-    });
-  };
-
-  useEffect(() => {
-    if (!isCoordinator || !user) {
-      setStaffProfiles([]);
-      return;
-    }
-
-    let cancelled = false;
-    void studentStaffApi
-      .getAllStaff(user, ["aprobado"])
-      .then((profiles) => {
-        if (!cancelled) setStaffProfiles(profiles);
-      })
-      .catch(() => {
-        if (!cancelled) setStaffProfiles([]);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isCoordinator, user]);
 
   if (loading) {
     return (
@@ -166,51 +209,24 @@ export default function ActivityDetail({
     );
   }
 
-  const editable = canEditActivity(activity);
-  const deletable = canDeleteActivity(activity);
-
-  const handleUpdateActivity = async (updated: Activity) => {
-    if (!user) throw new Error("Sesión requerida para editar la actividad.");
-    if (!editable) return;
-
-    await activitiesApi.update(user, String(activity.id), updated);
-    await refresh();
-    notifyActivitiesChanged();
-    setEditOpen(false);
-  };
-
-  const handleDeleteActivity = async () => {
-    if (!user || activity.id == null || deleting || !deletable) return;
-
-    const warning =
-      "¿Eliminar la actividad? Se cancelará, se quitará del calendario y no podrá deshacerse desde la aplicación.";
-
-    if (!window.confirm(warning)) return;
-
-    setActionError(null);
-    setDeleting(true);
-    try {
-      await activitiesApi.remove(user, String(activity.id));
-      notifyActivitiesChanged();
-      closeActivityDetail();
-    } catch (err: unknown) {
-      console.error("Error al eliminar la actividad:", err);
-      setActionError(
-        err instanceof Error ? err.message : "No se pudo eliminar la actividad.",
-      );
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
     <>
+      <ActivityHeaderActions
+        headerSlot={headerSlot}
+        editing={editing}
+        editable={editable}
+        deletable={deletable}
+        deleting={deleting}
+        onEdit={handleEditClick}
+        onDelete={() => void handleDeleteActivity()}
+      />
       <div
         className={`${shared.card} ${styles.detail}${
           embedded ? ` ${styles["detail--embedded"]}` : ""
         }`}
       >
-        <header className={styles.header}>
+        {/* En edición se oculta: el formulario trae su propio título/campos. */}
+        <header className={styles.header} hidden={editing}>
           <h1 className={styles.title}>{activity.title}</h1>
           {activity.status && (
             <div className={styles["detail__row"]}>
@@ -219,7 +235,6 @@ export default function ActivityDetail({
                 Estado
               </span>
               <div className={styles.status}>
-                <span className={styles["status-dot"]}></span>
                 <span
                   className={`${styles["status__value"]} ${styles[`status-value--${activity.status}`] ?? ""}`}
                 >
@@ -239,22 +254,13 @@ export default function ActivityDetail({
               </span>
             </div>
           )}
-          {typeof activity.hourlyPayment === "number" && (
-            <div className={styles["detail__row"]}>
-              <span className={styles["detail__label"]}>
-                <Wallet size={18} />
-                Pago por hora
-              </span>
-              <span className={styles.tag}>{formatPayment(activity.hourlyPayment)}</span>
-            </div>
-          )}
           {activity.start && (
             <div className={styles["detail__row"]}>
               <span className={styles["detail__label"]}>
                 <CalendarIcon size={18} />
                 Horario Inicio
               </span>
-              <span className={styles["tag"]}>
+              <span className={styles.tag}>
                 {formatActivityDate(activity.start)}
               </span>
             </div>
@@ -265,124 +271,170 @@ export default function ActivityDetail({
                 <CalendarIcon size={18} />
                 Horario Término
               </span>
-              <span className={styles["tag"]}>
+              <span className={styles.tag}>
                 {formatActivityDate(activity.end)}
+              </span>
+            </div>
+          )}
+          {typeof activity.hourlyPayment === "number" && (
+            <div className={styles["detail__row"]}>
+              <span className={styles["detail__label"]}>
+                <DollarSign size={18} />
+                Pago por hora
+              </span>
+              <span className={styles.tag}>
+                {formatPayment(activity.hourlyPayment)}
               </span>
             </div>
           )}
         </header>
 
-        <section className={styles.section}>
-          <h2 className={styles["section__title"]}>Descripción</h2>
-          {activity.description ? (
-            <p className={styles.description}>
-              {activity.description?.trim()}
-            </p>
-          ) : (
-            <p className={`${styles.description} ${styles["description--empty"]}`}>
-              Sin descripción
-            </p>
-          )}
-        </section>
-
-        <section className={styles.section}>
-          <h2 className={styles["section__title"]}>
-            Asistentes
-          </h2>
-          {activity.attendees && activity.attendees.length > 0 ? (
-            <ul className={styles.attendees}>
-              {activity.attendees.map((email) => {
-                const profile = staffProfiles.find(
-                  (staff) =>
-                    staff.user_email.toLowerCase() === email.toLowerCase(),
-                );
-
-                return (
-                  <li key={email} className={styles.attendee}>
-                    <LaboranteIdentity
-                      email={email}
-                      name={profile?.user_name}
-                      lastname={profile?.user_lastname}
-                      rut={profile?.rut}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className={`${styles.description} ${styles["description--empty"]}`}>
-              Sin asistentes registrados
-            </p>
-          )}
-        </section>
-
-        {isCoordinator && (
-          <section className={styles.section}>
-            <h2 className={styles.section__title}>Acciones de coordinación</h2>
-            {callsError && (
-              <p className={styles.description}>{callsError}</p>
-            )}
-            {actionError && (
-              <p className={styles["action-error"]} role="alert">
-                {actionError}
-              </p>
-            )}
-            <div className={styles["coordination-actions"]}>
-              <CallDetailActions
-                call={call}
-                onOpen={() => setCallFormOpen(true)}
-              />
-              {editable && (
-                <button
-                  type="button"
-                  className={`${shared["btn-secondary"]}`}
-                  onClick={() => setEditOpen(true)}
-                >
-                  <Pencil size={16} aria-hidden="true" />
-                  Editar actividad
-                </button>
-              )}
-              {deletable && (
-                <button
-                  type="button"
-                  className={`${shared["btn-danger"]}`}
-                  onClick={() => void handleDeleteActivity()}
-                  disabled={deleting}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                  {deleting ? "Eliminando…" : "Eliminar actividad"}
-                </button>
-              )}
+        <div
+          className={styles.tablist}
+          role="tablist"
+          aria-label="Secciones de la actividad"
+          hidden={editing}
+        >
+          {tabs.map((tab) => {
+            const isSelected = currentTab === tab.id;
+            return (
               <button
+                key={tab.id}
+                id={`tab-${tab.id}`}
                 type="button"
-                className={`${shared["btn-primary"]}`}
-                onClick={handleOpenAttendance}
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                className={`${styles.tab}${isSelected ? ` ${styles["tab--active"]}` : ""}`}
+                onClick={() => handleSelectTab(tab.id)}
               >
-                <ClipboardCheck size={16} aria-hidden="true" />
-                Registrar asistencia
+                <span>{tab.label}</span>
+                {typeof tab.badge === "number" && tab.badge > 0 && (
+                  <span className={styles.tab__badge}>{tab.badge}</span>
+                )}
               </button>
-            </div>
-          </section>
-        )}
-      </div>
+            );
+          })}
+        </div>
 
-      {isCoordinator && (
-        <>
-          <ActivityFormModal
-            open={editOpen}
-            activity={activity}
-            onClose={() => setEditOpen(false)}
-            onSubmit={handleUpdateActivity}
-            showCallSection={false}
-          />
-          <ConvocatoriaFormModal
-            open={callFormOpen}
-            activity={{ id: String(activity.id), title: activity.title }}
-            onClose={() => setCallFormOpen(false)}
-            onSubmit={handleCreateCall}
-          />
-        </>
-      )}
+        <div className={styles["tabpanel-container"]}>
+          {/* Error de acciones (p. ej. eliminar): visible en cualquier pestaña. */}
+          {actionError && (
+            <p className={styles["action-error"]} role="alert">
+              {actionError}
+            </p>
+          )}
+
+          {editing && (
+            <section
+              ref={editFormRef}
+              className={`${styles.section} ${styles["section--editing"]}`}
+              aria-label="Editar actividad"
+            >
+              {/* Misma edición que el modal (paso 0, sin convocatoria): solo
+                  cambia el contenedor y agrega «Cancelar». */}
+              <ActivityForm
+                id={editFormId}
+                activity={activity}
+                onSubmit={handleUpdateActivity}
+                onCancel={() => setEditing(false)}
+              />
+            </section>
+          )}
+          {!editing && currentTab === "description" && (
+            <section
+              id="panel-description"
+              role="tabpanel"
+              aria-labelledby="tab-description"
+              className={styles.section}
+            >
+              {activity.description ? (
+                <p className={styles.description}>
+                  {activity.description.trim()}
+                </p>
+              ) : (
+                <p
+                  className={`${styles.description} ${styles["description--empty"]}`}
+                >
+                  Sin descripción
+                </p>
+              )}
+
+              {/* Antes vivía en el footer del sheet; en edición (pestañas
+                  ocultas) desaparece junto con la sección. */}
+              {activity.htmlLink && (
+                <a
+                  className={`${shared["btn-secondary"]} ${styles["description__link"]}`}
+                  href={activity.htmlLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink size={16} aria-hidden="true" />
+                  Ver en Google Calendar
+                </a>
+              )}
+            </section>
+          )}
+          {!editing && currentTab === "attendees" && (
+            <section
+              id="panel-attendees"
+              role="tabpanel"
+              aria-labelledby="tab-attendees"
+              className={styles.section}
+            >
+              {!attendanceOpen && (
+                <AttendanceToolbar
+                  totals={
+                    canRegisterAttendance && attendanceData
+                      ? attendanceTotals
+                      : null
+                  }
+                  canRegister={isCoordinator && canRegisterAttendance}
+                  open={attendanceOpen}
+                  onToggle={toggleAttendance}
+                />
+              )}
+
+              {attendanceOpen && isCoordinator && activity.id != null ? (
+                <AttendanceForm
+                  activityId={String(activity.id)}
+                  activityMeta={attendanceMeta}
+                  onClose={() => setAttendanceOpen(false)}
+                  onDirtyChange={handleAttendanceDirtyChange}
+                  onSaved={handleAttendanceSaved}
+                />
+              ) : attendees.length > 0 ? (
+                <AttendeesList
+                  attendees={paginatedAttendees}
+                  staffProfiles={staffProfiles}
+                  statusByEmail={attendanceStatusByEmail}
+                  showStatus={canRegisterAttendance && attendanceData != null}
+                  onSelectProfile={openStaffProfile}
+                />
+              ) : (
+                <p
+                  className={`${styles.description} ${styles["description--empty"]}`}
+                >
+                  Sin asistentes registrados
+                </p>
+              )}
+
+              {!attendanceOpen && attendees.length > ATTENDEES_PER_PAGE && (
+                <Pagination
+                  page={attendeesPage}
+                  totalPages={totalAttendeePages}
+                  onPageChange={setAttendeesPage}
+                />
+              )}
+            </section>
+          )}
+
+          {!editing && currentTab === "convocatoria" && isCoordinator && (
+            <ConvocatoriaTab call={call} callsError={callsError} callForm={callForm} />
+          )}
+        </div>
+      </div>
     </>
   );
 }

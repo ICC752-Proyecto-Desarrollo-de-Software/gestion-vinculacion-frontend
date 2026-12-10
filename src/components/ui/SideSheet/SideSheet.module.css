@@ -32,7 +32,7 @@
   font-size: var(--font-size-sm);
   line-height: 1.3;
 
-  animation: side-sheet-slide 200ms ease-out;
+  animation: side-sheet-slide 300ms ease-out;
 }
 
 .side-sheet::backdrop {
@@ -47,5 +47,48 @@
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+/* ---------- pila de hojas (SheetStackProvider) ----------
+   La hoja inferior se desplaza a la derecha (fuera de vista) mientras otra
+   está encima; al cerrar la superior, quitar la clase la devuelve con la
+   misma transición. La animación de entrada (keyframes) solo gana durante
+   su ventana de apertura; después manda la transición. */
+.side-sheet {
+  transition: transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.side-sheet--pushed {
+  transform: translateX(calc(100% + 0.5rem));
+}
+
+/* El backdrop es caja hija del <dialog>: el transform lo arrastraría, así
+   que aquí se anula. El oscurecido de la página lo aporta la hoja de encima
+   (evita además el doble dim de dos backdrops superpuestos). */
+.side-sheet--pushed::backdrop {
+  background: transparent;
+}
+
+/* Botón «Volver»: solo ícono, mismo tamaño y hover que el × que reemplaza. */
+.side-sheet__back {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.side-sheet__back:hover {
+  background: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-sheet {
+    transition: none;
   }
 }

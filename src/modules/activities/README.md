@@ -1,7 +1,7 @@
 # Módulo `activities` (Actividades)
 
 Dominio de actividades de vinculación. Expone la API, los hooks y los
-componentes que consumen el calendario, el detalle lateral y `/actividades`.
+componentes que consumen el calendario y el detalle lateral.
 
 ## Endpoints usados (reales)
 
@@ -31,8 +31,53 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
 - `hooks/useActivity.ts` — detalle individual para el side sheet.
 - `lib/events.ts` — evento `vct:activities:changed`. Todas las instancias de
   `useActivities` se suscriben y vuelven a consultar el listado, de modo que
-  editar/eliminar en una vista se refleja en calendario y `/actividades` sin
+  editar/eliminar en una vista se refleja en calendario y detalle sin
   recargar la página.
+
+## Dedup y abort de `GET /activities/` (protección de carga)
+
+Cada `GET /activities/` dispara en el backend la sincronización con Google
+Calendar, así que una ráfaga de peticiones idénticas lo satura (síntoma
+observado: fallos al cambiar rápido de secciones). Antes cada consumidor
+disparaba la suya:
+
+- `/convocatorias` (laborante) hacía **3 a la vez**: `useMyInvitations`
+  (cruce en `listActivityDetails`), `useApplicationCalls` (cruce en
+  `listActivitySummaries`) y `useActivities`.
+- El evento `vct:activities:changed` re-lanzaba **N** (una por instancia
+  montada de `useActivities`: calendario, dashboards, asistencia, invitaciones).
+- Cambiar rápido de secciones dejaba peticiones huérfanas en vuelo, sin
+  cancelarlas.
+
+`requestActivityList()` (`api/activities.api.ts`) centraliza el listado crudo
+(`ActivityListDTO`) y lo pasa por `dedupe()` (`src/lib/api/inflight.ts`): si la
+misma key (uid + `time_min`/`time_max`) ya está en vuelo, los consumidores se
+unen a esa promesa en vez de abrir otra petición. La key se borra al asentarse
+→ **dedup de peticiones concurrentes, no caché**: la siguiente consulta siempre
+refresca. `GET /application-call/my-activities` usa el mismo mecanismo.
+
+Los cruces de `invitations` y `application-calls` entran por
+`requestActivityList`, de modo que en `/convocatorias` los tres consumidores
+comparten **una sola** petición.
+
+### Abort al desmontar (refcount por consumidor)
+
+`dedupe()` acepta un `AbortSignal` por consumidor (el de cada hook, que se
+dispara en el cleanup del `useEffect`). La petición real solo se cancela cuando
+**todos** los consumidores la abandonan (refcount en 0), de modo que:
+
+- desmontar una sección cancela su petición **sin romper** a las demás que
+  comparten la misma promesa;
+- un consumidor sin `signal` mantiene viva la petición (no puede cancelar);
+- al cancelarse el último se aborta el `fetch` y se retira la key de inmediato,
+  para que nadie más se una a una petición ya cancelada;
+- un consumidor que llega ya cancelado se rechaza al instante (`AbortError`),
+  sin unirse ni disparar nada.
+
+Los hooks `useActivities`, `useMyInvitations`, `useApplicationCalls` y
+`useActivityHistory` crean un `AbortController` por consulta, cancelan la
+anterior, ignoran los `AbortError` en el `catch` (no son fallos) y abortan en
+el cleanup del efecto.
 
 ## Edición y eliminación
 
@@ -41,12 +86,33 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
   color). El botón final es «Guardar cambios». El envío queda bloqueado con
   `useRef` + estado `submitting` desde el primer clic para evitar `POST`/`PATCH`
   duplicados; el botón muestra «Guardando…».
-- **Detalle** (`ActivityDetail`): el coordinador ve «Editar actividad» y
-  «Eliminar actividad» según el periodo. Eliminar pide confirmación, cierra el
-  side sheet y refresca los listados.
-- **Listado de asistencia** (`AttendancePanel`, ruta `/actividades`): cada card
-  agrega «Editar» y «Eliminar» junto a «Registrar asistencia», respetando las
-  mismas capacidades.
+- **Detalle** (`ActivityDetail`): el coordinador ve iconos de editar y
+  eliminar en la **cabecera del side sheet** (junto al ×, portalados desde la
+  ficha vía `useModalHeaderSlot`), según el periodo. Editar ya **no abre un
+  segundo modal**: el body del sheet reemplaza las pestañas por el
+  `ActivityForm` en línea (con «Cancelar»), y los iconos se ocultan mientras
+  dura la edición. Eliminar pide confirmación, cierra el side sheet y refresca
+  los listados; si falla, el mensaje queda en `actionError` y se pinta en el
+  contenedor de pestañas (**visible desde cualquier pestaña**). **Registrar
+  asistencia tampoco abre un segundo modal**: el botón vive en la pestaña
+  «Asistentes» (solo para coordinadores) y despliega ahí mismo el
+  `AttendanceForm`, que sustituye a la lista mientras esté abierto. El tag de
+  estado por asistente solo se pinta cuando la asistencia ya cargó (evita el
+  «Pendiente» falso para el laborante, que no consulta ese endpoint).
+
+  **Ver el perfil de un laborante sí apila una segunda hoja**: si el
+  asistente tiene perfil aprobado, su nombre es un botón (`onNameClick`) que
+  llama a `useStaffProfileSheet` → `SheetStackProvider.push` con el
+  `LaboranteSheet`. El sheet de la actividad **no se desmonta**: se desplaza a
+  la derecha con transición (fuera de vista, backdrop transparente) y vuelve
+  a su sitio al cerrar la hoja superior con «← Volver»/Escape/backdrop.
+  Asistentes sin perfil no son clickeables. Ver `components/ui/SheetStack/`.
+
+  El componente es un orquestador: la lógica vive en hooks
+  (`useActivityEdit`, `useActivityDelete`, `useCallForm`,
+  `useEmbeddedAttendance`, `useAttendeesPagination`, `useStaffProfiles`) y el
+  JSX por bloques en `ActivityHeaderActions`, `ConvocatoriaTab` y
+  `attendees/` (`AttendanceToolbar`, `AttendeesList`, `Pagination`).
 - **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras
   se pueden editar y eliminar; las que están en curso se pueden editar pero no
   eliminar; las pasadas (incluidas las `finalizada`) no se editan ni eliminan.

@@ -60,7 +60,9 @@ El endpoint ya filtra por perfil (convocatoria abierta, actividad no cancelada
 ni finalizada, carrera habilitada y perfil de laborante aprobado).
 
 Como la vista necesita título, fecha y ubicación, `listAvailable` hace además
-`GET /activities/` y cruza ambos listados por `activity_id` para componer
+`GET /activities/` (vía `requestActivityList`, con dedup compartido y abort por
+consumidor; ver `activities/README.md`, sección «Dedup y abort de
+`GET /activities/`») y cruza ambos listados por `activity_id` para componer
 `activitySummary` en el dominio. Si una actividad no aparece en ese listado, se
 usa un resumen mínimo para no ocultar la convocatoria. El 403 se deja tal como
 lo entrega el backend (perfil no aprobado o rol incorrecto).
@@ -92,7 +94,7 @@ y de `closeCall` (aceptadas restantes a `en_espera`, seleccionadas intactas).
 | id_call | Actividad | Estado | `my_status` | Observa |
 |---|---|---|---|---|
 | 1 | `mock-1` (hoy 10:00) | abierta | `null` | Se oculta en la vista laborante al terminar la actividad |
-| 2 | `mock-2` (mañana) | abierta | `aceptada` | Actividad **asignada** al laborante → no aparece como «por postular» |
+| 2 | `mock-2` (mañana) | abierta | `aceptada` | Actividad **asignada** al laborante → no aparece como «por postular». 14 postulados (12 aceptadas, 2 rechazadas) y 14 asistentes en `mock-2` → lista larga en el modal del coordinador y paginación en la pestaña «Asistentes» de `ActivityDetail` |
 | 3 | `mock-3` (+2 d) | cerrada | `seleccionada` | Promoción desde `en_espera` en la UI coordinador |
 | 4 | `mock-4` (+4 d) | cerrada | `rechazada` | — |
 | 5 | `mock-5` (+6 d) | cerrada | `en_espera` | — |

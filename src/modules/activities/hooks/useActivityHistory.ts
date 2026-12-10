@@ -15,7 +15,8 @@
  * @example
  * const { rows, loading, error, refresh } = useActivityHistory();
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isAbortError } from "@/lib/api";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { activitiesApi } from "../api";
 import type { AssignedActivity } from "../api";
@@ -80,16 +81,27 @@ export function useActivityHistory(): UseActivityHistoryResult {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const abortRef = useRef<AbortController | null>(null);
+
   const fetchHistory = useCallback(async () => {
     if (!user) {
       setLoading(false);
       return;
     }
+    // Cancela la consulta anterior (p. ej. al desmontar o re-consultar).
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
-      setAssigned(await activitiesApi.listMineDetailed(user));
+      const result = await activitiesApi.listMineDetailed(user, {
+        signal: controller.signal,
+      });
+      if (!controller.signal.aborted) setAssigned(result);
     } catch (err: unknown) {
+      if (isAbortError(err) || controller.signal.aborted) return;
       console.error("Error al cargar el historial de actividades:", err);
       const msg =
         err instanceof Error
@@ -97,12 +109,13 @@ export function useActivityHistory(): UseActivityHistoryResult {
           : "No se pudo cargar el historial de actividades.";
       setError(msg);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
     void fetchHistory();
+    return () => abortRef.current?.abort();
   }, [fetchHistory]);
 
   const rows = useMemo<HistoryRow[]>(

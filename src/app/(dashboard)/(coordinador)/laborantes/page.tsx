@@ -121,7 +121,7 @@ export default function LaborantesPage() {
             <header className={styles["directory__header"]}>
               <h2 className={styles["directory__title"]}>Laborantes activos</h2>
 
-              <div className={shared["info-chip"]}>
+              <div className={`${shared["info-chip"]}${items.length === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}>
                 <span className={shared["info-chip__count"]}>
                   {items.length}
                 </span>

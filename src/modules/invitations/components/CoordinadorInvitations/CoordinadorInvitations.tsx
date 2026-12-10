@@ -215,7 +215,7 @@ export default function CoordinadorInvitations() {
                 Invitaciones directas a laborantes
               </h2>
               {!loadingInv && !errorInv && (
-                <div className={shared["info-chip"]}>
+                <div className={`${shared["info-chip"]}${invitations.length === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}>
                   <span className={shared["info-chip__count"]}>
                     {invitations.length}
                   </span>
@@ -294,7 +294,7 @@ export default function CoordinadorInvitations() {
                 Convocatorias de actividades
               </h2>
               {!loading && !error && (
-                <div className={shared["info-chip"]}>
+                <div className={`${shared["info-chip"]}${calls.length === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}>
                   <span className={shared["info-chip__count"]}>
                     {calls.length}
                   </span>

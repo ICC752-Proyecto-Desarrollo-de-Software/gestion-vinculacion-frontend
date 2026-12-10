@@ -20,6 +20,45 @@ import type { AcademicScheduleResponse, AvailabilityCheckResponse } from "../typ
 const logger = createLogger("mock api");
 
 export function createStudentStaffMockApi(): StudentStaffApi {
+  const degreeInfo = (idDegree: number) => {
+    const degree = MOCK_DEGREES.find((item) => item.id_degree === idDegree);
+    if (!degree) return null;
+
+    return {
+      id_degree: degree.id_degree,
+      degree_name: degree.degree_name,
+      faculty_name: degree.faculty_name,
+      faculty_alias: degree.faculty_alias,
+    };
+  };
+
+  const activityStaffProfiles: StaffProfileResponse[] = [
+    [20, "benjamin.araya@ufromail.cl", "Benjamín", "Araya", "20.100.020-1", 28],
+    [21, "fernanda.castro@ufromail.cl", "Fernanda", "Castro", "20.100.021-K", 42],
+    [22, "nicolas.fuentes@ufromail.cl", "Nicolás", "Fuentes", "20.100.022-8", 21],
+    [23, "javiera.silva@ufromail.cl", "Javiera", "Silva", "20.100.023-6", 10],
+    [24, "diego.contreras@ufromail.cl", "Diego", "Contreras", "20.100.024-4", 7],
+    [25, "isidora.vega@ufromail.cl", "Isidora", "Vega", "20.100.025-2", 39],
+    [26, "sebastian.rojas@ufromail.cl", "Sebastián", "Rojas", "20.100.026-0", 30],
+    [27, "florencia.nunez@ufromail.cl", "Florencia", "Núñez", "20.100.027-9", 16],
+    [28, "rafael.ortiz@ufromail.cl", "Rafael", "Ortiz", "20.100.028-7", 17],
+    [29, "trinidad.alvarez@ufromail.cl", "Trinidad", "Álvarez", "20.100.029-5", 14],
+    [30, "antonio.bustos@ufromail.cl", "Antonio", "Bustos", "20.100.030-3", 45],
+    [31, "catalina.munoz@ufromail.cl", "Catalina", "Muñoz", "20.100.031-1", 36],
+    [32, "ana.perez@ufromail.cl", "Ana", "Pérez", "20.100.032-K", 28],
+    [33, "laborante1@ufromail.cl", "Martín", "Laborante Uno", "20.100.033-8", 20],
+    [34, "laborante2@ufromail.cl", "Carla", "Laborante Dos", "20.100.034-6", 42],
+    [35, "laborante3@ufromail.cl", "Esteban", "Laborante Tres", "20.100.035-4", 39],
+  ].map(([idStaff, email, name, lastname, rut, degreeId]) => ({
+    id_staff: Number(idStaff),
+    user_email: String(email),
+    user_name: String(name),
+    user_lastname: String(lastname),
+    status: "aprobado" as const,
+    rut: String(rut),
+    degree: degreeInfo(Number(degreeId)),
+  }));
+
   /**
    * Perfiles simulados: listado del coordinador + los creados en esta sesión.
    *
@@ -164,6 +203,7 @@ export function createStudentStaffMockApi(): StudentStaffApi {
         faculty_alias: "ING",
       },
     },
+    ...activityStaffProfiles,
   ];
 
   const completeScheduleSeed: Record<number, AcademicScheduleResponse> = {

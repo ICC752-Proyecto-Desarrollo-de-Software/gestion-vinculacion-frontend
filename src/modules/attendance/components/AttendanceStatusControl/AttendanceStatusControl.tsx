@@ -1,12 +1,15 @@
 "use client";
 
+import { ATTENDANCE_STATUS_LABELS } from "../../lib/attendance";
 import type { AttendanceStatus } from "../../types/attendance";
 import styles from "./AttendanceStatusControl.module.css";
 
+// Orden propio del control (attended → absent → pending); los textos salen
+// de la constante compartida.
 const OPTIONS: { value: AttendanceStatus; label: string }[] = [
-  { value: "attended", label: "Asistió" },
-  { value: "absent", label: "No asistió" },
-  { value: "pending", label: "Pendiente" },
+  { value: "attended", label: ATTENDANCE_STATUS_LABELS.attended },
+  { value: "absent", label: ATTENDANCE_STATUS_LABELS.absent },
+  { value: "pending", label: ATTENDANCE_STATUS_LABELS.pending },
 ];
 
 export interface AttendanceStatusControlProps {

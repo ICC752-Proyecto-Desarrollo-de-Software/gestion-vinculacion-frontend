@@ -6,10 +6,11 @@
  * implementación real.
  *
  * Fixtures:
- *  - `mock-1` y `mock-6`: 3 laborantes con estados variados.
- *  - `mock-2`: 4 laborantes (2 asistieron, 1 ausente, 1 pendiente).
- *  - `mock-7`: sin laborantes asignados (para probar el estado vacío).
- *  - Cualquier actividad creada en la sesión: 3 laborantes por defecto.
+ *  - `mock-1`: 1 fila derivada de attendees.
+ *  - `mock-2`: 13 filas con estados variados; conserva la paginación de 10.
+ *  - `mock-6/8/9/11`: incluyen a la sesión con estados confirmada, ausente o pendiente.
+ *  - `mock-7`: sin laborantes asignados (estado vacío).
+ *  - Cualquier actividad creada: filas derivadas exclusivamente de sus attendees.
  *
  * Errores forzables desde la consola del navegador:
  *  - `localStorage.setItem("vct.mock.attendance.force-403", "true")`
@@ -22,7 +23,11 @@
 import { ApiError } from "@/lib/api/errors";
 import { createLogger } from "@/lib/api/logger";
 import { simulateLatency } from "@/lib/api/mock";
-import { getMockActivity } from "@/modules/activities/api/activities.mock";
+import {
+  getMockActivity,
+  initialAttendanceState,
+} from "@/modules/activities/api/activities.mock";
+import { isActivityEnded } from "@/modules/activities/lib/date";
 
 import type { ActivityAttendanceDTO, AttendanceStaffDTO } from "./attendance.dto";
 import { toActivityAttendance, toAttended } from "./attendance.mapper";
@@ -33,78 +38,6 @@ const logger = createLogger("mock api");
 const FORCE_403_KEY = "vct.mock.attendance.force-403";
 const FORCE_404_KEY = "vct.mock.attendance.force-404";
 const FORCE_500_KEY = "vct.mock.attendance.force-500";
-
-interface SeedStaff {
-  id: number;
-  name: string;
-  lastname: string;
-  email: string;
-  rut: string;
-  attended: boolean | null;
-}
-
-const DEFAULT_SEEDS: SeedStaff[] = [
-  {
-    id: 12,
-    name: "Martín",
-    lastname: "Reyes",
-    email: "m.reyes@ufromail.cl",
-    rut: "11111111-1",
-    attended: true,
-  },
-  {
-    id: 15,
-    name: "Carla",
-    lastname: "Vera",
-    email: "c.vera@ufromail.cl",
-    rut: "22222222-2",
-    attended: false,
-  },
-  {
-    id: 18,
-    name: "Esteban",
-    lastname: "Díaz",
-    email: "e.diaz@ufromail.cl",
-    rut: "33333333-3",
-    attended: null,
-  },
-];
-
-const SEEDS_BY_ACTIVITY: Record<string, SeedStaff[]> = {
-  "mock-1": DEFAULT_SEEDS,
-  "mock-2": [
-    ...DEFAULT_SEEDS,
-    {
-      id: 21,
-      name: "Javiera",
-      lastname: "Silva",
-      email: "j.silva@ufromail.cl",
-      rut: "44444444-4",
-      attended: true,
-    },
-  ],
-  "mock-3": [
-    {
-      id: 31,
-      name: "Cristóbal",
-      lastname: "Medina",
-      email: "c.medina@ufromail.cl",
-      rut: "55555555-5",
-      attended: null,
-    },
-    {
-      id: 32,
-      name: "Constanza",
-      lastname: "Pinto",
-      email: "c.pinto@ufromail.cl",
-      rut: "66666666-6",
-      attended: null,
-    },
-  ],
-  "mock-6": DEFAULT_SEEDS,
-  // Actividad sin laborantes asignados: dispara el estado vacío del modal.
-  "mock-7": [],
-};
 
 function readFlag(key: string): boolean {
   if (typeof window === "undefined") return false;
@@ -150,20 +83,23 @@ function buildAttendance(activityId: string): ActivityAttendanceDTO {
   }
 
   const duration = durationHoursOf(activityId);
-  const seeds = SEEDS_BY_ACTIVITY[activityId] ?? DEFAULT_SEEDS;
-
-  const staff: AttendanceStaffDTO[] = seeds.map((seed) => {
-    const attended = seed.attended === true;
-    const hours = attended ? duration : 0;
+  const staff: AttendanceStaffDTO[] = (activity.attendees ?? []).map((email, index) => {
+    const hash = fnv1a(email);
+    const localPart = email.split("@")[0] ?? email;
+    const nameParts = localPart.split(/[._-]+/).filter(Boolean);
+    const staffName = titleCasePart(nameParts[0] ?? `laborante${index + 1}`);
+    const staffLastname = titleCasePart(nameParts.slice(1).join(" "));
+    const attended = initialAttendanceState(activityId, email);
+    const hours = attended === true ? duration : 0;
 
     return {
-      id_staff: seed.id,
-      staff_name: seed.name,
-      staff_lastname: seed.lastname,
-      staff_email: seed.email,
-      staff_rut: seed.rut,
-      attended: seed.attended,
-      attendance_at: attended ? new Date().toISOString() : null,
+      id_staff: hash,
+      staff_name: staffName,
+      staff_lastname: staffLastname,
+      staff_email: email,
+      staff_rut: syntheticRut(email),
+      attended,
+      attendance_at: attended === true ? new Date().toISOString() : null,
       hours_worked: hours,
       worked_hours: hours,
       observations: null,
@@ -224,6 +160,15 @@ export function createAttendanceMockApi(): AttendanceApi {
       if (updates.length === 0) {
         throw new ApiError(400, "No hay cambios para guardar.");
       }
+      if (
+        activity.activity_status !== "finalizada" &&
+        !isActivityEnded(activity.start_datetime, activity.end_datetime)
+      ) {
+        throw new ApiError(
+          400,
+          "No se puede registrar asistencia hasta que finalice la actividad.",
+        );
+      }
 
       const dto = getOrCreate(activityId);
       const staff = dto.staff ?? [];
@@ -262,4 +207,47 @@ export function createAttendanceMockApi(): AttendanceApi {
       return toActivityAttendance(dto);
     },
   };
+}
+
+/**
+ * Funciones auxiliares para generar datos de prueba.
+ *
+ * Estas funciones no forman parte de la API simulada, pero se incluyen aquí
+ * para facilitar la generación de datos consistentes y realistas en los mocks.
+ */
+
+function fnv1a(value: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+function titleCasePart(value: string): string {
+  return value
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function rutCheckDigit(body: number): string {
+  let sum = 0;
+  let multiplier = 2;
+  const digits = String(body);
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    sum += Number(digits[i]) * multiplier;
+    multiplier = multiplier === 7 ? 2 : multiplier + 1;
+  }
+  const remainder = 11 - (sum % 11);
+  if (remainder === 11) return "0";
+  if (remainder === 10) return "K";
+  return String(remainder);
+}
+
+function syntheticRut(email: string): string {
+  const body = fnv1a(email) % 100000000;
+  return `${String(body).padStart(8, "0")}-${rutCheckDigit(body)}`;
 }

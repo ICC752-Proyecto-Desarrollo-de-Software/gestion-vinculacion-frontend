@@ -1,7 +1,7 @@
 /**
  * Evento ligero para sincronizar los listados de actividades.
  *
- * El calendario, el detalle y `/actividades` montan instancias distintas de
+ * El calendario y el detalle montan instancias distintas de
  * `useActivities`. Tras crear, editar o eliminar una actividad, emiten este
  * evento para que todas vuelvan a consultar `GET /activities/`.
  */

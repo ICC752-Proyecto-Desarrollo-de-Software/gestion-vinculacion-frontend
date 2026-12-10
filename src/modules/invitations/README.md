@@ -8,7 +8,7 @@ Contrato de datos y acceso a `/application-call/invitations/` del backend
 | Método | Ruta | Rol | Uso |
 |---|---|---|---|
 | `POST` | `/application-call/invitations/` | coordinador | Crea o reenvía invitaciones (`{ activity_id, staff_ids }`). `400` sin laborantes, `404` actividad/laborante inexistente, `403` perfil no aprobado, `409` actividad no disponible / ya asignado / ya aceptó. |
-| `GET` | `/application-call/invitations/me` | laborante | Invitaciones del autenticado (`pendiente`/`aceptada`/`rechazada`). El frontend cruza `GET /activities/` para título y ubicación (el DTO no los trae). |
+| `GET` | `/application-call/invitations/me` | laborante | Invitaciones del autenticado (`pendiente`/`aceptada`/`rechazada`). El frontend cruza `GET /activities/` para título y ubicación (el DTO no los trae); el cruce va por `requestActivityList` con dedup compartido y abort por consumidor (ver `activities/README.md`, sección «Dedup y abort de `GET /activities/`»). |
 | `GET` | `/application-call/invitations/activity/{activity_id}` | coordinador | Invitaciones de una actividad (lista de la vista coordinador). `404` si la actividad no existe. |
 | `PATCH` | `/application-call/invitations/{invitation_id}` | laborante | Responde `{ status: "aceptada" \| "rechazada" }`. Aceptar crea/reactiva la participación (`ActivityStaff`). `404` inexistente, `403` ajena, `409` ya respondida o actividad no disponible (programada y sin terminar). |
 

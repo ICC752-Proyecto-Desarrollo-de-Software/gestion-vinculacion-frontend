@@ -59,13 +59,41 @@
   max-width: 7rem;
 }
 
+/* Versión apilada (detalle de actividad, hoja de 560px): una columna y con
+   las etiquetas de columna visibles, como hace el media query de abajo. */
+.row--stacked {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.row--stacked .field {
+  align-items: flex-end;
+  justify-self: end;
+}
+
+.row--stacked .label {
+  display: none;
+}
+
 @media (max-width: 900px) {
-  .row {
+  .row:not(.row--stacked) {
     grid-template-columns: 1fr;
     gap: 0.625rem;
   }
 
   .label {
     display: block;
+  }
+}
+
+@media (max-width: 520px) {
+  .row--stacked {
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+
+  .row--stacked .field {
+    align-items: flex-start;
+    justify-self: start;
   }
 }

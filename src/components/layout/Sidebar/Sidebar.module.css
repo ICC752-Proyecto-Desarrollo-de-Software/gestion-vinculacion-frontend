@@ -64,7 +64,7 @@
   height: calc(100vh - var(--margin-sidebar) * 2);
   max-height: calc(100dvh - var(--margin-sidebar) * 2);
   box-sizing: border-box;
-  padding: 1.5rem var(--sidebar-padding-x) 0;
+  padding: 1.5rem var(--sidebar-padding-x) .75rem;
 
   overflow: visible;
 

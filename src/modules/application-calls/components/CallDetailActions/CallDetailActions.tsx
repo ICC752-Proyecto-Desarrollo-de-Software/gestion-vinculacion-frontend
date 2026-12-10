@@ -14,9 +14,13 @@ import shared from "@/styles/shared.module.css";
 export interface CallDetailActionsProps {
   /** Convocatoria de la actividad, si ya tiene (`undefined` = no tiene). */
   call?: ApplicationCall;
-  /** Abre el modal para crear la convocatoria (solo se usa sin `call`). */
-  onOpen: () => void;
-  /** `true` mientras se envía la creación desde el modal. */
+  /**
+   * Abre el formulario de creación. Opcional: en `ActivityDetail` la
+   * creación vive en un `CallForm` inline y este componente se usa solo
+   * para el badge de convocatoria existente.
+   */
+  onOpen?: () => void;
+  /** `true` mientras se envía la creación. */
   opening?: boolean;
 }
 

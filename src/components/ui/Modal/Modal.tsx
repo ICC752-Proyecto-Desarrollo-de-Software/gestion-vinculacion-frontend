@@ -1,6 +1,30 @@
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { X } from "lucide-react";
 import styles from "./Modal.module.css";
+
+/**
+ * Slot de cabecera: el `<div>` que va entre el título y el botón cerrar.
+ * Un descendiente (p. ej. `ActivityDetail`) puede portalar controles propios
+ * aquí sin que el diálogo tenga que conocerlos.
+ */
+const HeaderSlotContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Devuelve el nodo del slot de cabecera del diálogo más cercano.
+ * `null` mientras el header no exista (diálogo sin título ni `×`) o no monte.
+ */
+export function useModalHeaderSlot() {
+  return useContext(HeaderSlotContext);
+}
 
 /**
  * Generic dialog shell built on the native <dialog>. The browser handles focus
@@ -9,7 +33,7 @@ import styles from "./Modal.module.css";
  *
  * Si se pasa `title` y/o `footer`, el diálogo adopta la estructura de tres zonas:
  *
- *   header (fijo)   ← título + botón cerrar
+ *   header (fijo)   ← título + slot de acciones + botón cerrar
  *   body   (scroll) ← único contenedor con scroll
  *   footer (fijo)   ← acciones / contenido auxiliar
  *
@@ -44,6 +68,11 @@ export interface ModalProps {
   closeButtonClassName?: string;
   /** Skip the built-in close button (the caller renders its own). */
   hideCloseButton?: boolean;
+  /**
+   * Fuerza la cabecera (header) aunque no haya `title` ni botón cerrar:
+   * necesario cuando el caller portaliza sus propios controles al slot.
+   */
+  forceHeader?: boolean;
   children: ReactNode;
 }
 
@@ -61,6 +90,7 @@ export default function Modal({
   innerClassName,
   closeButtonClassName,
   hideCloseButton = false,
+  forceHeader = false,
   children,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -70,6 +100,9 @@ export default function Modal({
   const hasFooter = Boolean(footer);
   // Con título o footer se activa la estructura header / body / footer.
   const structured = forceStructured ?? (hasTitle || hasFooter);
+
+  // Nodo del slot de cabecera para portales de los hijos del body.
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
   // Solo apuntamos aria-labelledby a un id que exista de verdad.
   const labelId = labelledBy ?? (hasTitle ? fallbackId : undefined);
@@ -135,18 +168,26 @@ export default function Modal({
         <div className={innerClassName ?? styles["ui-dialog__inner"]}>
           {structured ? (
             <>
-              {(hasTitle || closeButton) && (
+              {(hasTitle || closeButton || forceHeader) && (
                 <header className={styles["ui-dialog__header"]}>
                   {hasTitle && (
                     <h2 id={fallbackId} className={styles["ui-dialog__title"]}>
                       {title}
                     </h2>
                   )}
+                  <div
+                    ref={(node) => setHeaderSlot(node)}
+                    className={styles["ui-dialog__header-slot"]}
+                  />
                   {closeButton}
                 </header>
               )}
 
-              <div className={styles["ui-dialog__body"]}>{children}</div>
+              <div className={styles["ui-dialog__body"]}>
+                <HeaderSlotContext.Provider value={headerSlot}>
+                  {children}
+                </HeaderSlotContext.Provider>
+              </div>
 
               {hasFooter && (
                 <div className={styles["ui-dialog__footer"]}>{footer}</div>

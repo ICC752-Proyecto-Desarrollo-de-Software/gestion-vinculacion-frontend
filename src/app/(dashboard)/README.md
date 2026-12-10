@@ -6,15 +6,19 @@ laterales al cambiar la resolución de pantalla o el zoom del navegador
 
 ## Principio rector
 
-**Nada de ancho fijo en dimensiones de layout.** Toda dimensión que deba
-crecer con la pantalla se expresa en unidades relativas:
+**Ninguna dimensión de layout que deba crecer con la pantalla usa ancho
+fijo.** Esas dimensiones se expresan en unidades relativas:
 
 | Unidad | Escala con viewport | Uso en este proyecto |
 | --- | --- | --- |
 | `vw` | sí | ancho del sidebar (`clamp(13rem, 16.5vw, 22rem)`) |
-| `fr` | sí | tracks de grids (`minmax(0, 2fr) minmax(0, 1fr)`) |
+| `fr` | sí | track principal de grids (`minmax(0, 1fr)`) |
 | `%` | sí | widget MiniCalendar (`max-width: 100%`) |
-| `rem` | **no** | tipografía, paddings, rail colapsado (intencional) |
+| `rem` fijo | **no** | columna lateral (`22rem`), tipografía, paddings, rail colapsado |
+
+Excepción deliberada: **la columna lateral** de los grids del dashboard
+(§2) tiene ancho fijo en `rem` por requisito — al hacer zoom-out o colapsar
+el sidebar solo debe redimensionarse el `main`, la lateral se mantiene.
 
 Por qué importa con el zoom: `Ctrl+-` aumenta el ancho del viewport en
 *píxeles CSS*. Las unidades `vw`/`%`/`fr` crecen con él y la proporción se
@@ -49,26 +53,32 @@ navegador sigue siendo el mecanismo para escalar texto.
 
 ## 2. Grid de columnas del dashboard
 
-Ambos dashboards (`LaboranteDashboard`, `CoordinadorDashboard`) comparten
-el mismo patrón:
+Dashboards (`LaboranteDashboard`, `CoordinadorDashboard`) e `InformesView`
+comparten el mismo patrón:
 
 ```css
-.dashboard__grid { grid-template-columns: 1fr; }   /* apilado < 1280px */
+.dashboard__grid, .contentGrid { grid-template-columns: 1fr; }  /* apilado < 1280px */
 
 @media (min-width: 1280px) {
-  .dashboard__grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);  /* 2:1 */
+  .dashboard__grid,      /* dashboards */
+  .contentGrid {         /* Informes */
+    grid-template-columns: minmax(0, 1fr) 22rem;  /* main flexible, side fijo */
   }
 }
 ```
 
-- `2fr 1fr` = proporción explícita: al crecer el viewport, **ambas** columnas
-  crecen en la misma razón (principal el doble que la lateral).
-- `minmax(0, …)` en vez de `1fr` puro: evita que el contenido con
+- `1fr 22rem` = **solo el main crece**: al hacer zoom-out, colapsar el
+  sidebar o abrir una pantalla ancha, el track principal absorbe todo el
+  espacio y la columna lateral (MiniCalendar, descargas de Informes) se
+  mantiene en `22rem` (352px CSS) constantes.
+- `22rem` es el compromiso para el breakpoint mínimo: a 1280px el main
+  queda en ~620px (casi igual que con el viejo `2fr 1fr`) y a 1920px gana
+  ~140px sobre el valor anterior.
+- `minmax(0, …)` en el track principal: evita que el contenido con
   `min-width` intrínseco rompa el track y desborde.
-- **Prohibido** `max-width` en `.dashboard__sidebar` y en `MiniCalendar`:
-  un tope fijo (`400px`) congela la columna lateral mientras la principal
-  sigue creciendo → la proporción se pierde. Esto era el bug original.
+- **Prohibido** `max-width` propio en `.dashboard__sidebar` / `.sidebar` y
+  en `MiniCalendar`: el ancho lo define el track del grid; un tope
+  adicional en el hijo duplica la regla y complica el cálculo.
 - El ancho máximo de lectura **no** se acota aquí: lo define el cap global
   del layout (ver §4). Las páginas no declaran su propio cap.
 
@@ -78,7 +88,7 @@ el mismo patrón:
 | --- | --- |
 | `< 768px` | sidebar → drawer fixed; grids apilados (`1fr`) |
 | `768–1279px` | sidebar visible con ancho fluido; grids siguen apilados |
-| `≥ 1280px` | grid 2:1 activo |
+| `≥ 1280px` | grid `1fr 22rem` activo (main flexible, lateral fija) |
 
 Los breakpoints no escalan con zoom-out más allá de lo que el navegador
 reporta en CSS px — es el comportamiento esperado.
@@ -119,23 +129,25 @@ Propiedades:
   el archivo → siguen ganando por orden. En móvil el cap no aplica.
 - **Páginas con cap interno menor** (attendance 1000px e invitaciones 600px)
   no cambian: su cap está por debajo de 1500px.
-- **Informes** usa el mismo cap global y presenta su contenido en un grid 2:1;
-  las acciones de descarga viven en el sidebar derecho desde 1280px.
+- **Informes** usa el mismo cap global y presenta su contenido en el grid
+  `1fr 22rem`; las acciones de descarga viven en el sidebar derecho
+  (ancho fijo) desde 1280px.
 - **Modales / side sheets** (`position: fixed`) no les afecta el padding.
 
 Calendario usa el **mismo cap** que el resto (sin excepción): mes ≈ 214px
 por celda a 1500px ≈ 205px a 1920px — regresión nula. Si en QA visual
 quedara apretado, mecanismo de reserva: atributo `data-content="wide"` en
 la raíz de la página + `:has()` en el layout para subir
-`--content-max-width` (documentado en `PLAN_CAP.md`, no implementado).
+`--content-max-width`.
 
 ## Checklist al tocar anchos
 
 1. ¿La dimensión debe crecer con la pantalla? → `vw` / `fr` / `%` + `clamp()`.
+   Excepción: la columna lateral del grid (§2) es fija a propósito.
 2. ¿Es tipografía o espacio vertical? → déjalo en `rem`.
 3. ¿Es una tira de iconos / control minúsculo? → `rem` fijo OK.
-4. ¿Estás agregando `max-width` a una columna de grid? → casi seguro que
-   rompe proporción; acota el contenedor padre en su lugar.
+4. ¿Estás agregando `max-width` a una columna de grid? → el ancho de la
+   lateral lo define el track del grid (`22rem`); no lo dupliques en el hijo.
 5. ¿Estás agregando `max-width` a una página para limitar su ancho de
    lectura? → no: usa el cap global (`--content-max-width` en
    `layout.module.css`). Solo se permite un cap interno menor para

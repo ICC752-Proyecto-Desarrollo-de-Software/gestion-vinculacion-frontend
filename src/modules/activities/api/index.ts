@@ -9,6 +9,11 @@ import type { ActivitiesApi } from "./activities.types";
  */
 export const activitiesApi: ActivitiesApi = USE_MOCK ? createActivitiesMockApi() : activitiesHttpApi;
 
+// Listado crudo (`ActivityListDTO`) con dedup de peticiones en vuelo. Lo
+// comparten `invitations.listActivityDetails` y
+// `application-calls.listActivitySummaries` para no duplicar `GET /activities/`.
+export { requestActivityList } from "./activities.api";
+
 export type {
   ActivitiesApi,
   AssignedActivity,

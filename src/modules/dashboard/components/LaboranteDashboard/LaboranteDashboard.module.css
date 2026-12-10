@@ -27,9 +27,9 @@
 
 @media (min-width: 1280px) {
   .dashboard__grid {
-    /* Ratio explícito 2:1: el contenido principal crece y la columna
-       lateral mantiene proporción (sin ancho fijo). */
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    /* Main flexible (absorbe todo el crecimiento), columna lateral con
+       ancho fijo en rem: solo el main se redimensiona. */
+    grid-template-columns: minmax(0, 1fr) 22rem;
   }
 }
 
@@ -43,8 +43,8 @@
 .dashboard__sidebar {
   display: flex;
   flex-direction: column;
-  /* Sin max-width: la columna sigue el track del grid (1/3 del ancho
-     disponible). Un tope fijo rompería la proporción al crecer. */
+  /* Sin max-width propio: el ancho lo define el track del grid
+     (22rem fijo en el breakpoint de 1280px). */
   gap: 2rem;
 }
 

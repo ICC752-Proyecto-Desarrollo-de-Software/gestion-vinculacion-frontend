@@ -3,7 +3,7 @@ import AuthLoadingView from "@/modules/auth/components/AuthLoadingView";
 import Sidebar from "@/components/layout/Sidebar/Sidebar";
 import { CalendarStateProvider } from "@/modules/calendar/providers/calendar-store";
 import { ActivityDetailProvider } from "@/modules/activities/providers/activity-detail-provider";
-import { AttendanceProvider } from "@/modules/attendance/providers/attendance-provider";
+import { SheetStackProvider } from "@/components/ui/SheetStack/SheetStack";
 import styles from "./layout.module.css";
 
 export default function DashboardLayout({
@@ -21,7 +21,8 @@ export default function DashboardLayout({
       fallback={<AuthLoadingView />}
     >
       <CalendarStateProvider>
-        <AttendanceProvider>
+        {/* Pila de side sheets (detalle de actividad → perfil de laborante). */}
+        <SheetStackProvider>
           <ActivityDetailProvider>
             <div className={styles["dashboard-layout"]}>
               {/* Sidebar persistente (menú y perfil se resuelven dentro) */}
@@ -51,7 +52,7 @@ export default function DashboardLayout({
               </div>
             </div>
           </ActivityDetailProvider>
-        </AttendanceProvider>
+        </SheetStackProvider>
       </CalendarStateProvider>
     </AuthGuard>
   );

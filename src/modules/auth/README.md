@@ -76,7 +76,7 @@ Usuario interactúa (Login / F5 / Restore)
 
 ### Aislamiento en `DashboardLayout`
 En [src/app/(dashboard)/layout.tsx](file:///home/linuxuser/projects/ufro/vct/gestion-vinculacion-frontend/src/app/(dashboard)/layout.tsx), `<AuthGuard>` envuelve la **totalidad** del layout:
-- `Sidebar`, `footer`, `main` y los proveedores (`CalendarStateProvider`, `AttendanceProvider`, etc.) solo se montan una vez confirmada la sesión.
+- `Sidebar`, `footer`, `main` y los proveedores (`CalendarStateProvider`, `SheetStackProvider`, `ActivityDetailProvider`, etc.) solo se montan una vez confirmada la sesión.
 - Ningún usuario anónimo ve el sidebar ni el footer antes de ser redirigido a `/login`.
 - `PageSkeleton` se reserva para carga de datos dentro de páginas autenticadas (`loading.tsx`).
 

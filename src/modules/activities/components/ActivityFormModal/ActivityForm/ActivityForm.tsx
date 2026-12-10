@@ -4,7 +4,7 @@ import { ACTIVITY_TYPES, ACTIVITY_TYPE_LABELS, type ActivityType } from "@/modul
 import type { Activity } from "@/modules/activities/types/activity";
 import type { ApplicationCallDraft } from "@/modules/application-calls/api";
 import type { InvitedTarget } from "@/modules/invitations/api";
-import { CallForm } from "../CallForm/CallForm";
+import { CallForm } from "@/modules/application-calls/components/CallForm/CallForm";
 import Switch from "@/components/ui/Switch/Switch";
 import InviteLaborantes from "../InviteLaborantes/InviteLaborantes";
 import { EVENT_COLORS } from "@/modules/calendar/lib/colors";
@@ -115,6 +115,7 @@ export function ActivityForm({
   onSubmit,
   showCallSection = false,
   onStepChange,
+  onCancel,
 }: {
   /**
    * Id del <form>. El botón «Guardar» vive en el footer fijo del Modal (fuera
@@ -136,6 +137,11 @@ export function ActivityForm({
   /** Muestra el bloque «Convocatoria» (solo coordinador). */
   showCallSection?: boolean;
   onStepChange?: (step: number) => void;
+  /**
+   * Botón «Cancelar» en el footer. Solo cuando el form vive inline (edición
+   * dentro de `ActivityDetail`): el modal ya aporta su propio cierre (×).
+   */
+  onCancel?: () => void;
 }) {
   const isEditing = Boolean(activity);
   const [values, setValues] = useState<FormValues>(() =>
@@ -558,6 +564,17 @@ export function ActivityForm({
             onClick={() => setStep((prev) => prev - 1)}
           >
             Atrás
+          </button>
+        )}
+
+        {onCancel && (
+          <button
+            type="button"
+            className={shared["btn-secondary"]}
+            disabled={submitting}
+            onClick={onCancel}
+          >
+            Cancelar
           </button>
         )}
 
