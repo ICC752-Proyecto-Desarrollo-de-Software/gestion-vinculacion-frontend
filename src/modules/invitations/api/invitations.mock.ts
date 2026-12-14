@@ -35,6 +35,7 @@ import {
   isMockAssigned,
 } from "@/modules/activities/api/activities.mock";
 import { isActivityEnded } from "@/modules/activities/lib/date";
+import { formatStaffLabel, staffMention } from "../lib/staff-reference";
 import type {
   Invitation,
   InvitationAnswer,
@@ -94,6 +95,12 @@ const STAFF_NAMES = new Map<number, { name: string; degree: string }>([
   [7, { name: "Sofía Herrera", degree: "Biología" }],
   [8, { name: "Valentina Castro", degree: "Arquitectura" }],
 ]);
+
+function staffLabel(staffId: number): string | null {
+  const meta = STAFF_NAMES.get(staffId);
+  const staff = STAFF_CATALOG.get(staffId);
+  return formatStaffLabel({ name: meta?.name, email: staff?.email });
+}
 
 function daysAgo(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -157,17 +164,18 @@ export function createInvitationsMockApi(): InvitationsApi {
 
     for (const staffId of uniqueIds) {
       const staff = STAFF_CATALOG.get(staffId);
+      const mention = staffMention(staffId, staffLabel(staffId));
       if (!staff) {
-        throw new ApiError(404, `No se encontró el laborante con id ${staffId}.`);
+        throw new ApiError(404, `No se encontró el ${mention}.`);
       }
       if (!staff.approved) {
-        throw new ApiError(403, `El perfil del laborante con id ${staffId} no está aprobado.`);
+        throw new ApiError(403, `El perfil del ${mention} no está aprobado.`);
       }
       // Solo el laborante de sesión tiene participaciones en el mock.
       if (staffId === MY_STAFF_ID && isMockAssigned(activityId)) {
         throw new ApiError(
           409,
-          `El laborante con id ${staffId} ya está asignado a esta actividad.`,
+          `El ${mention} ya está asignado a esta actividad.`,
         );
       }
 
@@ -177,7 +185,7 @@ export function createInvitationsMockApi(): InvitationsApi {
       if (existing?.status === "aceptada") {
         throw new ApiError(
           409,
-          `El laborante con id ${staffId} ya aceptó una invitación para esta actividad.`,
+          `El ${mention} ya aceptó una invitación para esta actividad.`,
         );
       }
 

@@ -16,6 +16,12 @@ Contrato de datos y acceso a `/application-call/invitations/` del backend
 mismo patrón que convocatorias: el calendario hace
 `String(created.id)` tras `createActivity`.
 
+En `POST /invitations/` el frontend deja pasar el `detail` del backend (no lo
+pisa con mensajes genéricos por status). Si el `detail` menciona a un
+laborante por id (`laborante con id N`), la capa HTTP lo reemplaza por su
+nombre y correo consultando `GET /student-staff` (mejor esfuerzo; si la
+consulta falla se conserva el mensaje original).
+
 ## Flujo en la UI
 
 1. **Creación** — `calendario/page.tsx`, tras crear la actividad y solo si el
@@ -91,7 +97,8 @@ por tarjeta de «Invitaciones recibidas».
 
 ## Dependencias
 
-`invitations` importa de `activities` (tipos, `lib/date`, `activities.mock`)
+`invitations` importa de `activities` (tipos, `lib/date`, `activities.mock`),
+de `student-staff/api` (solo para resolver nombre/correo en mensajes de error)
 y de `lib/api`; `activities` solo importa el tipo `InvitedTarget` de aquí
 (contrato del paso «Invitar laborantes»), nunca datos. La UI
 (`/convocatorias`, `calendario/page.tsx`) consume este módulo, no sus DTOs.
