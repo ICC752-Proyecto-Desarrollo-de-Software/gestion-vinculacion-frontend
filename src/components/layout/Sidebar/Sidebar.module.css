@@ -69,6 +69,9 @@
   overflow: visible;
 
   background-color: var(--color-bg);
+  /* Mismo degradado que el shell: si no, el panel del menú se vería plano
+     contiguo al degradado del área de contenido. */
+  background-image: var(--gradient-page);
 
   /*
   border: 1px solid var(--color-border);

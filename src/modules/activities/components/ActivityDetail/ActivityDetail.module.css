@@ -7,15 +7,16 @@
   padding: 2rem;
 }
 
-/* Dentro del side sheet: sin card/borde ni padding propios.
+/* Dentro del side sheet: sin card/borde/sombra ni padding propios.
    Doble clase: gana en especificidad a `shared.card` (que se importa
-   después y define border/background con la misma especificidad). */
+   después y define sombra/background con la misma especificidad). */
 .detail.detail--embedded {
   gap: 0.75rem;
   padding: 0;
   border: 0;
   border-radius: 0;
   background-color: transparent;
+  box-shadow: none;
 }
 
 .header {

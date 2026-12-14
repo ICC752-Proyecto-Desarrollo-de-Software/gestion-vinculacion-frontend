@@ -5,11 +5,19 @@
 
 .side-sheet {
   position: fixed;
-  inset: .5rem .5rem .5rem auto;
+  /* `right` (2.º valor de `inset`): 8px por defecto; la hoja de arriba en una
+     pila se separa `--sheet-stack-gap` más del borde para que se vea, en el
+     hueco, el canto de la hoja de debajo. `--sheet-stack-top` la pone
+     SheetStack en el wrapper de la hoja superior (hereda hasta aquí). */
+  inset: .5rem calc(.5rem + var(--sheet-stack-top, 0) * var(--sheet-stack-gap)) .5rem auto;
   margin: 0;
   box-sizing: border-box;
-  /* 100vw - 24px: deja ver los márgenes de 12px de `inset` sin desbordar. */
-  width: min(560px, calc(100vw - 24px));
+  /* Tope de ancho: `100vw - 24px` deja márgenes a los lados; se le resta
+     `--sheet-stack-gap` porque la hoja de arriba se corre de sitio (si no,
+     en pantallas angostas < 584px llegaría pegada al borde izquierdo). El
+     canto de 8px de la hoja de abajo no depende del ancho: su borde
+     izquierdo tras el empuje siempre cae en `right: .5rem`. */
+  width: min(560px, calc(100vw - 24px - var(--sheet-stack-gap)));
   /* El UA de <dialog> trae `height: fit-content`: combinado con top+bottom de
      `inset` eso sobredetermina la restricción y el navegador ignora `bottom`.
      `height: auto` + top/bottom = altura definitiva. */
@@ -17,6 +25,9 @@
   /* Sin tope de altura del Modal: aquí la altura la definen top/bottom. El UA de
      `dialog:modal` impone su propio max-height, que también queda anulado. */
   --dialog-max-height: none;
+
+  /* Separación extra de la hoja superior respecto al borde derecho (pila). */
+  --sheet-stack-gap: 1rem;
 
   /* Paddings de las tres zonas (el Modal los lee como variables). */
   --dialog-header-padding: 1rem 1.25rem;
@@ -32,7 +43,16 @@
   font-size: var(--font-size-sm);
   line-height: 1.3;
 
-  animation: side-sheet-slide 300ms ease-out;
+  /* Entrada + secuencia de la pila: la hoja nueva aparece a la izquierda de
+     la de abajo, **ya con el hueco** `--sheet-stack-gap` entre ambas
+     (`translate` + `backwards`); a los 250ms, cuando termina de aparecer,
+     sale `side-sheet-settle` y las dos se mueven a la vez. Timing idéntico al
+     de la transición de la hoja de abajo (250ms, cubic-bezier) para que
+     avancen en bloque. Total 500ms (250 + 250). Para retocarlo ver el
+     README de `ui/` § «Timing». */
+  animation:
+    side-sheet-slide 250ms ease-out,
+    side-sheet-settle 250ms 250ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 
 .side-sheet::backdrop {
@@ -50,23 +70,75 @@
   }
 }
 
+/* Segunda fase de la pila (solo la hoja de arriba, marcada por SheetStack
+   con `--sheet-stack-top`; en las demás el gate da 0 → no-op).
+
+   Se usa la propiedad individual `translate` (no `transform` ni `right`) para
+   no pisar: el `transform` de la entrada (`side-sheet-slide`) ni el
+   `transform` del empuje de la hoja de abajo (transición). Además `translate`
+   es de compositor: el desplazamiento de ~544px no cuesta layout por frame.
+
+   Valor: `-100%` = retrocede su ancho completo; con eso su borde derecho
+   queda a `--sheet-stack-gap` del borde izquierdo de la hoja de abajo, es
+   decir, **aparece ya con el hueco** entre las dos (la hoja de abajo avanza
+   exactamente su ancho, así que el hueco se mantiene constante durante todo
+   el desplazamiento). A 0 ocupa su posición final (`inset`, margen
+   `--sheet-stack-gap` del borde de la pantalla).
+
+   Mismo easing/duración/delay que el `transform` de la hoja de abajo: las
+   dos avanzan en bloque, sin solapes ni separación transitoria.
+
+   Sin `to` el navegador sintetiza el keyframe final desde el valor
+   subyacente (`translate: none`); `backwards` aplica el `from` durante la
+   espera de 250ms. Al terminar (sin `forwards`) vuelve al subyacente, que es
+   el mismo valor → sin salto. */
+@keyframes side-sheet-settle {
+  from {
+    translate: calc(var(--sheet-stack-top, 0) * -100%) 0;
+  }
+}
+
 /* ---------- pila de hojas (SheetStackProvider) ----------
-   La hoja inferior se desplaza a la derecha (fuera de vista) mientras otra
-   está encima; al cerrar la superior, quitar la clase la devuelve con la
-   misma transición. La animación de entrada (keyframes) solo gana durante
-   su ventana de apertura; después manda la transición. */
+   Secuencia en dos tiempos:
+   1. La hoja de abajo NO se mueve y la de arriba aparece a su IZQUIERDA,
+      ya con el hueco `--sheet-stack-gap` entre ambas: corre su animación de
+      entrada.
+   2. A los 250ms, terminada la entrada, las dos se mueven a la derecha a la
+      vez (250ms, mismo easing): la de abajo con `translateX(100%)` (deja su
+      canto izquierdo a 8px del borde derecho, para que se vea que sigue ahí;
+      con `calc(100% + .5rem)` salía completa y no quedaba nada) y la de
+      arriba con `translate` (keyframes arriba), con lo que avanzan en bloque
+      y el hueco se mantiene constante. Ver `inset` y keyframes arriba.
+   Al cerrar la superior, quitar la clase la devuelve con la transición y
+   sin delay (el delay se lee del estilo post-cambio, que ya no tiene la
+   clase). La animación de entrada solo gana durante su ventana de
+   apertura; después manda la transición. */
 .side-sheet {
-  transition: transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* `right` entra en la transición: si una hoja deja de ser la de arriba en
+     una pila de 3+, vuelve al margen de 8px suavemente junto al transform. */
+  transition:
+    transform 250ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    right 250ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .side-sheet--pushed {
-  transform: translateX(calc(100% + 0.5rem));
+  /* Fase 2 de la secuencia: el empuje espera a que la hoja nueva termine de
+     aparecer (250ms = duración de la entrada). Este delay es el del estilo
+     post-cambio: al añadir la clase espera; al quitarla (la clase ya no
+     está) la hoja vuelve sin delay. Va después de `.side-sheet` para ganar
+     el reset del shorthand. */
+  transform: translateX(100%);
+  transition-delay: 250ms;
 }
 
-/* El backdrop es caja hija del <dialog>: el transform lo arrastraría, así
-   que aquí se anula. El oscurecido de la página lo aporta la hoja de encima
-   (evita además el doble dim de dos backdrops superpuestos). */
-.side-sheet--pushed::backdrop {
+/* ---------- oscurecido de la página ----------
+   Lo aporta la hoja de ABAJO (la base: su `::backdrop` está por debajo de
+   ella y de todas las apiladas, así que atenúa la página pero no las hojas).
+   Las apiladas llevan el backdrop transparente (clase `stack-entry`, que
+   pone SheetStack en su wrapper): si no, su backdrop caería ENCIMA de la
+   hoja de abajo y la dejaría atenuada. Un solo dim → sin doble
+   oscurecido. */
+.stack-entry .side-sheet::backdrop {
   background: transparent;
 }
 
@@ -90,5 +162,8 @@
 @media (prefers-reduced-motion: reduce) {
   .side-sheet {
     transition: none;
+    /* Quito el segundo tiempo (settle); la entrada se mantiene como
+       siempre. Con `transition: none` la fase 2 salta al estado final. */
+    animation-name: side-sheet-slide;
   }
 }

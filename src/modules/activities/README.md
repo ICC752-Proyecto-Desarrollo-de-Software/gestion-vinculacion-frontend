@@ -29,6 +29,11 @@ el selector de color y el mapper `toUpdateDto` no lo envía.
   `removeActivity` y `refresh`. Las mutaciones actualizan el estado local y
   emiten `notifyActivitiesChanged()`.
 - `hooks/useActivity.ts` — detalle individual para el side sheet.
+- `hooks/useActivityHistory.ts` — historial del laborante (RF-19): cruza
+  `my-activities` con el listado y devuelve horas/honorarios por actividad.
+- `hooks/useActivityTimeline.ts` — actividades del coordinador por rango para
+  `/linea-tiempo`; usa `GET /activities/` (nunca `my-activities`, que responde
+  `403` a un coordinador) y se suscribe a `vct:activities:changed`.
 - `lib/events.ts` — evento `vct:activities:changed`. Todas las instancias de
   `useActivities` se suscriben y vuelven a consultar el listado, de modo que
   editar/eliminar en una vista se refleja en calendario y detalle sin
@@ -74,10 +79,22 @@ dispara en el cleanup del `useEffect`). La petición real solo se cancela cuando
 - un consumidor que llega ya cancelado se rechaza al instante (`AbortError`),
   sin unirse ni disparar nada.
 
-Los hooks `useActivities`, `useMyInvitations`, `useApplicationCalls` y
-`useActivityHistory` crean un `AbortController` por consulta, cancelan la
-anterior, ignoran los `AbortError` en el `catch` (no son fallos) y abortan en
-el cleanup del efecto.
+Los hooks `useActivities`, `useMyInvitations`, `useApplicationCalls`,
+`useActivityHistory` y `useActivityTimeline` crean un `AbortController` por
+consulta, cancelan la anterior, ignoran los `AbortError` en el `catch` (no son
+fallos) y abortan en el cleanup del efecto.
+
+## Componentes compartidos
+
+- `components/ActivityTimelineList/` — listado base de tarjetas (filtros de
+  nombre, rango, tipo y orden + resumen + grilla) usado por **dos** vistas:
+  - `/historial` → `ActivityHistory` (contenedor): aporta `withAttendance`
+    (horas, honorarios y confirmación de asistencia del laborante).
+  - `/linea-tiempo` → `LineaTiempoView` (contenedor): aporta `withStatus`
+    (chip y filtro de estado: pasada / en curso / futura) y el rango por año.
+  El rango `from`/`to` lo controla el contenedor: es a la vez el filtro
+  visible y la ventana que se pide al backend. Con orden por fecha la lista
+  se agrupa por mes y lleva un separador («Septiembre 2026»).
 
 ## Edición y eliminación
 
@@ -103,9 +120,14 @@ el cleanup del efecto.
   **Ver el perfil de un laborante sí apila una segunda hoja**: si el
   asistente tiene perfil aprobado, su nombre es un botón (`onNameClick`) que
   llama a `useStaffProfileSheet` → `SheetStackProvider.push` con el
-  `LaboranteSheet`. El sheet de la actividad **no se desmonta**: se desplaza a
-  la derecha con transición (fuera de vista, backdrop transparente) y vuelve
-  a su sitio al cerrar la hoja superior con «← Volver»/Escape/backdrop.
+  `LaboranteSheet`. El sheet de la actividad **no se desmonta**: la hoja nueva
+  aparece primero a su izquierda, ya con el hueco `--sheet-stack-gap` entre
+  ambas, y a los 250ms las dos se mueven a la derecha (250ms) en bloque,
+  quedando la de la actividad con un canto de 8px visible en el borde
+  derecho.
+  Su backdrop sigue atenuando la página (el de la apilada va transparente,
+  para que la hoja de abajo no se vea oscurecida). Vuelve a su sitio al
+  cerrar la hoja superior con «← Volver»/Escape/backdrop.
   Asistentes sin perfil no son clickeables. Ver `components/ui/SheetStack/`.
 
   El componente es un orquestador: la lógica vive en hooks

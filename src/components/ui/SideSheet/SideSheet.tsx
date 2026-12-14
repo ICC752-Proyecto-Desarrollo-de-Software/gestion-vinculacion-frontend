@@ -15,9 +15,12 @@ import styles from "./SideSheet.module.css";
  * (ver SideSheet.module.css).
  *
  * Pila de hojas (`SheetStackProvider`): cuando hay otra hoja encima, la prop
- * `shifted` desplaza esta a la derecha, fuera de vista, con transición; al
- * quitar la hoja de encima vuelve a su posición. `onBack` reemplaza el × por
- * un botón «Volver» en la cabecera (modo apilado).
+ * `shifted` desplaza esta a la derecha, casi fuera de vista (deja un canto de
+ * 8px visible en el borde derecho), con transición; al quitar la hoja de
+ * encima vuelve a su posición. Su `::backdrop` sigue atenuando la página (es
+ * la hoja de abajo); el de las apiladas va transparente (clase
+ * `stack-entry`). `onBack` reemplaza el × por un botón «Volver» en la
+ * cabecera (modo apilado).
  */
 export interface SideSheetProps {
   open: boolean;
@@ -29,8 +32,9 @@ export interface SideSheetProps {
   /** Contenido del footer fijo (opcional; se pinta bajo el área de scroll). */
   footer?: ReactNode;
   /**
-   * Hay una hoja apilada encima: el panel se desplaza a la derecha (fuera de
-   * vista) y su backdrop se vuelve transparente.
+   * Hay una hoja apilada encima: el panel se desplaza a la derecha (casi
+   * fuera de vista, deja un canto de 8px visible). Su backdrop sigue
+   * atenuando la página.
    */
   shifted?: boolean;
   /** Reemplaza el × por un botón «Volver» (la cabecera se fuerza a existir). */
