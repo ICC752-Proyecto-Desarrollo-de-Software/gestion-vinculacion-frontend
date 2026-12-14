@@ -77,6 +77,13 @@ Reinicia el dev server tras cambiar `.env`.
 Invariantes respetados: staff 1 nunca tiene invitación en una actividad ya
 asignada, y su `aceptada` (`mock-5`) sí está en `assignedActivityIds`.
 
+En `mock-4`, el detalle de la actividad ejercita las vistas nuevas: staff 4
+(Ignacio Pérez) aparece en «Invitaciones pendientes» y staff 2 (Diego Muñoz,
+`aceptada`) se suma a «Aceptados» aunque no esté en `mock-4.attendees`. El
+catálogo del mock espeja los perfiles de `student-staff.mock` (incluidos los
+ids 20-35 del selector) para crear invitaciones desde la UI y resolver
+nombre/correo en los errores.
+
 ### Estados de actividades relacionados (en `activities.mock.ts`)
 
 | Semilla | Estado | Observa |
