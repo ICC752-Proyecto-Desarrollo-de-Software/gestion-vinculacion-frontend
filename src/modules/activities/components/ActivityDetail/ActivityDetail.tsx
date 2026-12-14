@@ -63,8 +63,10 @@ import ActivityHeaderActions from "@/modules/activities/components/ActivityDetai
 import ConvocatoriaTab from "@/modules/activities/components/ActivityDetail/ConvocatoriaTab";
 import AttendanceToolbar from "@/modules/activities/components/ActivityDetail/attendees/AttendanceToolbar";
 import AttendeesList from "@/modules/activities/components/ActivityDetail/attendees/AttendeesList";
+import PendingInvitationsList from "@/modules/activities/components/ActivityDetail/attendees/PendingInvitationsList";
 import Pagination from "@/modules/activities/components/ActivityDetail/attendees/Pagination";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
+import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
 import AttendanceForm from "@/modules/attendance/components/AttendanceForm/AttendanceForm";
 
 import styles from "./ActivityDetail.module.css";
@@ -128,6 +130,14 @@ export default function ActivityDetail({
   const { openStaffProfile } = useStaffProfileSheet();
   // Invitación directa (sin convocatoria) en otra hoja apilada.
   const { openInviteLaborantes } = useInviteLaborantesSheet();
+  // Invitaciones de la actividad: alimentan la lista de pendientes de respuesta.
+  const invitationsActivityId =
+    isCoordinator && activity?.id != null ? String(activity.id) : null;
+  const {
+    invitations: activityInvitations,
+    error: invitationsError,
+    refresh: refreshActivityInvitations,
+  } = useActivityInvitations(invitationsActivityId);
 
   // ── Navegación de pestañas ──────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<DetailTabId>("description");
@@ -421,6 +431,7 @@ export default function ActivityDetail({
                           startDateTime: activity.start,
                           endDateTime: activity.end,
                           excludeEmails: activity.attendees ?? [],
+                          onInvited: () => void refreshActivityInvitations(),
                         })
                       }
                     >
@@ -429,6 +440,30 @@ export default function ActivityDetail({
                     </button>
                   </div>
                 )}
+
+              {!attendanceOpen && isCoordinator && invitationsError && (
+                <div
+                  className={styles["pendingInvitations__notice"]}
+                  role="alert"
+                >
+                  <span>{invitationsError}</span>
+                  <button
+                    type="button"
+                    className={shared["btn-secondary"]}
+                    onClick={() => void refreshActivityInvitations()}
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              )}
+
+              {!attendanceOpen && isCoordinator && (
+                <PendingInvitationsList
+                  invitations={activityInvitations}
+                  staffProfiles={staffProfiles}
+                  onSelectProfile={openStaffProfile}
+                />
+              )}
 
               {attendanceOpen && isCoordinator && activity.id != null ? (
                 <AttendanceForm

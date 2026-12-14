@@ -112,7 +112,14 @@ el cleanup del efecto.
   (`useActivityEdit`, `useActivityDelete`, `useCallForm`,
   `useEmbeddedAttendance`, `useAttendeesPagination`, `useStaffProfiles`) y el
   JSX por bloques en `ActivityHeaderActions`, `ConvocatoriaTab` y
-  `attendees/` (`AttendanceToolbar`, `AttendeesList`, `Pagination`).
+  `attendees/` (`AttendanceToolbar`, `AttendeesList`,
+  `PendingInvitationsList`, `Pagination`).
+
+  En la pestaña «Asistentes», entre el botón «Invitar laborantes» y la lista
+  de asistentes, el coordinador ve a los laborantes con invitación directa en
+  estado `pendiente` (`PendingInvitationsList`, alimentada por
+  `useActivityInvitations`). Así sabe a quiénes no volver a invitar; la lista
+  se refresca al cerrar el sheet de invitación tras un envío exitoso.
 - **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras
   se pueden editar y eliminar; las que están en curso se pueden editar pero no
   eliminar; las pasadas (incluidas las `finalizada`) no se editan ni eliminan.

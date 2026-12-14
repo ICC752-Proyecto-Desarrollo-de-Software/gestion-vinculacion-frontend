@@ -36,6 +36,8 @@ export interface InviteLaborantesSheetProps {
   endDateTime?: string;
   /** Correos ya asignados a la actividad; no se ofrecen en el selector. */
   excludeEmails?: string[];
+  /** Se invoca tras crear las invitaciones (antes de cerrar el panel). */
+  onInvited?: () => void;
   onClose: () => void;
 }
 
@@ -45,6 +47,7 @@ export default function InviteLaborantesSheet({
   startDateTime,
   endDateTime,
   excludeEmails,
+  onInvited,
   onClose,
 }: InviteLaborantesSheetProps) {
   const { user } = useAuth();
@@ -81,6 +84,7 @@ export default function InviteLaborantesSheet({
     setError(null);
     try {
       await invitationsApi.create(user, { activityId, staffIds });
+      onInvited?.();
       onClose();
     } catch (err: unknown) {
       console.error("Error al enviar invitaciones:", err);

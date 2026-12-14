@@ -31,6 +31,10 @@ consulta falla se conserva el mensaje original).
    invitaciones».
 2. **Revisión (coordinador)** — `/convocatorias`, sección «Invitaciones
    directas a laborantes»: selector de actividad + `useActivityInvitations`.
+   Además, la pestaña «Asistentes» del detalle de actividad muestra una lista
+   aparte con las invitaciones en estado `pendiente` (entre el botón de invitar
+   y los asistentes), y la refresca al enviar nuevas invitaciones desde el
+   sheet apilado.
 3. **Respuesta (laborante)** — `/convocatorias`, sección «Invitaciones
    recibidas» (`useMyInvitations`): aceptar/rechazar optimista con
    rever si el backend falla.

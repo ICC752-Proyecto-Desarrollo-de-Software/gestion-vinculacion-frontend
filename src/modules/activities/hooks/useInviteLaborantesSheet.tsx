@@ -23,6 +23,8 @@ export interface OpenInviteLaborantesParams {
   endDateTime?: string;
   /** Correos ya asignados a la actividad; no se ofrecen en el selector. */
   excludeEmails?: string[];
+  /** Se invoca tras crear las invitaciones (antes de cerrar la sheet). */
+  onInvited?: () => void;
 }
 
 export function useInviteLaborantesSheet() {
@@ -40,6 +42,7 @@ export function useInviteLaborantesSheet() {
             startDateTime={params.startDateTime}
             endDateTime={params.endDateTime}
             excludeEmails={params.excludeEmails}
+            onInvited={params.onInvited}
             onClose={() => pop(key)}
           />
         ),
