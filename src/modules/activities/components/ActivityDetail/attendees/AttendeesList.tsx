@@ -13,6 +13,7 @@ import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteI
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import type { AttendanceStatus } from "@/modules/attendance/types/attendance";
 import { ATTENDANCE_STATUS_LABELS } from "@/modules/attendance/lib/attendance";
+import type { Invitation } from "@/modules/invitations/api";
 
 import styles from "../ActivityDetail.module.css";
 
@@ -20,6 +21,8 @@ interface AttendeesListProps {
   /** Página actual (ya recortada por el paginador). */
   attendees: readonly string[];
   staffProfiles: readonly StaffProfileResponse[];
+  /** Invitaciones aceptadas: completan nombre/carrera si falta el perfil. */
+  acceptedInvitations?: readonly Invitation[];
   statusByEmail: ReadonlyMap<string, AttendanceStatus>;
   /** `true` solo si la asistencia cargó (evita tags «Pendiente» falsos). */
   showStatus: boolean;
@@ -30,6 +33,7 @@ interface AttendeesListProps {
 export default function AttendeesList({
   attendees,
   staffProfiles,
+  acceptedInvitations,
   statusByEmail,
   showStatus,
   onSelectProfile,
@@ -37,18 +41,24 @@ export default function AttendeesList({
   return (
     <ul className={styles.attendees}>
       {attendees.map((email) => {
+        const lowerEmail = email.toLowerCase();
         const profile = staffProfiles.find(
-          (staff) => staff.user_email.toLowerCase() === email.toLowerCase(),
+          (staff) => staff.user_email.toLowerCase() === lowerEmail,
         );
-        const attendanceStatus =
-          statusByEmail.get(email.toLowerCase()) ?? "pending";
+        const accepted = acceptedInvitations?.find(
+          (inv) => inv.staffEmail?.toLowerCase() === lowerEmail,
+        );
+        const attendanceStatus = statusByEmail.get(lowerEmail) ?? "pending";
 
         return (
           <li key={email} className={styles.attendee}>
             <LaboranteIdentity
               email={email}
-              name={profile?.user_name}
+              name={profile?.user_name ?? accepted?.staffName}
               lastname={profile?.user_lastname}
+              degree={
+                profile?.degree?.degree_name ?? accepted?.degreeName ?? null
+              }
               // Solo hay perfil para laborantes aprobados: sin él la fila
               // queda sin enlace (no hay nada que abrir).
               onNameClick={

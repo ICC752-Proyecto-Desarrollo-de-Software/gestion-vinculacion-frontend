@@ -119,7 +119,10 @@ el cleanup del efecto.
   de asistentes, el coordinador ve a los laborantes con invitación directa en
   estado `pendiente` (`PendingInvitationsList`, alimentada por
   `useActivityInvitations`). Así sabe a quiénes no volver a invitar; la lista
-  se refresca al cerrar el sheet de invitación tras un envío exitoso.
+  se refresca al cerrar el sheet de invitación tras un envío exitoso. La lista
+  de asistentes fusiona `activity.attendees` con las invitaciones `aceptada`
+  (así también aparecen quienes quedaron asignados al aceptar) y esa misma
+  unión es la que se excluye en el selector de invitación.
 - **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras
   se pueden editar y eliminar; las que están en curso se pueden editar pero no
   eliminar; las pasadas (incluidas las `finalizada`) no se editan ni eliminan.

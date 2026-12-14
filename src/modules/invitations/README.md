@@ -34,7 +34,8 @@ consulta falla se conserva el mensaje original).
    Además, la pestaña «Asistentes» del detalle de actividad muestra una lista
    aparte con las invitaciones en estado `pendiente` (entre el botón de invitar
    y los asistentes), y la refresca al enviar nuevas invitaciones desde el
-   sheet apilado.
+   sheet apilado. Las invitaciones `aceptada` se integran a la lista de
+   asistentes y se excluyen del selector de invitación (ya están asignadas).
 3. **Respuesta (laborante)** — `/convocatorias`, sección «Invitaciones
    recibidas» (`useMyInvitations`): aceptar/rechazar optimista con
    rever si el backend falla.

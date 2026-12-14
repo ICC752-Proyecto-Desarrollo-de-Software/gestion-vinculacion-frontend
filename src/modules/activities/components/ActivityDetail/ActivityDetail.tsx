@@ -139,7 +139,30 @@ export default function ActivityDetail({
     refresh: refreshActivityInvitations,
   } = useActivityInvitations(invitationsActivityId);
 
-  // ── Navegación de pestañas ──────────────────────────────────────────
+  // ── Asistentes (lista + paginación) ────────────────────────────────
+  // Además de `activity.attendees` (correos de Calendar), incluye a quienes
+  // aceptaron una invitación directa: también quedaron asignados a la actividad.
+  const acceptedInvitations = useMemo(
+    () => activityInvitations.filter((inv) => inv.status === "aceptada"),
+    [activityInvitations],
+  );
+  const attendees = useMemo(() => {
+    const base = activity?.attendees ?? [];
+    const seen = new Set(base.map((email) => email.toLowerCase()));
+    const acceptedEmails = acceptedInvitations
+      .map((inv) => inv.staffEmail)
+      .filter((email): email is string => Boolean(email))
+      .filter((email) => {
+        const key = email.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+    return [...base, ...acceptedEmails];
+  }, [activity?.attendees, acceptedInvitations]);
+
+  // ── Navegación de pestañas ─────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<DetailTabId>("description");
 
   const tabs = useMemo<DetailTab[]>(() => {
@@ -148,7 +171,7 @@ export default function ActivityDetail({
       {
         id: "attendees",
         label: "Asistentes",
-        badge: activity?.attendees?.length ?? 0,
+        badge: attendees.length,
       },
     ];
 
@@ -157,7 +180,7 @@ export default function ActivityDetail({
     }
 
     return baseTabs;
-  }, [activity?.attendees?.length, isCoordinator]);
+  }, [attendees.length, isCoordinator]);
 
   const currentTab: DetailTabId = useMemo(() => {
     if (tabs.some((tab) => tab.id === activeTab)) {
@@ -174,11 +197,7 @@ export default function ActivityDetail({
     setActiveTab(tabId);
   };
 
-  // ── Asistentes (lista + paginación) ─────────────────────────────────
-  const attendees = useMemo(
-    () => activity?.attendees ?? [],
-    [activity?.attendees],
-  );
+  // ── Asistentes (paginación) ─────────────────────────────────────────
   const {
     page: attendeesPage,
     totalPages: totalAttendeePages,
@@ -430,7 +449,7 @@ export default function ActivityDetail({
                           activityTitle: activity.title,
                           startDateTime: activity.start,
                           endDateTime: activity.end,
-                          excludeEmails: activity.attendees ?? [],
+                          excludeEmails: attendees,
                           onInvited: () => void refreshActivityInvitations(),
                         })
                       }
@@ -477,6 +496,7 @@ export default function ActivityDetail({
                 <AttendeesList
                   attendees={paginatedAttendees}
                   staffProfiles={staffProfiles}
+                  acceptedInvitations={acceptedInvitations}
                   statusByEmail={attendanceStatusByEmail}
                   showStatus={canRegisterAttendance && attendanceData != null}
                   onSelectProfile={openStaffProfile}
