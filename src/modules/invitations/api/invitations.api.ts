@@ -9,8 +9,9 @@
  * `@/lib/api`.
  */
 
-import { createLogger, isAbortError, request } from "@/lib/api";
+import { ApiError, createLogger, isAbortError, request } from "@/lib/api";
 import { requestActivityList } from "@/modules/activities/api";
+import { studentStaffApi } from "@/modules/student-staff/api";
 import type { User } from "firebase/auth";
 import type {
   InvitationCreateDTO,
@@ -19,6 +20,11 @@ import type {
 } from "./invitations.dto";
 import { toInvitation } from "./invitations.mapper";
 import type { InvitationsApi } from "./invitations.types";
+import {
+  formatStaffLabel,
+  messageMentionsStaffId,
+  replaceStaffIdsInMessage,
+} from "../lib/staff-reference";
 
 /**
  * Barra final solo en el POST (la ruta raíz sin ella redirige 307, igual que
@@ -60,6 +66,34 @@ async function listActivityDetails(
   }
 }
 
+/**
+ * Etiquetas legibles de los laborantes (`id_staff` → nombre/correo) para
+ * reemplazar el id que el backend incluye en algunos `detail` de error.
+ *
+ * Es un mejor esfuerzo: si la consulta falla, se conserva el mensaje original.
+ */
+async function staffLabelsById(user: User): Promise<Map<number, string>> {
+  try {
+    const staff = await studentStaffApi.getAllStaff(user);
+    const labels = new Map<number, string>();
+
+    for (const item of staff) {
+      if (typeof item.id_staff !== "number") continue;
+      const name = `${item.user_name ?? ""} ${item.user_lastname ?? ""}`.trim();
+      const label = formatStaffLabel({ name, email: item.user_email });
+      if (label) labels.set(item.id_staff, label);
+    }
+
+    return labels;
+  } catch (err: unknown) {
+    logger.warn(
+      "No se pudo resolver el nombre de los laborantes para el error de invitación",
+      err instanceof Error ? err.message : "error desconocido",
+    );
+    return new Map();
+  }
+}
+
 export const invitationsHttpApi: InvitationsApi = {
   async create(user, { activityId, staffIds }) {
     const body: InvitationCreateDTO = {
@@ -67,20 +101,30 @@ export const invitationsHttpApi: InvitationsApi = {
       staff_ids: staffIds,
     };
 
-    const data = await request<InvitationDTO[]>(`${BASE_PATH}/`, {
-      user,
-      method: "POST",
-      body,
-      errorMessages: {
-        400: "Debes invitar al menos a un laborante.",
-        403: "Acceso denegado: solo los coordinadores pueden invitar laborantes.",
-        404: "La actividad ya no existe en el sistema.",
-        409: "La actividad no está disponible para invitaciones: debe estar programada y no haber terminado.",
-      },
-      fallbackMessage: "No se pudieron crear las invitaciones",
-    });
+    try {
+      // Sin `errorMessages` por status: el `detail` del backend distingue
+      // actividad no disponible, laborante ya asignado o invitación ya aceptada.
+      const data = await request<InvitationDTO[]>(`${BASE_PATH}/`, {
+        user,
+        method: "POST",
+        body,
+        fallbackMessage: "No se pudieron crear las invitaciones",
+      });
 
-    return (data ?? []).map(toInvitation);
+      return (data ?? []).map(toInvitation);
+    } catch (err: unknown) {
+      if (!(err instanceof ApiError) || !messageMentionsStaffId(err.message)) {
+        throw err;
+      }
+
+      const labels = await staffLabelsById(user);
+      if (labels.size === 0) throw err;
+
+      const message = replaceStaffIdsInMessage(err.message, labels);
+      if (message === err.message) throw err;
+
+      throw new ApiError(err.status, message, err.body, { cause: err });
+    }
   },
 
   async listMine(user, signal) {

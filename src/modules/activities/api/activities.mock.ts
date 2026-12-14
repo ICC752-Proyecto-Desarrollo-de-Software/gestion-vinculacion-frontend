@@ -27,9 +27,10 @@ const DAY_MS = 24 * HOUR_MS;
 const CALENDAR_URL = "https://calendar.google.com";
 
 /**
- * Email del coordinador en el mock. **Nunca** es asistente: la pestaña
- * «Asistentes» y la tabla de asistencia derivan ambas de `attendees`, así que
- * excluirlo aquí mantiene las dos vistas iguales (ver `initialAttendanceState`).
+ * Email del coordinador en el mock. **Nunca** es asistente: la lista de
+ * «Aceptados» (base `attendees` + invitaciones aceptadas) y la tabla de
+ * asistencia se basan en `attendees`, así que excluirlo aquí mantiene ambas
+ * vistas coherentes (ver `initialAttendanceState`).
  */
 const COORDINATOR_EMAIL = "coordinador@ufrontera.cl";
 
@@ -116,6 +117,8 @@ function buildSeedEvents(now: Date = new Date()): ActivityDTO[] {
       activity_type: "feria",
       color: "#d4509a",
       activity_hourly_payment: 15000,
+      // Sin Diego Muñoz (`mock-4` accepted invitation): el frontend lo suma a
+      // «Aceptados» desde invitaciones para ejercitar esa fusión en modo mock.
       attendees: [
         "ana.perez@ufromail.cl",
         "laborante1@ufromail.cl",

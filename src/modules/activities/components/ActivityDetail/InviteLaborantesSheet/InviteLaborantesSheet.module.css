@@ -1,0 +1,40 @@
+/* Invitación directa a una actividad, dentro del side sheet apilado. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Título de la actividad sobre el selector. */
+.subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Footer fijo del sheet: envío + cancelar. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.footer__note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.footer__error {
+  margin: 0;
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+}

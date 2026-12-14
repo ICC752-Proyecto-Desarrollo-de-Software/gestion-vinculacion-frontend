@@ -29,6 +29,7 @@ import {
   InfoIcon,
   DollarSign,
   ExternalLink,
+  UserPlus,
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
@@ -40,7 +41,10 @@ import {
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_TYPE_LABELS,
 } from "@/modules/activities/types/activity";
-import { formatActivityDate } from "@/modules/activities/lib/date";
+import {
+  formatActivityDate,
+  isActivityFinished,
+} from "@/modules/activities/lib/date";
 import { formatPayment } from "@/modules/activities/lib/payment";
 import { ActivityForm } from "@/modules/activities/components/ActivityFormModal/ActivityForm/ActivityForm";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
@@ -53,13 +57,16 @@ import {
   ATTENDEES_PER_PAGE,
 } from "@/modules/activities/hooks/useAttendeesPagination";
 import { useStaffProfiles } from "@/modules/activities/hooks/useStaffProfiles";
+import { useInviteLaborantesSheet } from "@/modules/activities/hooks/useInviteLaborantesSheet";
 import { useStaffProfileSheet } from "@/modules/student-staff/hooks/useStaffProfileSheet";
 import ActivityHeaderActions from "@/modules/activities/components/ActivityDetail/ActivityHeaderActions";
 import ConvocatoriaTab from "@/modules/activities/components/ActivityDetail/ConvocatoriaTab";
 import AttendanceToolbar from "@/modules/activities/components/ActivityDetail/attendees/AttendanceToolbar";
 import AttendeesList from "@/modules/activities/components/ActivityDetail/attendees/AttendeesList";
+import PendingInvitationsList from "@/modules/activities/components/ActivityDetail/attendees/PendingInvitationsList";
 import Pagination from "@/modules/activities/components/ActivityDetail/attendees/Pagination";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
+import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
 import AttendanceForm from "@/modules/attendance/components/AttendanceForm/AttendanceForm";
 
 import styles from "./ActivityDetail.module.css";
@@ -121,8 +128,41 @@ export default function ActivityDetail({
   const staffProfiles = useStaffProfiles(isCoordinator);
   // Perfil del laborante en una hoja apilada sobre este sheet («Volver»).
   const { openStaffProfile } = useStaffProfileSheet();
+  // Invitación directa (sin convocatoria) en otra hoja apilada.
+  const { openInviteLaborantes } = useInviteLaborantesSheet();
+  // Invitaciones de la actividad: alimentan la lista de pendientes de respuesta.
+  const invitationsActivityId =
+    isCoordinator && activity?.id != null ? String(activity.id) : null;
+  const {
+    invitations: activityInvitations,
+    error: invitationsError,
+    refresh: refreshActivityInvitations,
+  } = useActivityInvitations(invitationsActivityId);
 
-  // ── Navegación de pestañas ──────────────────────────────────────────
+  // ── Asistentes (lista + paginación) ────────────────────────────────
+  // Además de `activity.attendees` (correos de Calendar), incluye a quienes
+  // aceptaron una invitación directa: también quedaron asignados a la actividad.
+  const acceptedInvitations = useMemo(
+    () => activityInvitations.filter((inv) => inv.status === "aceptada"),
+    [activityInvitations],
+  );
+  const attendees = useMemo(() => {
+    const base = activity?.attendees ?? [];
+    const seen = new Set(base.map((email) => email.toLowerCase()));
+    const acceptedEmails = acceptedInvitations
+      .map((inv) => inv.staffEmail)
+      .filter((email): email is string => Boolean(email))
+      .filter((email) => {
+        const key = email.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+    return [...base, ...acceptedEmails];
+  }, [activity?.attendees, acceptedInvitations]);
+
+  // ── Navegación de pestañas ─────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<DetailTabId>("description");
 
   const tabs = useMemo<DetailTab[]>(() => {
@@ -131,7 +171,7 @@ export default function ActivityDetail({
       {
         id: "attendees",
         label: "Asistentes",
-        badge: activity?.attendees?.length ?? 0,
+        badge: attendees.length,
       },
     ];
 
@@ -140,7 +180,7 @@ export default function ActivityDetail({
     }
 
     return baseTabs;
-  }, [activity?.attendees?.length, isCoordinator]);
+  }, [attendees.length, isCoordinator]);
 
   const currentTab: DetailTabId = useMemo(() => {
     if (tabs.some((tab) => tab.id === activeTab)) {
@@ -157,11 +197,7 @@ export default function ActivityDetail({
     setActiveTab(tabId);
   };
 
-  // ── Asistentes (lista + paginación) ─────────────────────────────────
-  const attendees = useMemo(
-    () => activity?.attendees ?? [],
-    [activity?.attendees],
-  );
+  // ── Asistentes (paginación) ─────────────────────────────────────────
   const {
     page: attendeesPage,
     totalPages: totalAttendeePages,
@@ -396,6 +432,78 @@ export default function ActivityDetail({
                 />
               )}
 
+              {/* Invitación directa (sin convocatoria): abre otra hoja
+                  apilada sobre el detalle. Solo mientras la actividad siga
+                  disponible para invitar (programada y sin terminar). */}
+              {!attendanceOpen &&
+                isCoordinator &&
+                activity.id != null &&
+                !isActivityFinished(activity) && (
+                  <div className={styles.inviteActions}>
+                    <button
+                      type="button"
+                      className={shared["btn-secondary"]}
+                      onClick={() =>
+                        openInviteLaborantes({
+                          activityId: String(activity.id),
+                          activityTitle: activity.title,
+                          startDateTime: activity.start,
+                          endDateTime: activity.end,
+                          excludeEmails: attendees,
+                          onInvited: () => void refreshActivityInvitations(),
+                        })
+                      }
+                    >
+                      <UserPlus size={16} aria-hidden="true" />
+                      Invitar laborantes
+                    </button>
+                  </div>
+                )}
+
+              {!attendanceOpen && isCoordinator && invitationsError && (
+                <div
+                  className={styles["pendingInvitations__notice"]}
+                  role="alert"
+                >
+                  <span>{invitationsError}</span>
+                  <button
+                    type="button"
+                    className={shared["btn-secondary"]}
+                    onClick={() => void refreshActivityInvitations()}
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              )}
+
+              {!attendanceOpen && isCoordinator && (
+                <PendingInvitationsList
+                  invitations={activityInvitations}
+                  staffProfiles={staffProfiles}
+                  onSelectProfile={openStaffProfile}
+                />
+              )}
+
+              {!attendanceOpen && (
+                <div className={styles.attendeesHeader}>
+                  <div className={styles["attendeesHeader__titleRow"]}>
+                    <h3 className={styles["attendeesHeader__title"]}>
+                      Aceptados
+                    </h3>
+                    <span
+                      className={styles["attendeesHeader__count"]}
+                      aria-label={`${attendees.length} aceptado(s)`}
+                    >
+                      {attendees.length}
+                    </span>
+                  </div>
+                  <p className={styles["attendeesHeader__hint"]}>
+                    Laborantes que ya aceptaron la invitación o están asignados
+                    a la actividad.
+                  </p>
+                </div>
+              )}
+
               {attendanceOpen && isCoordinator && activity.id != null ? (
                 <AttendanceForm
                   activityId={String(activity.id)}
@@ -408,6 +516,7 @@ export default function ActivityDetail({
                 <AttendeesList
                   attendees={paginatedAttendees}
                   staffProfiles={staffProfiles}
+                  acceptedInvitations={acceptedInvitations}
                   statusByEmail={attendanceStatusByEmail}
                   showStatus={canRegisterAttendance && attendanceData != null}
                   onSelectProfile={openStaffProfile}
@@ -416,7 +525,7 @@ export default function ActivityDetail({
                 <p
                   className={`${styles.description} ${styles["description--empty"]}`}
                 >
-                  Sin asistentes registrados
+                  Sin aceptados registrados
                 </p>
               )}
 
