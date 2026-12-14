@@ -120,7 +120,8 @@ el cleanup del efecto.
   estado `pendiente` (`PendingInvitationsList`, alimentada por
   `useActivityInvitations`). Así sabe a quiénes no volver a invitar; la lista
   se refresca al cerrar el sheet de invitación tras un envío exitoso. La lista
-  de asistentes fusiona `activity.attendees` con las invitaciones `aceptada`
+  de «Aceptados» (con su encabezado y contador) fusiona `activity.attendees`
+  con las invitaciones `aceptada`
   (así también aparecen quienes quedaron asignados al aceptar) y esa misma
   unión es la que se excluye en el selector de invitación.
 - **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras

@@ -484,6 +484,26 @@ export default function ActivityDetail({
                 />
               )}
 
+              {!attendanceOpen && (
+                <div className={styles.attendeesHeader}>
+                  <div className={styles["attendeesHeader__titleRow"]}>
+                    <h3 className={styles["attendeesHeader__title"]}>
+                      Aceptados
+                    </h3>
+                    <span
+                      className={styles["attendeesHeader__count"]}
+                      aria-label={`${attendees.length} aceptado(s)`}
+                    >
+                      {attendees.length}
+                    </span>
+                  </div>
+                  <p className={styles["attendeesHeader__hint"]}>
+                    Laborantes que ya aceptaron la invitación o están asignados
+                    a la actividad.
+                  </p>
+                </div>
+              )}
+
               {attendanceOpen && isCoordinator && activity.id != null ? (
                 <AttendanceForm
                   activityId={String(activity.id)}
@@ -505,7 +525,7 @@ export default function ActivityDetail({
                 <p
                   className={`${styles.description} ${styles["description--empty"]}`}
                 >
-                  Sin asistentes registrados
+                  Sin aceptados registrados
                 </p>
               )}
 
