@@ -16,6 +16,12 @@ Contrato de datos y acceso a `/application-call/invitations/` del backend
 mismo patrón que convocatorias: el calendario hace
 `String(created.id)` tras `createActivity`.
 
+En `POST /invitations/` el frontend deja pasar el `detail` del backend (no lo
+pisa con mensajes genéricos por status). Si el `detail` menciona a un
+laborante por id (`laborante con id N`), la capa HTTP lo reemplaza por su
+nombre y correo consultando `GET /student-staff` (mejor esfuerzo; si la
+consulta falla se conserva el mensaje original).
+
 ## Flujo en la UI
 
 1. **Creación** — `calendario/page.tsx`, tras crear la actividad y solo si el
@@ -25,6 +31,11 @@ mismo patrón que convocatorias: el calendario hace
    invitaciones».
 2. **Revisión (coordinador)** — `/convocatorias`, sección «Invitaciones
    directas a laborantes»: selector de actividad + `useActivityInvitations`.
+   Además, la pestaña «Asistentes» del detalle de actividad muestra una lista
+   aparte con las invitaciones en estado `pendiente` (entre el botón de invitar
+   y los asistentes), y la refresca al enviar nuevas invitaciones desde el
+   sheet apilado. Las invitaciones `aceptada` se integran a la lista de
+   asistentes y se excluyen del selector de invitación (ya están asignadas).
 3. **Respuesta (laborante)** — `/convocatorias`, sección «Invitaciones
    recibidas» (`useMyInvitations`): aceptar/rechazar optimista con
    rever si el backend falla.
@@ -66,6 +77,13 @@ Reinicia el dev server tras cambiar `.env`.
 Invariantes respetados: staff 1 nunca tiene invitación en una actividad ya
 asignada, y su `aceptada` (`mock-5`) sí está en `assignedActivityIds`.
 
+En `mock-4`, el detalle de la actividad ejercita las vistas nuevas: staff 4
+(Ignacio Pérez) aparece en «Invitaciones pendientes» y staff 2 (Diego Muñoz,
+`aceptada`) se suma a «Aceptados» aunque no esté en `mock-4.attendees`. El
+catálogo del mock espeja los perfiles de `student-staff.mock` (incluidos los
+ids 20-35 del selector) para crear invitaciones desde la UI y resolver
+nombre/correo en los errores.
+
 ### Estados de actividades relacionados (en `activities.mock.ts`)
 
 | Semilla | Estado | Observa |
@@ -91,7 +109,8 @@ por tarjeta de «Invitaciones recibidas».
 
 ## Dependencias
 
-`invitations` importa de `activities` (tipos, `lib/date`, `activities.mock`)
+`invitations` importa de `activities` (tipos, `lib/date`, `activities.mock`),
+de `student-staff/api` (solo para resolver nombre/correo en mensajes de error)
 y de `lib/api`; `activities` solo importa el tipo `InvitedTarget` de aquí
 (contrato del paso «Invitar laborantes»), nunca datos. La UI
 (`/convocatorias`, `calendario/page.tsx`) consume este módulo, no sus DTOs.

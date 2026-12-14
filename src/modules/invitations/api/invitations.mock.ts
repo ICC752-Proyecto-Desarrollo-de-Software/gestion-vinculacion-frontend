@@ -35,6 +35,7 @@ import {
   isMockAssigned,
 } from "@/modules/activities/api/activities.mock";
 import { isActivityEnded } from "@/modules/activities/lib/date";
+import { formatStaffLabel, staffMention } from "../lib/staff-reference";
 import type {
   Invitation,
   InvitationAnswer,
@@ -70,30 +71,53 @@ function assertNoForcedError(): void {
 /** Laborante de la sesión mock: recibe las invitaciones de ejemplo. */
 const MY_STAFF_ID = 1;
 
-/** Catálogo de laborantes simulados (espejo mínimo de `student-staff.mock`). */
-const STAFF_CATALOG = new Map<number, { email: string; approved: boolean }>([
-  [1, { email: "camila.rojas@ufromail.cl", approved: true }],
-  [2, { email: "diego.muñoz@ufromail.cl", approved: true }],
-  [3, { email: "fernanda.soto@ufromail.cl", approved: true }],
-  [4, { email: "ignacio.perez@ufromail.cl", approved: true }],
-  [5, { email: "macarena.rios@ufromail.cl", approved: true }],
-  [6, { email: "rodrigo.fuentes@ufromail.cl", approved: true }],
-  [7, { email: "sofia.herrera@ufromail.cl", approved: true }],
-  [8, { email: "valentina.castro@ufromail.cl", approved: true }],
-  [10, { email: "pendiente.uno@ufromail.cl", approved: false }],
-  [11, { email: "pendiente.dos@ufromail.cl", approved: false }],
+/**
+ * Catálogo de laborantes simulados (espejo de `student-staff.mock`).
+ *
+ * Incluye los mismos perfiles aprobados/pendientes que ve el selector de
+ * `InviteLaborantes`, para que crear invitaciones desde la UI mock funcione y
+ * los mensajes de error puedan mostrar nombre y correo.
+ */
+interface MockStaff {
+  name: string;
+  email: string;
+  degree: string;
+  approved: boolean;
+}
+
+const STAFF_CATALOG = new Map<number, MockStaff>([
+  [1, { name: "Camila Rojas", email: "camila.rojas@ufromail.cl", degree: "Ingeniería Civil Informática", approved: true }],
+  [2, { name: "Diego Muñoz", email: "diego.muñoz@ufromail.cl", degree: "Contador Público Auditor", approved: true }],
+  [3, { name: "Fernanda Soto", email: "fernanda.soto@ufromail.cl", degree: "Pedagogía en Educación Básica", approved: true }],
+  [4, { name: "Ignacio Pérez", email: "ignacio.perez@ufromail.cl", degree: "Derecho", approved: true }],
+  [5, { name: "Macarena Ríos", email: "macarena.rios@ufromail.cl", degree: "Medicina", approved: true }],
+  [6, { name: "Rodrigo Fuentes", email: "rodrigo.fuentes@ufromail.cl", degree: "Psicología", approved: true }],
+  [7, { name: "Sofía Herrera", email: "sofia.herrera@ufromail.cl", degree: "Biología", approved: true }],
+  [8, { name: "Valentina Castro", email: "valentina.castro@ufromail.cl", degree: "Arquitectura", approved: true }],
+  [10, { name: "Pendiente Uno", email: "pendiente.uno@ufromail.cl", degree: "Ingeniería Comercial", approved: false }],
+  [11, { name: "Pendiente Dos", email: "pendiente.dos@ufromail.cl", degree: "Química y Farmacia", approved: false }],
+  [20, { name: "Benjamín Araya", email: "benjamin.araya@ufromail.cl", degree: "Ingeniería Civil Informática", approved: true }],
+  [21, { name: "Fernanda Castro", email: "fernanda.castro@ufromail.cl", degree: "Química y Farmacia", approved: true }],
+  [22, { name: "Nicolás Fuentes", email: "nicolas.fuentes@ufromail.cl", degree: "Ingeniería Civil", approved: true }],
+  [23, { name: "Javiera Silva", email: "javiera.silva@ufromail.cl", degree: "Pedagogía en Ciencias mención Biología, Química o Física", approved: true }],
+  [24, { name: "Diego Contreras", email: "diego.contreras@ufromail.cl", degree: "Ingeniería Comercial", approved: true }],
+  [25, { name: "Isidora Vega", email: "isidora.vega@ufromail.cl", degree: "Medicina", approved: true }],
+  [26, { name: "Sebastián Rojas", email: "sebastian.rojas@ufromail.cl", degree: "Ingeniería Civil Mecánica", approved: true }],
+  [27, { name: "Florencia Núñez", email: "florencia.nunez@ufromail.cl", degree: "Periodismo", approved: true }],
+  [28, { name: "Rafael Ortiz", email: "rafael.ortiz@ufromail.cl", degree: "Psicología", approved: true }],
+  [29, { name: "Trinidad Álvarez", email: "trinidad.alvarez@ufromail.cl", degree: "Pedagogía en Inglés", approved: true }],
+  [30, { name: "Antonio Bustos", email: "antonio.bustos@ufromail.cl", degree: "Odontología", approved: true }],
+  [31, { name: "Catalina Muñoz", email: "catalina.munoz@ufromail.cl", degree: "Enfermería", approved: true }],
+  [32, { name: "Ana Pérez", email: "ana.perez@ufromail.cl", degree: "Ingeniería Civil Informática", approved: true }],
+  [33, { name: "Martín Laborante Uno", email: "laborante1@ufromail.cl", degree: "Bioquímica", approved: true }],
+  [34, { name: "Carla Laborante Dos", email: "laborante2@ufromail.cl", degree: "Química y Farmacia", approved: true }],
+  [35, { name: "Esteban Laborante Tres", email: "laborante3@ufromail.cl", degree: "Medicina", approved: true }],
 ]);
 
-const STAFF_NAMES = new Map<number, { name: string; degree: string }>([
-  [1, { name: "Camila Rojas", degree: "Ingeniería Civil Informática" }],
-  [2, { name: "Diego Muñoz", degree: "Contador Público Auditor" }],
-  [3, { name: "Fernanda Soto", degree: "Pedagogía en Educación Básica" }],
-  [4, { name: "Ignacio Pérez", degree: "Derecho" }],
-  [5, { name: "Macarena Ríos", degree: "Medicina" }],
-  [6, { name: "Rodrigo Fuentes", degree: "Psicología" }],
-  [7, { name: "Sofía Herrera", degree: "Biología" }],
-  [8, { name: "Valentina Castro", degree: "Arquitectura" }],
-]);
+function staffLabel(staffId: number): string | null {
+  const staff = STAFF_CATALOG.get(staffId);
+  return formatStaffLabel({ name: staff?.name, email: staff?.email });
+}
 
 function daysAgo(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -152,22 +176,30 @@ export function createInvitationsMockApi(): InvitationsApi {
       );
     }
 
+    const attendeeEmails = new Set(
+      (activity.attendees ?? []).map((email) => email.toLowerCase()),
+    );
     const uniqueIds = [...new Set(staffIds)];
     const created: Invitation[] = [];
 
     for (const staffId of uniqueIds) {
       const staff = STAFF_CATALOG.get(staffId);
+      const mention = staffMention(staffId, staffLabel(staffId));
       if (!staff) {
-        throw new ApiError(404, `No se encontró el laborante con id ${staffId}.`);
+        throw new ApiError(404, `No se encontró el ${mention}.`);
       }
       if (!staff.approved) {
-        throw new ApiError(403, `El perfil del laborante con id ${staffId} no está aprobado.`);
+        throw new ApiError(403, `El perfil del ${mention} no está aprobado.`);
       }
-      // Solo el laborante de sesión tiene participaciones en el mock.
-      if (staffId === MY_STAFF_ID && isMockAssigned(activityId)) {
+      // Asignado en esta actividad: asistente (Calendar) o participación de
+      // la sesión mock. Cubre también a otros staff ya presentes en attendees.
+      if (
+        attendeeEmails.has(staff.email.toLowerCase()) ||
+        (staffId === MY_STAFF_ID && isMockAssigned(activityId))
+      ) {
         throw new ApiError(
           409,
-          `El laborante con id ${staffId} ya está asignado a esta actividad.`,
+          `El ${mention} ya está asignado a esta actividad.`,
         );
       }
 
@@ -177,7 +209,7 @@ export function createInvitationsMockApi(): InvitationsApi {
       if (existing?.status === "aceptada") {
         throw new ApiError(
           409,
-          `El laborante con id ${staffId} ya aceptó una invitación para esta actividad.`,
+          `El ${mention} ya aceptó una invitación para esta actividad.`,
         );
       }
 
@@ -189,7 +221,6 @@ export function createInvitationsMockApi(): InvitationsApi {
         existing.respondedAt = null;
         created.push(existing);
       } else {
-        const meta = STAFF_NAMES.get(staffId);
         const invitation: Invitation = {
           id: nextId(),
           activityId,
@@ -205,9 +236,9 @@ export function createInvitationsMockApi(): InvitationsApi {
             end: activity.end_datetime,
             hourlyPayment: activity.activity_hourly_payment ?? null,
           },
-          staffName: meta?.name ?? null,
+          staffName: staff.name,
           staffEmail: staff.email,
-          degreeName: meta?.degree ?? null,
+          degreeName: staff.degree,
           activityTitle: activity.title,
           activityLocation: activity.location ?? null,
         };
@@ -310,8 +341,10 @@ function buildSeeds(): Invitation[] {
     respondedAt: string | null;
   }> = [
     // mock-4 (en 4 días): el coordinador ve una actividad con los 3 estados.
-    // El pendiente es staff 4: staff 1 ya está asignado a mock-4 (el backend
-    // rechaza invitar a un asignado).
+    // En el detalle, staff 4 (Ignacio Pérez) aparece en «Invitaciones
+    // pendientes» y staff 2 (Diego Muñoz, aceptada) se suma a «Aceptados»
+    // aunque no esté en `mock-4.attendees` (así se ejercita la fusión del
+    // frontend). Staff 3 (rechazada) no se lista. Staff 1 ya está asignado.
     { activityId: "mock-4", staffId: 4, status: "pendiente", sentAt: hoursAgo(2), respondedAt: null },
     { activityId: "mock-4", staffId: 2, status: "aceptada", sentAt: hoursAgo(30), respondedAt: hoursAgo(28) },
     { activityId: "mock-4", staffId: 3, status: "rechazada", sentAt: hoursAgo(31), respondedAt: hoursAgo(29) },
@@ -328,7 +361,6 @@ function buildSeeds(): Invitation[] {
   const built = seeds.flatMap((seed) => {
     const activity = getMockActivity(seed.activityId);
     if (!activity) return [];
-    const meta = STAFF_NAMES.get(seed.staffId);
     const staff = STAFF_CATALOG.get(seed.staffId);
     const invitation: Invitation = {
       id: ++idCounter,
@@ -345,9 +377,9 @@ function buildSeeds(): Invitation[] {
         end: activity.end_datetime,
         hourlyPayment: activity.activity_hourly_payment ?? null,
       },
-      staffName: meta?.name ?? null,
+      staffName: staff?.name ?? null,
       staffEmail: staff?.email ?? null,
-      degreeName: meta?.degree ?? null,
+      degreeName: staff?.degree ?? null,
       activityTitle: activity.title,
       activityLocation: activity.location ?? null,
     };

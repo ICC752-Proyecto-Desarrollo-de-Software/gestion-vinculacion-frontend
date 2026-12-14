@@ -33,6 +33,12 @@ interface InviteLaborantesProps {
   invited: InvitedTarget[];
   /** Notifica cambios en la selección (agregar/quitar invitados). */
   onInvitedChange: (next: InvitedTarget[]) => void;
+  /**
+   * Correos que no deben ofrecerse en la lista (p. ej. laborantes ya
+   * asignados a la actividad). El alta de actividad no lo pasa (default
+   * vacío); la invitación desde el detalle lo toma de `activity.attendees`.
+   */
+  excludeEmails?: string[];
 }
 
 type AvailabilityFilter = "all" | "available";
@@ -56,6 +62,7 @@ export default function InviteLaborantes({
   endDateTime,
   invited,
   onInvitedChange,
+  excludeEmails,
 }: InviteLaborantesProps) {
   const { user } = useAuth();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -226,9 +233,17 @@ export default function InviteLaborantes({
     );
   }, [academicFiltered, availabilityFilter, busyStaffIds, query]);
 
+  /** Correos que ya tienen invitación en la actividad (no se ofrecen). */
+  const excluded = useMemo(() => new Set(excludeEmails ?? []), [excludeEmails]);
+
   const filtered = useMemo(
-    () => matches.filter((laborante) => !selected.includes(laborante.user_email)),
-    [matches, selected],
+    () =>
+      matches.filter(
+        (laborante) =>
+          !selected.includes(laborante.user_email) &&
+          !excluded.has(laborante.user_email),
+      ),
+    [matches, selected, excluded],
   );
 
   const invitedHidden = matches.length - filtered.length;
