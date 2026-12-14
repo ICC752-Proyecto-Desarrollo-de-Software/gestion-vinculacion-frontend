@@ -390,6 +390,14 @@
   cursor: auto;
 }
 
+/* Botón de invitación directa bajo la toolbar de asistencia. */
+.inviteActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 0.5rem;
+}
+
 /* Toolbar de asistencia: chips de resumen + botón de registro */
 .attendanceToolbar {
   display: flex;

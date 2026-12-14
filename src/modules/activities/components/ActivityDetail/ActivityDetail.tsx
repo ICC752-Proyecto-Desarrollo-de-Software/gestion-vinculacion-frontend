@@ -29,6 +29,7 @@ import {
   InfoIcon,
   DollarSign,
   ExternalLink,
+  UserPlus,
 } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton/Skeleton";
@@ -40,7 +41,10 @@ import {
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_TYPE_LABELS,
 } from "@/modules/activities/types/activity";
-import { formatActivityDate } from "@/modules/activities/lib/date";
+import {
+  formatActivityDate,
+  isActivityFinished,
+} from "@/modules/activities/lib/date";
 import { formatPayment } from "@/modules/activities/lib/payment";
 import { ActivityForm } from "@/modules/activities/components/ActivityFormModal/ActivityForm/ActivityForm";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
@@ -53,6 +57,7 @@ import {
   ATTENDEES_PER_PAGE,
 } from "@/modules/activities/hooks/useAttendeesPagination";
 import { useStaffProfiles } from "@/modules/activities/hooks/useStaffProfiles";
+import { useInviteLaborantesSheet } from "@/modules/activities/hooks/useInviteLaborantesSheet";
 import { useStaffProfileSheet } from "@/modules/student-staff/hooks/useStaffProfileSheet";
 import ActivityHeaderActions from "@/modules/activities/components/ActivityDetail/ActivityHeaderActions";
 import ConvocatoriaTab from "@/modules/activities/components/ActivityDetail/ConvocatoriaTab";
@@ -121,6 +126,8 @@ export default function ActivityDetail({
   const staffProfiles = useStaffProfiles(isCoordinator);
   // Perfil del laborante en una hoja apilada sobre este sheet («Volver»).
   const { openStaffProfile } = useStaffProfileSheet();
+  // Invitación directa (sin convocatoria) en otra hoja apilada.
+  const { openInviteLaborantes } = useInviteLaborantesSheet();
 
   // ── Navegación de pestañas ──────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<DetailTabId>("description");
@@ -395,6 +402,33 @@ export default function ActivityDetail({
                   onToggle={toggleAttendance}
                 />
               )}
+
+              {/* Invitación directa (sin convocatoria): abre otra hoja
+                  apilada sobre el detalle. Solo mientras la actividad siga
+                  disponible para invitar (programada y sin terminar). */}
+              {!attendanceOpen &&
+                isCoordinator &&
+                activity.id != null &&
+                !isActivityFinished(activity) && (
+                  <div className={styles.inviteActions}>
+                    <button
+                      type="button"
+                      className={shared["btn-secondary"]}
+                      onClick={() =>
+                        openInviteLaborantes({
+                          activityId: String(activity.id),
+                          activityTitle: activity.title,
+                          startDateTime: activity.start,
+                          endDateTime: activity.end,
+                          excludeEmails: activity.attendees ?? [],
+                        })
+                      }
+                    >
+                      <UserPlus size={16} aria-hidden="true" />
+                      Invitar laborantes
+                    </button>
+                  </div>
+                )}
 
               {attendanceOpen && isCoordinator && activity.id != null ? (
                 <AttendanceForm
