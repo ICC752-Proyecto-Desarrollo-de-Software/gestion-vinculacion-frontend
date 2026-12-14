@@ -1,0 +1,7 @@
+/* Aviso de rango inválido de la línea de tiempo (sobre el listado). */
+.error {
+  margin: 0 0 1.25rem;
+  color: var(--color-text-danger);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}

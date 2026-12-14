@@ -14,8 +14,8 @@ import { colorVars } from "@/modules/calendar/lib/colors";
 
 import styles from "./ActivityCard.module.css";
 
-/** Tono del chip de confirmación de asistencia. */
-export type ConfirmationTone = "success" | "danger" | "muted";
+/** Tono del chip de confirmación de asistencia o periodo de la actividad. */
+export type ConfirmationTone = "success" | "danger" | "muted" | "info";
 
 interface ActivityCardProps {
   date: string;
@@ -27,7 +27,7 @@ interface ActivityCardProps {
   hours?: string;
   /** Honorarios ya formateados (`"$40.000"`); solo la pinta el historial. */
   payment?: string;
-  /** Chip de estado de confirmación; solo lo pinta el historial. */
+  /** Chip de estado (confirmación de asistencia o periodo); lo pinta cada listado. */
   confirmation?: { label: string; tone: ConfirmationTone };
   onDetailsClick?: () => void;
 }
@@ -36,6 +36,7 @@ interface ActivityCardProps {
 function confirmationClass(tone: ConfirmationTone): string {
   if (tone === "success") return styles["chip--success"];
   if (tone === "danger") return styles["chip--danger"];
+  if (tone === "info") return styles["chip--info"];
   return styles["chip--muted"];
 }
 
@@ -90,7 +91,7 @@ export default function ActivityCard({
             )}
           </div>
 
-          {/* Meta del historial: horas, confirmación y pago (opcional). */}
+          {/* Meta del listado: horas, chip de estado y pago (opcional). */}
           {hasMeta && (
             <div className={styles.meta}>
               {hours && (

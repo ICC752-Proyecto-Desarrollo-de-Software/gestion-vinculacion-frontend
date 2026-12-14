@@ -5,7 +5,8 @@ import styles from "./page.module.css";
 /**
  * Historial de actividades del laborante: listado de actividades asistidas
  * con filtros de nombre, rango de fechas, tipo, orden y estado de
- * confirmación (`ActivityHistory` resuelve datos, filtros y tarjetas).
+ * confirmación (`ActivityHistory` trae los datos y los entrega al listado
+ * compartido `ActivityTimelineList`, que resuelve filtros y tarjetas).
  */
 export default function HistorialPage() {
   return (
