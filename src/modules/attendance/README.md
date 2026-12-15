@@ -39,8 +39,8 @@ componentes. La conversión está en `api/attendance.mapper.ts`.
 ```text
 src/modules/attendance/
 ├── api/                 HTTP real, DTOs, mapper, mock y selector USE_MOCK
-├── components/          AttendanceForm (contenido embebido), AttendanceRow y
-│                        AttendanceStatusControl
+├── components/          AttendanceForm (cuerpo + acciones, hoja apilada),
+│                        AttendanceRow y AttendanceStatusControl
 ├── hooks/               useAttendance (carga + guardado) y useAttendanceForm
 │                        (borrador, totales y guardado del formulario)
 ├── lib/                 Helpers puros y feature flags
@@ -49,15 +49,18 @@ src/modules/attendance/
 
 - `api/index.ts` decide entre `attendanceHttpApi` y el mock según
   `NEXT_PUBLIC_USE_MOCK_API`.
-- `components/AttendanceForm/` es el contenido (cuerpo + acciones) embebido en
-  la pestaña «Asistentes» del detalle; la lógica vive en
-  `hooks/useAttendanceForm.ts`, que además reporta cambios sin guardar vía
-  `onDirtyChange` (el detalle confirma antes de desmontar el formulario).
-- Embebido, el formulario va con las filas apiladas (`AttendanceRow stacked`)
+- `components/AttendanceForm/` expone las piezas (`AttendanceFormBody` +
+  `AttendanceFormActions`) que compone `AttendanceSheet` (hoja apilada sobre
+  el detalle de `activities`); la lógica vive en `hooks/useAttendanceForm.ts`
+  (borrador, guardado y confirmación de cierre). `AttendanceSheet` cierra la
+  hoja tras guardar y confirma si hay cambios sin guardar antes de cerrarla
+  por Escape/backdrop/«Cancelar».
+- En la hoja el formulario va con las filas apiladas (`AttendanceRow stacked`)
   y sin cabecera de columnas: dentro del side sheet (560px) no entra el grid de
   tres columnas.
 - El detalle no consulta la asistencia de cada actividad: solo la carga
-  `useEmbeddedAttendance` al desplegar el formulario (evita N+1).
+  `useEmbeddedAttendance` para la lista y los chips (evita N+1); al guardar,
+  la hoja le avisa vía `onSaved` para refrescarlos.
 - Al guardar se envía un único `PATCH` con las filas modificadas. Si la
   respuesta trae `staff: []`, `lib/attendance.ts` aplica los cambios localmente
   para no perder las filas.

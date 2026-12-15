@@ -118,11 +118,6 @@
   padding: 1rem 0 0;
 }
 
-/* Edición inline: sin el header encima, el padding-top sobra. */
-.section.section--editing {
-  padding-top: 0;
-}
-
 .description {
   display: block;
   margin: 0;

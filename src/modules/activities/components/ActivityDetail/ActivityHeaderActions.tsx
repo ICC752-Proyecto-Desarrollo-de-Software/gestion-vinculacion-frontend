@@ -5,8 +5,8 @@
  *
  * Se portalan al slot de la cabecera del side sheet (`useModalHeaderSlot`,
  * al lado del ×): el estado y los handlers viven en `ActivityDetail`, aquí
- * solo cambian de sitio en el DOM. Se ocultan mientras dura la edición
- * inline (el body muestra el formulario, no la cabecera con acciones).
+ * solo cambian de sitio en el DOM. Editar abre una hoja apilada
+ * (`ActivityEditSheet`), así que los iconos permanecen visibles.
  */
 import { createPortal } from "react-dom";
 import { Pencil, Trash2 } from "lucide-react";
@@ -16,25 +16,23 @@ import styles from "./ActivityDetail.module.css";
 interface ActivityHeaderActionsProps {
   /** Slot de la cabecera del sheet; `null` aún no montado. */
   headerSlot: HTMLElement | null;
-  editing: boolean;
   editable: boolean;
   deletable: boolean;
   deleting: boolean;
-  /** Pide confirmación si hay asistencia sin guardar y entra en edición. */
+  /** Abre la edición en una hoja apilada sobre el detalle. */
   onEdit: () => void;
   onDelete: () => void;
 }
 
 export default function ActivityHeaderActions({
   headerSlot,
-  editing,
   editable,
   deletable,
   deleting,
   onEdit,
   onDelete,
 }: ActivityHeaderActionsProps) {
-  if (!headerSlot || editing || (!editable && !deletable)) return null;
+  if (!headerSlot || (!editable && !deletable)) return null;
 
   return createPortal(
     <div className={styles["header-actions"]}>

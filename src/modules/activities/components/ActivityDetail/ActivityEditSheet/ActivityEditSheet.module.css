@@ -1,0 +1,7 @@
+/* Edición de una actividad dentro del side sheet apilado. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.75rem;
+}

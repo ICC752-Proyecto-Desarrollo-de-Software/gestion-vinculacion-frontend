@@ -105,17 +105,20 @@ fallos) y abortan en el cleanup del efecto.
   duplicados; el botón muestra «Guardando…».
 - **Detalle** (`ActivityDetail`): el coordinador ve iconos de editar y
   eliminar en la **cabecera del side sheet** (junto al ×, portalados desde la
-  ficha vía `useModalHeaderSlot`), según el periodo. Editar ya **no abre un
-  segundo modal**: el body del sheet reemplaza las pestañas por el
-  `ActivityForm` en línea (con «Cancelar»), y los iconos se ocultan mientras
-  dura la edición. Eliminar pide confirmación, cierra el side sheet y refresca
-  los listados; si falla, el mensaje queda en `actionError` y se pinta en el
-  contenedor de pestañas (**visible desde cualquier pestaña**). **Registrar
-  asistencia tampoco abre un segundo modal**: el botón vive en la pestaña
-  «Asistentes» (solo para coordinadores) y despliega ahí mismo el
-  `AttendanceForm`, que sustituye a la lista mientras esté abierto. El tag de
-  estado por asistente solo se pinta cuando la asistencia ya cargó (evita el
-  «Pendiente» falso para el laborante, que no consulta ese endpoint).
+  ficha vía `useModalHeaderSlot`), según el periodo. **Editar y registrar
+  asistencia abren hojas apiladas sin título** (`useActivityEditSheet` →
+  `ActivityEditSheet` y `useAttendanceSheet` → `AttendanceSheet`, con
+  «Volver»), al igual que invitar, ver postulantes o ver un perfil: el body
+  del detalle no cambia. La hoja de edición compone el `ActivityForm` (con su
+  «Cancelar») y se cierra tras guardar; la de asistencia guarda el borrador en
+  `useAttendanceForm` y confirma antes de descartarlo (Escape/backdrop/«Cancelar»).
+  Al cambiar de actividad o desmontar el detalle, ambas hojas se cierran
+  (sus props quedaron congeladas en el `push`). Eliminar pide confirmación,
+  cierra el side sheet y refresca los listados; si falla, el mensaje queda en
+  `actionError` y se pinta en el contenedor de pestañas (**visible desde
+  cualquier pestaña**). El tag de estado por asistente solo se pinta cuando
+  la asistencia ya cargó (evita el «Pendiente» falso para el laborante, que
+  no consulta ese endpoint).
 
   **Ver el perfil de un laborante sí apila una segunda hoja**: si el
   asistente tiene perfil aprobado, su nombre es un botón (`onNameClick`) que

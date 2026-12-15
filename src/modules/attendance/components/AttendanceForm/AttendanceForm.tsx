@@ -3,14 +3,11 @@
 /**
  * Formulario de registro de asistencia por actividad.
  *
- * Es el contenido que va embebido en la pestaña «Asistentes» del detalle
- * de actividad, sin segundo modal.
+ * Es el contenido que va en la hoja apilada «Registrar asistencia» del
+ * detalle de actividad (`AttendanceSheet`), que compone estas piezas.
  *
  * - `AttendanceFormBody`: avisos, resumen, estado vacío y tabla de filas.
  * - `AttendanceFormActions`: mensaje de éxito/error + Cancelar / Guardar.
- * - `AttendanceForm` (default): cuerpo + acciones al final, con las filas
- *   apiladas (`stacked`) porque dentro del side sheet no entra el grid de
- *   tres columnas.
  */
 import Link from "next/link";
 
@@ -19,7 +16,6 @@ import Skeleton from "@/components/ui/Skeleton/Skeleton";
 import shared from "@/styles/shared.module.css";
 import { isActivityEnded } from "@/modules/activities/lib/date";
 
-import { useAttendanceForm } from "../../hooks/useAttendanceForm";
 import type { UseAttendanceFormResult } from "../../hooks/useAttendanceForm";
 import { formatHours } from "../../lib/attendance";
 import type { AttendanceActivityMeta } from "../../types/attendance";
@@ -31,7 +27,7 @@ export interface AttendanceFormBodyProps {
   activityMeta: AttendanceActivityMeta | null;
   /** Filas apiladas: oculta la cabecera de columnas (hoja angosta). */
   stacked?: boolean;
-  /** Cierra/pliega al pulsar el link a Convocatorias del estado vacío. */
+  /** Cierra la hoja al pulsar el link a Convocatorias del estado vacío. */
   onLinkClose?: () => void;
 }
 
@@ -220,44 +216,3 @@ export function AttendanceFormActions({ form }: AttendanceFormActionsProps) {
   );
 }
 
-export interface AttendanceFormProps {
-  /** Actividad cuya asistencia se edita. */
-  activityId: string | null;
-  /** Datos de encabezado que conoce el caller (título, fechas, estado). */
-  activityMeta: AttendanceActivityMeta | null;
-  /** Cierra (pliega) el formulario. */
-  onClose: () => void;
-  /** Reporta si hay borrador sin guardar (para confirmar antes de desmontar). */
-  onDirtyChange?: (dirty: boolean) => void;
-  /** Se ejecuta después de guardar exitosamente. */
-  onSaved?: () => void | Promise<void>;
-}
-
-/** Versión embebida: cuerpo + acciones al final, sin `<dialog>`. */
-export default function AttendanceForm({
-  activityId,
-  activityMeta,
-  onClose,
-  onDirtyChange,
-  onSaved,
-}: AttendanceFormProps) {
-  const form = useAttendanceForm({
-    activityId,
-    activityMeta,
-    onClose,
-    onDirtyChange,
-    onSaved,
-  });
-
-  return (
-    <div className={styles.form}>
-      <AttendanceFormBody
-        form={form}
-        activityMeta={activityMeta}
-        stacked
-        onLinkClose={onClose}
-      />
-      <AttendanceFormActions form={form} />
-    </div>
-  );
-}
