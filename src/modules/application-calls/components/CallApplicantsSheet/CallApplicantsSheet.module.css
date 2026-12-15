@@ -1,0 +1,23 @@
+/* Panel de postulaciones dentro del side sheet apilado. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.75rem;
+}
+
+/* Chip de estado + actividad convocada, bajo la cabecera del sheet. */
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

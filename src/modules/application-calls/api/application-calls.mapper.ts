@@ -8,6 +8,7 @@ import type {
   ActivitySummary,
   ApplicationCall,
   CallApplicant,
+  CallCounts,
 } from "./application-calls.types";
 import type {
   ActivitySummaryDTO,
@@ -85,6 +86,22 @@ export function totalApplications(counts: ApplicationCall["counts"]): number {
   return (
     counts.aceptada + counts.rechazada + counts.seleccionada + counts.en_espera
   );
+}
+
+/**
+ * Recalcula los conteos por estado desde el listado de postulaciones.
+ *
+ * Equivalente al `recalcCounts` del mock pero sobre el dominio: permite que
+ * el panel de gestión muestre pills vivos (se actualizan tras cada mutación
+ * sin esperar al refresh del listado de convocatorias del padre).
+ */
+export function countsFromApplicants(applicants: CallApplicant[]): CallCounts {
+  return {
+    aceptada: applicants.filter((a) => a.status === "aceptada").length,
+    rechazada: applicants.filter((a) => a.status === "rechazada").length,
+    seleccionada: applicants.filter((a) => a.status === "seleccionada").length,
+    en_espera: applicants.filter((a) => a.status === "en_espera").length,
+  };
 }
 
 /** Mapea un DTO de postulación al modelo de dominio CallApplicant. */

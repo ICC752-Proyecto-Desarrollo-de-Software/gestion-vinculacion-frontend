@@ -11,6 +11,8 @@
 .card {
   border-radius: 1.5rem;
   background-color: var(--color-surface);
+  /* Sombra suave en vez de borde (token por tema en globals.css). */
+  box-shadow: var(--shadow-card);
 }
 
 .btn-primary {
@@ -181,7 +183,9 @@
 
 /* ---------- Campos de formulario ----------
    Referencia: estilos del onboarding (paso-1/2).
-   El espaciado label→campo vive en el gap de .field (no en margin del label). */
+   El espaciado label→campo vive en el gap de .field (no en margin del label).
+   Borde con el token `--color-border` (mismo que el resto de la app) y fondo
+   transparente: el campo hereda lo que tenga debajo (tarjeta o página). */
 .field {
   display: flex;
   flex-direction: column;
@@ -222,7 +226,8 @@
 
 .input:focus {
   border-color: var(--color-brand);
-  border-width: 2px;
+  /* Anillo de 2px equivalente al antiguo `border-width: 2px`, sin salto de layout. */
+  box-shadow: 0 0 0 2px var(--color-brand);
 }
 
 .input--error,

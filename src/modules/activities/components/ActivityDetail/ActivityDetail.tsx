@@ -15,14 +15,15 @@
  * `ConvocatoriaTab`, `attendees/*`).
  *
  * Los controles de **editar/eliminar** se portalan al slot de la cabecera
- * del sheet (`useModalHeaderSlot`, al lado del ×). Al editar, el body
- * reemplaza las pestañas por el `ActivityForm` en línea (sin un segundo
- * `<dialog>` encima) y los iconos de la cabecera se ocultan.
+ * del sheet (`useModalHeaderSlot`, al lado del ×). Editar y registrar
+ * asistencia abren hojas apiladas sin título (`ActivityEditSheet`,
+ * `AttendanceSheet`, con «Volver»), al igual que invitar, ver postulantes
+ * o ver un perfil; el body del detalle no cambia.
  *
  * Con `embedded` va "al ras" dentro del panel: sin card, borde ni padding
  * propios (los aporta el shell del sheet).
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarIcon,
   TagIcon,
@@ -46,10 +47,11 @@ import {
   isActivityFinished,
 } from "@/modules/activities/lib/date";
 import { formatPayment } from "@/modules/activities/lib/payment";
-import { ActivityForm } from "@/modules/activities/components/ActivityFormModal/ActivityForm/ActivityForm";
 import { useAuth } from "@/modules/auth/providers/auth-provider";
 import { useActivityEdit } from "@/modules/activities/hooks/useActivityEdit";
+import { useActivityEditSheet } from "@/modules/activities/hooks/useActivityEditSheet";
 import { useActivityDelete } from "@/modules/activities/hooks/useActivityDelete";
+import { useAttendanceSheet } from "@/modules/activities/hooks/useAttendanceSheet";
 import { useCallForm } from "@/modules/activities/hooks/useCallForm";
 import { useEmbeddedAttendance } from "@/modules/activities/hooks/useEmbeddedAttendance";
 import {
@@ -66,8 +68,10 @@ import AttendeesList from "@/modules/activities/components/ActivityDetail/attend
 import PendingInvitationsList from "@/modules/activities/components/ActivityDetail/attendees/PendingInvitationsList";
 import Pagination from "@/modules/activities/components/ActivityDetail/attendees/Pagination";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
+import { useCallApplicantsSheet } from "@/modules/application-calls/hooks/useCallApplicantsSheet";
+import { useCloseCall } from "@/modules/application-calls/hooks/useCloseCall";
 import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
-import AttendanceForm from "@/modules/attendance/components/AttendanceForm/AttendanceForm";
+import { useSheetStack } from "@/components/ui/SheetStack/SheetStack";
 
 import styles from "./ActivityDetail.module.css";
 import shared from "@/styles/shared.module.css";
@@ -101,35 +105,49 @@ export default function ActivityDetail({
     useApplicationCalls(isCoordinator ? "coordinador" : null);
 
   // ── Lógica por responsabilidad (hooks) ──────────────────────────────
-  const {
-    editing,
-    setEditing,
-    editFormRef,
-    editFormId,
-    editable,
-    handleUpdateActivity,
-  } = useActivityEdit({ activity, refresh });
+  const { editable, handleUpdateActivity } = useActivityEdit({
+    activity,
+    refresh,
+  });
   const { deleting, actionError, deletable, handleDeleteActivity } =
     useActivityDelete({ activity });
   const callForm = useCallForm({ activity, refreshCalls });
   const {
     canRegisterAttendance,
     attendanceData,
-    attendanceOpen,
-    setAttendanceOpen,
-    handleAttendanceDirtyChange,
     handleAttendanceSaved,
     attendanceStatusByEmail,
     attendanceMeta,
     attendanceTotals,
-    confirmDiscardAttendance,
-    toggleAttendance,
   } = useEmbeddedAttendance({ activity, isCoordinator });
   const staffProfiles = useStaffProfiles(isCoordinator);
   // Perfil del laborante en una hoja apilada sobre este sheet («Volver»).
   const { openStaffProfile } = useStaffProfileSheet();
   // Invitación directa (sin convocatoria) en otra hoja apilada.
   const { openInviteLaborantes } = useInviteLaborantesSheet();
+  // Gestión de postulaciones de la convocatoria en otra hoja apilada.
+  const { openCallApplicants } = useCallApplicantsSheet();
+  // Edición de la actividad y registro de asistencia: hojas apiladas sin
+  // título (mismo patrón que invitar/postulantes/perfil).
+  const { openActivityEdit } = useActivityEditSheet();
+  const { openAttendance } = useAttendanceSheet();
+  // Las hojas anteriores capturan la actividad en el push: al cambiar de
+  // actividad o desmontar el detalle, se cierran para no mostrar datos
+  // de la anterior (`pop` con key ausente es un no-op).
+  const { pop } = useSheetStack();
+  useEffect(() => {
+    return () => {
+      pop("activity-edit");
+      pop("activity-attendance");
+    };
+  }, [activity?.id, pop]);
+  // Cierre de la convocatoria (confirmación + 409) del orquestador: el tab
+  // se desmonta al cambiar de pestaña, igual que `useCallForm`.
+  const {
+    closing: closingCall,
+    error: closeCallError,
+    closeCall,
+  } = useCloseCall({ refresh: refreshCalls });
   // Invitaciones de la actividad: alimentan la lista de pendientes de respuesta.
   const invitationsActivityId =
     isCoordinator && activity?.id != null ? String(activity.id) : null;
@@ -144,6 +162,16 @@ export default function ActivityDetail({
   // aceptaron una invitación directa: también quedaron asignados a la actividad.
   const acceptedInvitations = useMemo(
     () => activityInvitations.filter((inv) => inv.status === "aceptada"),
+    [activityInvitations],
+  );
+  // Invitaciones aún sin respuesta: sus laborantes se excluyen del dropdown
+  // del selector y se listan en «Invitados» como pendientes (no se reinvita).
+  const pendingInvitationEmails = useMemo(
+    () =>
+      activityInvitations
+        .filter((inv) => inv.status === "pendiente")
+        .map((inv) => inv.staffEmail)
+        .filter((email): email is string => Boolean(email)),
     [activityInvitations],
   );
   const attendees = useMemo(() => {
@@ -189,11 +217,9 @@ export default function ActivityDetail({
     return "description";
   }, [activeTab, tabs]);
 
-  /** Cambia de pestaña; con asistencia sin guardar, pide confirmación. */
+  /** Cambia de pestaña del detalle. */
   const handleSelectTab = (tabId: DetailTabId) => {
     if (tabId === currentTab) return;
-    if (!confirmDiscardAttendance()) return;
-    if (tabId !== "attendees") setAttendanceOpen(false);
     setActiveTab(tabId);
   };
 
@@ -211,10 +237,14 @@ export default function ActivityDetail({
     [activity, byActivity],
   );
 
-  /** Iconos ✎/🗑 con la confirmación de asistencia pendiente. */
+  /** Icono ✎: abre la edición en una hoja apilada sobre el detalle. */
   const handleEditClick = () => {
-    if (!confirmDiscardAttendance()) return;
-    setEditing(true);
+    if (!activity) return;
+    openActivityEdit({
+      activityId: String(activity.id),
+      activity,
+      onSubmit: handleUpdateActivity,
+    });
   };
 
   if (loading) {
@@ -249,7 +279,6 @@ export default function ActivityDetail({
     <>
       <ActivityHeaderActions
         headerSlot={headerSlot}
-        editing={editing}
         editable={editable}
         deletable={deletable}
         deleting={deleting}
@@ -261,8 +290,7 @@ export default function ActivityDetail({
           embedded ? ` ${styles["detail--embedded"]}` : ""
         }`}
       >
-        {/* En edición se oculta: el formulario trae su propio título/campos. */}
-        <header className={styles.header} hidden={editing}>
+        <header className={styles.header}>
           <h1 className={styles.title}>{activity.title}</h1>
           {activity.status && (
             <div className={styles["detail__row"]}>
@@ -329,7 +357,6 @@ export default function ActivityDetail({
           className={styles.tablist}
           role="tablist"
           aria-label="Secciones de la actividad"
-          hidden={editing}
         >
           {tabs.map((tab) => {
             const isSelected = currentTab === tab.id;
@@ -362,23 +389,7 @@ export default function ActivityDetail({
             </p>
           )}
 
-          {editing && (
-            <section
-              ref={editFormRef}
-              className={`${styles.section} ${styles["section--editing"]}`}
-              aria-label="Editar actividad"
-            >
-              {/* Misma edición que el modal (paso 0, sin convocatoria): solo
-                  cambia el contenedor y agrega «Cancelar». */}
-              <ActivityForm
-                id={editFormId}
-                activity={activity}
-                onSubmit={handleUpdateActivity}
-                onCancel={() => setEditing(false)}
-              />
-            </section>
-          )}
-          {!editing && currentTab === "description" && (
+          {currentTab === "description" && (
             <section
               id="panel-description"
               role="tabpanel"
@@ -397,8 +408,7 @@ export default function ActivityDetail({
                 </p>
               )}
 
-              {/* Antes vivía en el footer del sheet; en edición (pestañas
-                  ocultas) desaparece junto con la sección. */}
+              {/* Enlace al detalle en Google Calendar. */}
               {activity.htmlLink && (
                 <a
                   className={`${shared["btn-secondary"]} ${styles["description__link"]}`}
@@ -412,31 +422,34 @@ export default function ActivityDetail({
               )}
             </section>
           )}
-          {!editing && currentTab === "attendees" && (
+          {currentTab === "attendees" && (
             <section
               id="panel-attendees"
               role="tabpanel"
               aria-labelledby="tab-attendees"
               className={styles.section}
             >
-              {!attendanceOpen && (
-                <AttendanceToolbar
-                  totals={
-                    canRegisterAttendance && attendanceData
-                      ? attendanceTotals
-                      : null
-                  }
-                  canRegister={isCoordinator && canRegisterAttendance}
-                  open={attendanceOpen}
-                  onToggle={toggleAttendance}
-                />
-              )}
+              <AttendanceToolbar
+                totals={
+                  canRegisterAttendance && attendanceData
+                    ? attendanceTotals
+                    : null
+                }
+                canRegister={isCoordinator && canRegisterAttendance}
+                onOpen={() => {
+                  if (activity.id == null) return;
+                  openAttendance({
+                    activityId: String(activity.id),
+                    activityMeta: attendanceMeta,
+                    onSaved: handleAttendanceSaved,
+                  });
+                }}
+              />
 
               {/* Invitación directa (sin convocatoria): abre otra hoja
                   apilada sobre el detalle. Solo mientras la actividad siga
                   disponible para invitar (programada y sin terminar). */}
-              {!attendanceOpen &&
-                isCoordinator &&
+              {isCoordinator &&
                 activity.id != null &&
                 !isActivityFinished(activity) && (
                   <div className={styles.inviteActions}>
@@ -450,6 +463,7 @@ export default function ActivityDetail({
                           startDateTime: activity.start,
                           endDateTime: activity.end,
                           excludeEmails: attendees,
+                          disabledEmails: pendingInvitationEmails,
                           onInvited: () => void refreshActivityInvitations(),
                         })
                       }
@@ -460,7 +474,7 @@ export default function ActivityDetail({
                   </div>
                 )}
 
-              {!attendanceOpen && isCoordinator && invitationsError && (
+              {isCoordinator && invitationsError && (
                 <div
                   className={styles["pendingInvitations__notice"]}
                   role="alert"
@@ -476,7 +490,7 @@ export default function ActivityDetail({
                 </div>
               )}
 
-              {!attendanceOpen && isCoordinator && (
+              {isCoordinator && (
                 <PendingInvitationsList
                   invitations={activityInvitations}
                   staffProfiles={staffProfiles}
@@ -484,7 +498,10 @@ export default function ActivityDetail({
                 />
               )}
 
-              {!attendanceOpen && (
+              {/* Solo en actividades vigentes (pendientes o en curso): en las
+                  pasadas el bloque «Aceptados» con su hint «ya aceptaron…»
+                  induce a pensar que aún se puede invitar. */}
+              {!isActivityFinished(activity) && (
                 <div className={styles.attendeesHeader}>
                   <div className={styles["attendeesHeader__titleRow"]}>
                     <h3 className={styles["attendeesHeader__title"]}>
@@ -504,15 +521,7 @@ export default function ActivityDetail({
                 </div>
               )}
 
-              {attendanceOpen && isCoordinator && activity.id != null ? (
-                <AttendanceForm
-                  activityId={String(activity.id)}
-                  activityMeta={attendanceMeta}
-                  onClose={() => setAttendanceOpen(false)}
-                  onDirtyChange={handleAttendanceDirtyChange}
-                  onSaved={handleAttendanceSaved}
-                />
-              ) : attendees.length > 0 ? (
+              {attendees.length > 0 ? (
                 <AttendeesList
                   attendees={paginatedAttendees}
                   staffProfiles={staffProfiles}
@@ -529,7 +538,7 @@ export default function ActivityDetail({
                 </p>
               )}
 
-              {!attendanceOpen && attendees.length > ATTENDEES_PER_PAGE && (
+              {attendees.length > ATTENDEES_PER_PAGE && (
                 <Pagination
                   page={attendeesPage}
                   totalPages={totalAttendeePages}
@@ -539,8 +548,30 @@ export default function ActivityDetail({
             </section>
           )}
 
-          {!editing && currentTab === "convocatoria" && isCoordinator && (
-            <ConvocatoriaTab call={call} callsError={callsError} callForm={callForm} />
+          {currentTab === "convocatoria" && isCoordinator && (
+            <ConvocatoriaTab
+              call={call}
+              callsError={callsError}
+              callForm={callForm}
+              onOpenApplicants={() => {
+                if (!call) return;
+                openCallApplicants({
+                  call,
+                  activityTitle: activity.title,
+                  activityDate: activity.start
+                    ? formatActivityDate(activity.start)
+                    : undefined,
+                  onChanged: () => void refreshCalls(),
+                  onConfirmedSelection: () => void refreshCalls(),
+                });
+              }}
+              onCloseCall={() => {
+                if (!call) return;
+                void closeCall(call.idCall);
+              }}
+              closingCall={closingCall}
+              closeCallError={closeCallError}
+            />
           )}
         </div>
       </div>

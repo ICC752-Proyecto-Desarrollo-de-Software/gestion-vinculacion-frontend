@@ -42,10 +42,8 @@ import {
   Users,
 } from "lucide-react";
 
-import { hasStatus } from "@/lib/api";
-import { useAuth } from "@/modules/auth/providers/auth-provider";
-import { applicationCallsApi } from "@/modules/application-calls/api";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
+import { useCloseCall } from "@/modules/application-calls/hooks/useCloseCall";
 import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
 import { useActivities } from "@/modules/activities/hooks/useActivities";
 import { totalApplications } from "@/modules/application-calls/api/application-calls.mapper";
@@ -91,13 +89,17 @@ const INVITATION_ICON: Record<
 };
 
 export default function CoordinadorInvitations() {
-  const { user } = useAuth();
   const { calls, loading, error, refresh } = useApplicationCalls("coordinador");
   const { activities } = useActivities();
 
   const [filter, setFilter] = useState<FilterType>("todas");
-  const [closingCallId, setClosingCallId] = useState<number | null>(null);
-  const [callActionError, setCallActionError] = useState<string | null>(null);
+  // Cierre de convocatoria: confirmación, «Cerrando…» y errores (409).
+  const {
+    closing: closingCall,
+    error: callActionError,
+    closeCall,
+    clearError,
+  } = useCloseCall({ refresh });
   // Se guarda solo el id: el objeto se deriva de `calls` en cada render, de modo
   // que un `refresh()` del hook llegue al modal actualizado (sin snapshot).
   const [activeCallId, setActiveCallId] = useState<number | null>(null);
@@ -147,36 +149,6 @@ export default function CoordinadorInvitations() {
     filter === "todas" || filter === "invitaciones";
   const mostrarConvocatorias =
     filter === "todas" || filter === "convocatorias";
-
-  const handleCloseCall = async (idCall: number) => {
-    if (!user || closingCallId !== null) return;
-
-    const confirmed = window.confirm(
-      "¿Cerrar la convocatoria? Las postulaciones aceptadas que no hayan sido aprobadas pasarán a lista de espera. Esta acción no se puede deshacer.",
-    );
-    if (!confirmed) return;
-
-    setCallActionError(null);
-    setClosingCallId(idCall);
-    try {
-      await applicationCallsApi.closeCall(user, idCall);
-      await refresh();
-    } catch (err: unknown) {
-      console.error("Error al cerrar la convocatoria:", err);
-      if (hasStatus(err, 409)) {
-        setCallActionError("La convocatoria ya fue cerrada previamente.");
-        await refresh();
-      } else {
-        setCallActionError(
-          err instanceof Error
-            ? err.message
-            : "No se pudo cerrar la convocatoria.",
-        );
-      }
-    } finally {
-      setClosingCallId(null);
-    }
-  };
 
   return (
     <div className={styles.invitaciones}>
@@ -313,7 +285,7 @@ export default function CoordinadorInvitations() {
               <button
                 type="button"
                 className={shared["btn-secondary"]}
-                onClick={() => setCallActionError(null)}
+                onClick={clearError}
               >
                 Descartar
               </button>
@@ -448,11 +420,11 @@ export default function CoordinadorInvitations() {
                           <button
                             type="button"
                             className={shared["btn-danger"]}
-                            onClick={() => void handleCloseCall(call.idCall)}
-                            disabled={closingCallId !== null}
+                            onClick={() => void closeCall(call.idCall)}
+                            disabled={closingCall}
                             aria-label={`Cerrar convocatoria de ${activityTitle}`}
                           >
-                            {closingCallId === call.idCall
+                            {closingCall
                               ? "Cerrando…"
                               : "Cerrar convocatoria"}
                           </button>

@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 import {
-  Home, Calendar, Clock, Mail, Send, BarChart3, History, FileCheck, Settings,
+  Home, Calendar, Clock, Mail, BarChart3, History, FileCheck, Settings,
   User
 } from "lucide-react";
 
@@ -44,11 +44,6 @@ const MENU_COORDINADOR: MenuItem[] = [
     name: "Laborantes", 
     href: "/laborantes", 
     icon: User
-  },
-  { 
-    name: "Trazabilidad", 
-    href: "/trazabilidad", 
-    icon: Send 
   },
   { 
     name: "Informes", 

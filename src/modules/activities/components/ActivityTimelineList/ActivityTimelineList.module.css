@@ -1,0 +1,245 @@
+/* Estilos del listado compartido de actividades (historial y línea de tiempo). */
+.container {
+  padding: 1.5rem 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Encabezado: título arriba; debajo, el resumen a la izquierda y a su
+   derecha la búsqueda + el botón que despliega el panel de filtros. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.header__text {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  min-width: 0;
+}
+
+/* Fila resumen + búsqueda + botón de filtros. */
+.header__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Contenedor propio de búsqueda + botón de filtros: gap pequeño entre
+   ambos, independiente del que los separa del resumen. */
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-md);
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  min-width: 0;
+}
+
+/* Barra de filtros: panel que despliega el botón (rango, tipo, orden y el
+   estado/confirmación de la vista, más «Limpiar filtros»). */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .75rem;
+  align-items: end;
+}
+
+/* «Limpiar filtros» alineado a la derecha, bajo los campos. */
+.filters__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Búsqueda de la fila del resumen.
+
+   Knob de ancho: cambiar `--search-width` aquí basta (o sobreescribirlo
+   desde otra regla).
+
+   `width: <rem>` es la parte clave: da **tamaño definitivo**, así el ancho
+   pedido manda y además pesa en el cálculo de línea de `.header__actions`
+   (con solo `flex-basis` la contribución salía del contenido del input,
+   ~170px: la fila nunca saltaba de línea y al campo solo le quedaba el
+   espacio junto al resumen — por eso subir el knob no se notaba).
+   `flex: 0 1 auto` + `min-width: 0` lo hacen encoger (no desbordar) si la
+   card es más angosta que el ancho pedido. El `position` es solo para el
+   icono dentro del campo. */
+.search {
+  --search-width: 20rem;
+
+  position: relative;
+  width: var(--search-width);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.search__icon {
+  position: absolute;
+  left: .875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.search__input {
+  padding-left: 2.5rem;
+}
+
+/* Botón que despliega el panel de filtros (mismo patrón que el de
+   InviteLaborantes: `inv__filter-toggle`). */
+.filter-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0 0.65rem;
+  border-radius: 0.75rem;
+  background: var(--color-control);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-toggle:hover {
+  background: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.filter-toggle:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Solo cuando el panel de filtros está abierto. */
+.filter-toggle--active {
+  background: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  min-width: 0;
+}
+
+.field__label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* Grilla de tarjetas compactas en UNA sola columna. Sin `row-gap`: la
+   separación la aporta el separador de `.item:not(:last-child)`
+   (`.75rem` padding + `.75rem` margin, igual que `ActivityList` del
+   Dashboard); con el `padding: 1rem 0` del `ActivityCard`, filas quedan
+   separadas ~3.5rem con la línea en el centro.
+   Cada bloque de mes es un `.group` hijo de la grilla (con su separador
+   `.month-label`); en modo plano hay un solo grupo sin label. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 2.75rem;
+}
+
+/* Bloque de un mes: sin más reglas que dejarlo bloque completo en la
+   columna única de la grilla. */
+.group {
+  min-width: 0;
+}
+
+/* Separador entre tarjetas: solo si hay más de una dentro del mismo mes
+   (mismo patrón que `ActivityList`). El último item de un bloque no lleva
+   línea: debajo viene el label del mes siguiente, que trae el suyo. Los
+   skeletons de carga no son `.item`, así que no reciben línea y conservan
+   su espaciado por regla aparte. */
+.group > .item:not(:last-child) {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Separador de mes: texto pequeño en color secundario con una línea fina
+   que corre hasta el borde de la tarjeta. Sin `text-transform` para que el
+   label quede literal («Septiembre 2026»). */
+.month-label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 1.5rem 0 .25rem;
+
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.group:first-child > .month-label {
+  margin-top: 0;
+}
+
+
+/* Caja de cada tarjeta: transparente y sin bordes, como en el Dashboard
+   (el `ActivityCard` es transparente por diseño; solo lo separa la
+   línea del `border-bottom` anterior). */
+.item {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Sin `text-align`: el botón conserva el `center` por defecto para que el
+   cuadro de fecha («16 Lun») quede centrado igual que en el Dashboard.
+   El título se alinea a la izquierda por su propia clase `.title`. */
+.item > button {
+  width: 100%;
+}
+
+.empty {
+  margin: 0;
+  padding: 1.5rem 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 640px) {
+  .container {
+    padding: 1rem;
+  }
+
+  /* La búsqueda crece hasta ocupar el espacio que queda junto al botón
+     (sin ancho fijo: aquí manda el hueco, no `--search-width`). */
+  .search {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+}

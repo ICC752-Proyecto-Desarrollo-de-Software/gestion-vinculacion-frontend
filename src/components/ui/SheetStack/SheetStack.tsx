@@ -5,7 +5,10 @@
  *
  * Permite que una hoja abra otra encima (p. ej. el detalle de una actividad
  * abre el perfil de un laborante) y que la hoja inferior se desplace a la
- * derecha, fuera de vista, mientras la superior esté abierta.
+ * derecha, casi fuera de vista (deja un canto de 8px visible en el borde
+ * derecho), mientras la superior esté abierta. La hoja de arriba se marca
+ * con `--sheet-stack-top` para que `SideSheet` la separe del borde y se vea
+ * el hueco entre las dos.
  *
  * Contrato:
  *
@@ -29,8 +32,17 @@ import {
   useContext,
   useMemo,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
+import sideSheetStyles from "@/components/ui/SideSheet/SideSheet.module.css";
+
+/**
+ * Marca el wrapper de la hoja de arriba: `SideSheet` lo lee como
+ * `--sheet-stack-top` (hereda hasta el <dialog>) para separarla del borde
+ * derecho y dejar ver el canto de la hoja de debajo.
+ */
+const TOP_STYLE = { "--sheet-stack-top": "1" } as CSSProperties;
 
 export interface SheetStackEntry {
   /** Identidad de la hoja: la misma key reemplaza en vez de apilar. */
@@ -89,9 +101,18 @@ export function SheetStackProvider({ children }: { children: ReactNode }) {
   return (
     <SheetStackContext.Provider value={value}>
       {children}
-      {/* Hojas apiladas: se pintan por encima de la hoja base. */}
-      {entries.map((entry) => (
-        <div key={entry.key}>{entry.node}</div>
+      {/* Hojas apiladas: se pintan por encima de la hoja base. La clase (de
+          SideSheet) apaga su backdrop para que el atenuado de la página lo
+          dé solo la hoja de abajo; la de arriba lleva además el estilo que
+          la separa del borde derecho. */}
+      {entries.map((entry, index) => (
+        <div
+          key={entry.key}
+          className={sideSheetStyles["stack-entry"]}
+          style={index === entries.length - 1 ? TOP_STYLE : undefined}
+        >
+          {entry.node}
+        </div>
       ))}
     </SheetStackContext.Provider>
   );

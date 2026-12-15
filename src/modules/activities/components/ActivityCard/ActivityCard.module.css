@@ -190,6 +190,11 @@
   color: var(--color-text-muted);
 }
 
+.chip--info {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+}
+
 
 /* Adaptación para pantallas pequeñas */
 @media (max-width: 480px) {

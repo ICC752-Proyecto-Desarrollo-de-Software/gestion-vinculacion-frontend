@@ -3,7 +3,7 @@
  *
  * El backend filtra por ventana (`timeMin`/`timeMax`), así que cada vista
  * decide el rango que necesita: el calendario pide un mes con contexto de los
- * meses vecinos; historial/trazabilidad/home pedirán rangos distintos.
+ * meses vecinos; historial/home pedirán rangos distintos.
  */
 
 import type { Activity } from "../types/activity";

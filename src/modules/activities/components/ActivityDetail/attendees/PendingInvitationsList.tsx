@@ -11,7 +11,7 @@ import { LaboranteIdentity } from "@/modules/student-staff/components/LaboranteI
 import type { StaffProfileResponse } from "@/modules/student-staff/types/student-profile";
 import type { Invitation } from "@/modules/invitations/api";
 
-import styles from "../ActivityDetail.module.css";
+import styles from "./PendingInvitationsList.module.css";
 
 interface PendingInvitationsListProps {
   invitations: readonly Invitation[];
@@ -48,7 +48,7 @@ export default function PendingInvitationsList({
         </span>
       </div>
       <p className={styles["pendingInvitations__hint"]}>
-        Aún no aceptan ni rechazan la invitación; evita volver a invitarlos.
+        Aún no aceptan ni rechazan la invitación.
       </p>
 
       <ul className={styles["pendingInvitations__list"]}>
@@ -84,7 +84,7 @@ export default function PendingInvitationsList({
                 }
               />
               <span
-                className={`${styles.attendanceStatusTag} ${styles["attendanceStatusTag--pending"]}`}
+                className={styles.statusTag}
               >
                 Pendiente
               </span>

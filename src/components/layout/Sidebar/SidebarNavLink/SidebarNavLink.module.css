@@ -34,7 +34,7 @@
   text-decoration: none;
   cursor: pointer;
 
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color 400ms ease, color 400ms ease;
 }
 
 .sidebar__link--default {
@@ -50,7 +50,6 @@
 .sidebar__link--active {
   font-weight: 700;
   background-color: var(--color-control-focus);
-  color: var(--color-text-primary);
 }
 
 /* ===== Icono ===== */

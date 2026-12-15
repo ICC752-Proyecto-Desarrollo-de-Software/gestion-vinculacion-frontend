@@ -7,15 +7,16 @@
   padding: 2rem;
 }
 
-/* Dentro del side sheet: sin card/borde ni padding propios.
+/* Dentro del side sheet: sin card/borde/sombra ni padding propios.
    Doble clase: gana en especificidad a `shared.card` (que se importa
-   después y define border/background con la misma especificidad). */
+   después y define sombra/background con la misma especificidad). */
 .detail.detail--embedded {
   gap: 0.75rem;
   padding: 0;
   border: 0;
   border-radius: 0;
   background-color: transparent;
+  box-shadow: none;
 }
 
 .header {
@@ -117,11 +118,6 @@
   padding: 1rem 0 0;
 }
 
-/* Edición inline: sin el header encima, el padding-top sobra. */
-.section.section--editing {
-  padding-top: 0;
-}
-
 .description {
   display: block;
   margin: 0;
@@ -205,6 +201,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* Acciones sobre la convocatoria existente: gestionar postulantes / cerrar. */
+.call-manage {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -398,71 +401,7 @@
   gap: 0.5rem;
 }
 
-/* Invitaciones pendientes: entre el botón de invitar y la lista de asistentes. */
-.pendingInvitations {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background-color: var(--color-surface-muted);
-}
-
-.pendingInvitations__header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.pendingInvitations__title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.pendingInvitations__count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.375rem;
-  border-radius: 9999px;
-  background-color: var(--color-control);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1;
-}
-
-.pendingInvitations__hint {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.pendingInvitations__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pendingInvitation {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  background-color: var(--color-surface);
-}
+/* Invitaciones pendientes: estilos en `attendees/PendingInvitationsList.module.css`. */
 
 .pendingInvitations__notice {
   display: flex;
@@ -495,7 +434,7 @@
 .attendeesHeader__title {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 600;
 }
 
@@ -509,7 +448,7 @@
   border-radius: 9999px;
   background-color: var(--color-control);
   color: var(--color-text-primary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: 600;
   line-height: 1;
 }

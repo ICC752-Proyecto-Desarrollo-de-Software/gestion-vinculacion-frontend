@@ -32,7 +32,8 @@ export default function ActivityDetailSheet({
 }: ActivityDetailSheetProps) {
   const { activity, loading, error, notFound, refresh } = useActivity(activityId);
   // Con otra hoja encima (perfil de un laborante) el panel se desplaza a la
-  // derecha, fuera de vista, y vuelve al cerrarla: el contenido no se
+  // derecha, casi fuera de vista (canto de 8px visible en el borde derecho),
+  // y vuelve al cerrarla: el contenido no se
   // desmonta, así que pestañas, scroll y asistencia pendiente se conservan.
   const { isShifted } = useSheetStack();
 

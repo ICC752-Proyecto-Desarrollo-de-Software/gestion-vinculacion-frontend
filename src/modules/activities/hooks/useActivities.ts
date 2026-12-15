@@ -4,8 +4,8 @@
  * Hook de datos de actividades (capa de dominio).
  *
  * Dado un rango, consulta `GET /activities/` y expone la lista con su estado de 
- * carga. Sirve para la vista del calendario, los dashboards y, más adelante, para 
- * historial o trazabilidad (con rangos/consultas distintos).
+ * carga. Sirve para la vista del calendario, los dashboards y, más adelante, para
+ * historial (con rangos/consultas distintos).
  *
  * El `user` de la sesión sale de `useAuth` (misma dependencia `activities → auth`
  * que ya tenía el store; `auth` no importa a este módulo, así que no hay ciclo).

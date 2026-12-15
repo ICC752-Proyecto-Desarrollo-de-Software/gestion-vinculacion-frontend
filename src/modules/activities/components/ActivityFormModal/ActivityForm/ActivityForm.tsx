@@ -138,8 +138,9 @@ export function ActivityForm({
   showCallSection?: boolean;
   onStepChange?: (step: number) => void;
   /**
-   * Botón «Cancelar» en el footer. Solo cuando el form vive inline (edición
-   * dentro de `ActivityDetail`): el modal ya aporta su propio cierre (×).
+   * Botón «Cancelar» en el footer. Solo cuando el form no vive en el modal
+   * de alta (hoy: edición en la hoja apilada `ActivityEditSheet`): el modal
+   * ya aporta su propio cierre (×).
    */
   onCancel?: () => void;
 }) {

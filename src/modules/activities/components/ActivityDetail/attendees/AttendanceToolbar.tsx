@@ -5,8 +5,8 @@
  * pendientes) + botón «Registrar asistencia».
  *
  * Los chips solo se pintan cuando la asistencia ya cargó (hoy eso implica
- * coordinador en actividad finalizada); el botón es solo coordinador. El
- * formulario embebido sustituye a la toolbar mientras está abierto.
+ * coordinador en actividad finalizada); el botón es solo coordinador y abre
+ * el formulario en una hoja apilada (`AttendanceSheet`).
  */
 import shared from "@/styles/shared.module.css";
 import styles from "../ActivityDetail.module.css";
@@ -16,15 +16,14 @@ interface AttendanceToolbarProps {
   totals: { totalAttended: number; totalPending: number } | null;
   /** Muestra el botón de registro (coordinador + actividad registrable). */
   canRegister: boolean;
-  open: boolean;
-  onToggle: () => void;
+  /** Abre el registro de asistencia en una hoja apilada. */
+  onOpen: () => void;
 }
 
 export default function AttendanceToolbar({
   totals,
   canRegister,
-  open,
-  onToggle,
+  onOpen,
 }: AttendanceToolbarProps) {
   if (!canRegister && !totals) return null;
 
@@ -38,7 +37,7 @@ export default function AttendanceToolbar({
             <span className={shared["info-chip__count"]}>
               {totals.totalAttended}
             </span>
-            asistieron
+            Asistieron
           </span>
           <span
             className={`${shared["info-chip"]}${totals.totalPending === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}
@@ -46,7 +45,7 @@ export default function AttendanceToolbar({
             <span className={shared["info-chip__count"]}>
               {totals.totalPending}
             </span>
-            pendientes
+            Pendientes
           </span>
         </div>
       )}
@@ -54,8 +53,7 @@ export default function AttendanceToolbar({
         <button
           type="button"
           className={shared["btn-secondary"]}
-          onClick={onToggle}
-          aria-expanded={open}
+          onClick={onOpen}
         >
           Registrar asistencia
         </button>

@@ -1,10 +1,11 @@
 /* Contenido del formulario de asistencia.
    Estilos migrados desde AttendanceModal.module.css (modal retirado): el
-   contenido vive con su componente y lo importa la versión embebida en
-   la pestaña «Asistentes». */
+   contenido vive con su componente. `AttendanceSheet` lo compone dentro
+   del side sheet apilado (`.form` en el área de scroll, acciones en el
+   footer fijo que aporta el shell). */
 
-/* Versión embebida (detalle de actividad): aporta aquí la tipografía base
-   que en su momento declaraba el `<dialog>` del modal. */
+/* Aporta la tipografía base que en su momento declaraba el `<dialog>`
+   del modal, el gap vertical y los resets de margen internos. */
 .form {
   display: flex;
   flex-direction: column;
@@ -128,20 +129,14 @@
   border-radius: 2px;
 }
 
+/* Pieza del footer: en la sheet apilada vive dentro del footer fijo que
+   aporta el shell (`SideSheet`/`Modal`), con su padding y separación. */
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-}
-
-/* En el <dialog> el padding y la separación los aporta `.ui-dialog__footer`.
-   Embebido no hay shell, así que se declaran aquí (solo dentro de `.form`,
-   para no tocar el aspecto del modal). */
-.form .footer {
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border);
 }
 
 /* El espaciado vertical dentro de `.form` lo pone el gap; estos márgenes

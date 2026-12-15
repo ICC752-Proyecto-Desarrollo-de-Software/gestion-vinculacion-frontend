@@ -4,12 +4,13 @@
  * Lógica del formulario de registro de asistencia por actividad.
  *
  * Concentra el estado del formulario (borrador editable, totales, updates y
- * guardado) que vive embebido en la pestaña «Asistentes» del detalle de
- * actividad.
+ * guardado) que vive en la hoja apilada `AttendanceSheet` sobre el detalle
+ * de actividad.
  *
- * `onDirtyChange` avisa al caller cada vez que hay cambios sin guardar: así
- * quien desmonta el formulario (cambio de pestaña/actividad) puede pedir
- * confirmación antes de perder el borrador.
+ * `onDirtyChange` avisa al caller cada vez que hay cambios sin guardar (la
+ * hoja lo usa indirectamente vía `hasChanges` para confirmar antes de
+ * cerrar); `requestClose` es el cierre con confirmación del propio form
+ * (botón «Cancelar»).
  *
  * @example
  * const form = useAttendanceForm({ activityId, activityMeta, onClose });

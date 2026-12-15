@@ -2,7 +2,7 @@
  * Tipos de dominio de actividades.
  *
  * Es el modelo compartido por **todas** las vistas (calendario, historial,
- * trazabilidad, inicio): ninguna de ellas debe importar la vista del
+ * inicio): ninguna de ellas debe importar la vista del
  * calendario para conocer la actividad, solo este módulo.
  */
 

@@ -25,4 +25,4 @@ export type {
   MyApplicationStatus,
 } from "./application-calls.types";
 
-export { totalApplications } from "./application-calls.mapper";
+export { countsFromApplicants, totalApplications } from "./application-calls.mapper";
