@@ -22,12 +22,14 @@ el backend ya lo acepta como `str` (el viejo `hashActivityId()` ya no aplica).
 
 La UI separa dos acciones que antes dependían del cierre masivo:
 
-- **Aprobar postulación** (`CallApplicantsModal`): por fila, visible cuando la
+- **Aprobar postulación** (panel de `CallApplicantsModal`/
+  `CallApplicantsSheet`): por fila, visible cuando la
   postulación está `aceptada`. Usa
   `PATCH /application-call/{id}/applications/{application_id}` con
   `{ status: "seleccionada" }`. **No cambia `call_status`**: la convocatoria
   sigue abierta y el laborante entra a `activity_staff`.
-- **Cerrar convocatoria** (tarjeta de `CoordinadorInvitations`): llama a
+- **Cerrar convocatoria** (tarjeta de `CoordinadorInvitations` o pestaña
+  «Convocatoria» de `ActivityDetail`, vía `hooks/useCloseCall.ts`): llama a
   `closeCall(user, idCall)`, que encapsula el
   `PATCH /application-call/{id}/applications` con `{ selected_ids: [] }`.
   Las aceptadas no aprobadas pasan a `en_espera`; las ya `seleccionada` se
@@ -35,8 +37,27 @@ La UI separa dos acciones que antes dependían del cierre masivo:
 
 `closeCall` existe en el contrato `ApplicationCallsApi` y en ambos backends
 (HTTP y mock) para que la UI no dependa del detalle del payload masivo.
-«Confirmar selección y cerrar» del modal se conserva como cierre con selección
+«Confirmar selección y cerrar» del panel se conserva como cierre con selección
 masiva. Aprobar una fila nunca cierra la convocatoria.
+
+### Panel de postulaciones compartido (modal y sheet)
+
+El contenido de la gestión de postulaciones vive en
+`components/CallApplicantsPanel/` (`Badge`, `Stats`, `Body`, `Footer`) con
+el estado y las acciones en `hooks/useCallApplicants.ts` (carga vía
+`listApplications`, selección múltiple, mutaciones T2/T3 y `counts`
+derivados del listado ya cargado, así los pills se actualizan al instante).
+Dos shells presentan exactamente el mismo panel:
+
+- `CallApplicantsModal` (`<dialog>` nativo): «Convocatorias e Invitaciones».
+- `CallApplicantsSheet` (`SideSheet` apilado): pestaña «Convocatoria» de
+  `ActivityDetail`, abierto con `hooks/useCallApplicantsSheet.tsx` (mismo
+  patrón que `useInviteLaborantesSheet` de `activities`, con «Volver» en la
+  cabecera).
+
+`hooks/useCloseCall.ts` concentra el cierre explícito (confirmación previa,
+estado «Cerrando…», manejo del `409` con refresh) y lo comparten
+`CoordinadorInvitations` y `ActivityDetail`.
 
 ## Contrato real: `GET /application-call/available`
 

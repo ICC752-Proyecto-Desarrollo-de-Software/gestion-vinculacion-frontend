@@ -36,9 +36,16 @@ interface InviteLaborantesProps {
   /**
    * Correos que no deben ofrecerse en la lista (p. ej. laborantes ya
    * asignados a la actividad). El alta de actividad no lo pasa (default
-   * vacío); la invitación desde el detalle lo toma de `activity.attendees`.
+   * vacío); la invitación desde el detalle lo toma de `activity.attendees`
+   * unido a las invitaciones aceptadas.
    */
   excludeEmails?: string[];
+  /**
+   * Correos con invitación pendiente en la actividad: no se ofrecen en el
+   * dropdown y se muestran en la sección «Invitados» como solo lectura
+   * (tag «Pendiente», sin opción de quitar). Default vacío.
+   */
+  disabledEmails?: string[];
 }
 
 type AvailabilityFilter = "all" | "available";
@@ -63,6 +70,7 @@ export default function InviteLaborantes({
   invited,
   onInvitedChange,
   excludeEmails,
+  disabledEmails,
 }: InviteLaborantesProps) {
   const { user } = useAuth();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -233,15 +241,30 @@ export default function InviteLaborantes({
     );
   }, [academicFiltered, availabilityFilter, busyStaffIds, query]);
 
-  /** Correos que ya tienen invitación en la actividad (no se ofrecen). */
-  const excluded = useMemo(() => new Set(excludeEmails ?? []), [excludeEmails]);
+  /**
+   * Correos que ya participan en la actividad (no se ofrecen) o que ya
+   * tienen invitación pendiente: se excluyen del dropdown. Los pendientes
+   * se ofrecen en su lugar en la sección «Invitados» (ver
+   * `alreadyInvitedItems`). Se comparan en minúsculas: `activity.attendees`
+   * puede mezclar mayúsculas según el origen (Calendar) y el correo del
+   * perfil.
+   */
+  const excluded = useMemo(
+    () =>
+      new Set(
+        [...(excludeEmails ?? []), ...(disabledEmails ?? [])].map((email) =>
+          email.toLowerCase(),
+        ),
+      ),
+    [excludeEmails, disabledEmails],
+  );
 
   const filtered = useMemo(
     () =>
       matches.filter(
         (laborante) =>
           !selected.includes(laborante.user_email) &&
-          !excluded.has(laborante.user_email),
+          !excluded.has(laborante.user_email.toLowerCase()),
       ),
     [matches, selected, excluded],
   );
@@ -252,6 +275,20 @@ export default function InviteLaborantes({
     laborantes.length > 0 && filtered.length === 0 && invitedHidden > 0
       ? "Todos los laborantes que coinciden ya están invitados."
       : null;
+
+  /**
+   * Laborantes con invitación pendiente en la actividad (ya invitados):
+   * se listan en «Invitados» como solo lectura, sin opción de quitar (la
+   * invitación sigue viva; quitarlos de aquí no la cancela). El nombre se
+   * resuelve con el mismo mapa de perfiles que la selección actual.
+   */
+  const alreadyInvitedItems = useMemo(() => {
+    const byEmail = new Map(laborantes.map((l) => [l.user_email, l]));
+    return (disabledEmails ?? []).map(
+      (email) =>
+        byEmail.get(email) ?? ({ user_email: email } as StaffProfileResponse),
+    );
+  }, [laborantes, disabledEmails]);
 
   const selectedItems = useMemo(() => {
     const byEmail = new Map(laborantes.map((l) => [l.user_email, l]));
@@ -420,10 +457,31 @@ export default function InviteLaborantes({
         <div className={styles["inv__invitados"]}>
           <span className={styles["inv__invitados-title"]}>Invitados</span>
 
-          {selectedItems.length === 0 ? (
+          {alreadyInvitedItems.length === 0 && selectedItems.length === 0 ? (
             <p className={styles.inv__hint}>Ningún laborante invitado aún.</p>
           ) : (
             <ul className={styles["inv__invitados-list"]}>
+              {/* Ya invitados (invitación pendiente): solo lectura, sin X —
+                  quitarlos de aquí no cancela la invitación existente. */}
+              {alreadyInvitedItems.map((laborante) => (
+                <li
+                  key={`pending-${laborante.user_email}`}
+                  className={styles["inv__invitados-item"]}
+                >
+                  <LaboranteIdentity
+                    email={laborante.user_email}
+                    name={laborante.user_name}
+                    lastname={laborante.user_lastname}
+                    badge={
+                      <span className={styles["inv__invitados-pending"]}>
+                        Pendiente
+                      </span>
+                    }
+                  />
+                </li>
+              ))}
+
+              {/* Selección actual de esta sesión: removible. */}
               {selectedItems.map((laborante) => (
                 <li
                   key={laborante.user_email}

@@ -11,9 +11,12 @@
  * `POST /application-call/invitations/` con los `staff_ids` elegidos.
  *
  * Los asistentes ya asignados (`excludeEmails`, que el detalle toma de
- * `activity.attendees`) no se ofrecen; así el backend no rechaza el envío
- * porque alguien ya participa. Los invitados pendientes o rechazados sí se
- * pueden volver a invitar (el backend reenvía la invitación).
+ * `activity.attendees` unido a las invitaciones aceptadas) no se ofrecen;
+ * así el backend no rechaza el envío porque alguien ya participa. Los
+ * invitados pendientes (`disabledEmails`) se excluyen del dropdown y se
+ * listan en la sección «Invitados» con tag «Pendiente» (solo lectura, sin
+ * opción de quitar): no se pueden volver a invitar. Los rechazados sí se
+ * ofrecen (el backend reenvía la invitación).
  */
 import { useEffect, useMemo, useState } from "react";
 import { MailPlus } from "lucide-react";
@@ -36,6 +39,8 @@ export interface InviteLaborantesSheetProps {
   endDateTime?: string;
   /** Correos ya asignados a la actividad; no se ofrecen en el selector. */
   excludeEmails?: string[];
+  /** Correos con invitación pendiente; se listan en «Invitados» (solo lectura). */
+  disabledEmails?: string[];
   /** Se invoca tras crear las invitaciones (antes de cerrar el panel). */
   onInvited?: () => void;
   onClose: () => void;
@@ -47,6 +52,7 @@ export default function InviteLaborantesSheet({
   startDateTime,
   endDateTime,
   excludeEmails,
+  disabledEmails,
   onInvited,
   onClose,
 }: InviteLaborantesSheetProps) {
@@ -102,7 +108,6 @@ export default function InviteLaborantesSheet({
     <SideSheet
       open={activityId !== null}
       onClose={onClose}
-      title="Invitar laborantes"
       focusKey={activityId ?? undefined}
       onBack={depth > 0 ? onClose : undefined}
       footer={
@@ -151,6 +156,7 @@ export default function InviteLaborantesSheet({
             invited={invited}
             onInvitedChange={setInvited}
             excludeEmails={excluded}
+            disabledEmails={disabledEmails}
           />
         </div>
       )}

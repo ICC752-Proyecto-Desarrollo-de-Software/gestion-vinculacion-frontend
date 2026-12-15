@@ -137,6 +137,15 @@ fallos) y abortan en el cleanup del efecto.
   `attendees/` (`AttendanceToolbar`, `AttendeesList`,
   `PendingInvitationsList`, `Pagination`).
 
+  En la pestaña «Convocatoria», cuando la actividad ya tiene convocatoria,
+  `ConvocatoriaTab` suma a `CallDetailActions` los botones «Gestionar
+  postulantes»/«Ver postulantes» (abre `CallApplicantsSheet` apilada sobre
+  el detalle vía `useCallApplicantsSheet`, con el mismo contenido que el
+  modal de «Convocatorias e Invitaciones») y «Cerrar convocatoria» (solo si
+  está abierta, con confirmación vía `useCloseCall`). El estado del cierre
+  vive en el orquestador porque el tab se desmonta al cambiar de pestaña,
+  igual que `useCallForm`.
+
   En la pestaña «Asistentes», entre el botón «Invitar laborantes» y la lista
   de asistentes, el coordinador ve a los laborantes con invitación directa en
   estado `pendiente` (`PendingInvitationsList`, alimentada por
@@ -145,7 +154,13 @@ fallos) y abortan en el cleanup del efecto.
   de «Aceptados» (con su encabezado y contador) fusiona `activity.attendees`
   con las invitaciones `aceptada`
   (así también aparecen quienes quedaron asignados al aceptar) y esa misma
-  unión es la que se excluye en el selector de invitación.
+  unión es la que se excluye en el selector de invitación
+  (`excludeEmails`). Las invitaciones `pendiente` van aparte como
+  `disabledEmails`: también se excluyen del dropdown y aparecen en la
+  sección «Invitados» con tag «Pendiente» (solo lectura, sin opción de
+  quitar), de modo que no se reinvitan pero el coordinador las ve al volver
+  a abrir el sheet. Las `rechazada` sí se ofrecen
+  (el backend reenvía la invitación).
 - **Capacidades por periodo** (`lib/capabilities.ts`): las actividades futuras
   se pueden editar y eliminar; las que están en curso se pueden editar pero no
   eliminar; las pasadas (incluidas las `finalizada`) no se editan ni eliminan.

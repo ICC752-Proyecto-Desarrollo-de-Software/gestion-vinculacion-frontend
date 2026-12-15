@@ -66,6 +66,8 @@ import AttendeesList from "@/modules/activities/components/ActivityDetail/attend
 import PendingInvitationsList from "@/modules/activities/components/ActivityDetail/attendees/PendingInvitationsList";
 import Pagination from "@/modules/activities/components/ActivityDetail/attendees/Pagination";
 import { useApplicationCalls } from "@/modules/application-calls/hooks/useApplicationCalls";
+import { useCallApplicantsSheet } from "@/modules/application-calls/hooks/useCallApplicantsSheet";
+import { useCloseCall } from "@/modules/application-calls/hooks/useCloseCall";
 import { useActivityInvitations } from "@/modules/invitations/hooks/useActivityInvitations";
 import AttendanceForm from "@/modules/attendance/components/AttendanceForm/AttendanceForm";
 
@@ -130,6 +132,15 @@ export default function ActivityDetail({
   const { openStaffProfile } = useStaffProfileSheet();
   // Invitación directa (sin convocatoria) en otra hoja apilada.
   const { openInviteLaborantes } = useInviteLaborantesSheet();
+  // Gestión de postulaciones de la convocatoria en otra hoja apilada.
+  const { openCallApplicants } = useCallApplicantsSheet();
+  // Cierre de la convocatoria (confirmación + 409) del orquestador: el tab
+  // se desmonta al cambiar de pestaña, igual que `useCallForm`.
+  const {
+    closing: closingCall,
+    error: closeCallError,
+    closeCall,
+  } = useCloseCall({ refresh: refreshCalls });
   // Invitaciones de la actividad: alimentan la lista de pendientes de respuesta.
   const invitationsActivityId =
     isCoordinator && activity?.id != null ? String(activity.id) : null;
@@ -144,6 +155,16 @@ export default function ActivityDetail({
   // aceptaron una invitación directa: también quedaron asignados a la actividad.
   const acceptedInvitations = useMemo(
     () => activityInvitations.filter((inv) => inv.status === "aceptada"),
+    [activityInvitations],
+  );
+  // Invitaciones aún sin respuesta: sus laborantes se excluyen del dropdown
+  // del selector y se listan en «Invitados» como pendientes (no se reinvita).
+  const pendingInvitationEmails = useMemo(
+    () =>
+      activityInvitations
+        .filter((inv) => inv.status === "pendiente")
+        .map((inv) => inv.staffEmail)
+        .filter((email): email is string => Boolean(email)),
     [activityInvitations],
   );
   const attendees = useMemo(() => {
@@ -450,6 +471,7 @@ export default function ActivityDetail({
                           startDateTime: activity.start,
                           endDateTime: activity.end,
                           excludeEmails: attendees,
+                          disabledEmails: pendingInvitationEmails,
                           onInvited: () => void refreshActivityInvitations(),
                         })
                       }
@@ -484,7 +506,10 @@ export default function ActivityDetail({
                 />
               )}
 
-              {!attendanceOpen && (
+              {/* Solo en actividades vigentes (pendientes o en curso): en las
+                  pasadas el bloque «Aceptados» con su hint «ya aceptaron…»
+                  induce a pensar que aún se puede invitar. */}
+              {!attendanceOpen && !isActivityFinished(activity) && (
                 <div className={styles.attendeesHeader}>
                   <div className={styles["attendeesHeader__titleRow"]}>
                     <h3 className={styles["attendeesHeader__title"]}>
@@ -540,7 +565,29 @@ export default function ActivityDetail({
           )}
 
           {!editing && currentTab === "convocatoria" && isCoordinator && (
-            <ConvocatoriaTab call={call} callsError={callsError} callForm={callForm} />
+            <ConvocatoriaTab
+              call={call}
+              callsError={callsError}
+              callForm={callForm}
+              onOpenApplicants={() => {
+                if (!call) return;
+                openCallApplicants({
+                  call,
+                  activityTitle: activity.title,
+                  activityDate: activity.start
+                    ? formatActivityDate(activity.start)
+                    : undefined,
+                  onChanged: () => void refreshCalls(),
+                  onConfirmedSelection: () => void refreshCalls(),
+                });
+              }}
+              onCloseCall={() => {
+                if (!call) return;
+                void closeCall(call.idCall);
+              }}
+              closingCall={closingCall}
+              closeCallError={closeCallError}
+            />
           )}
         </div>
       </div>

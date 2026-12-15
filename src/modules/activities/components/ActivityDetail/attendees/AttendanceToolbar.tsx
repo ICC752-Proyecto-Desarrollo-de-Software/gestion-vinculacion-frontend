@@ -38,7 +38,7 @@ export default function AttendanceToolbar({
             <span className={shared["info-chip__count"]}>
               {totals.totalAttended}
             </span>
-            asistieron
+            Asistieron
           </span>
           <span
             className={`${shared["info-chip"]}${totals.totalPending === 0 ? ` ${shared["info-chip--muted"]}` : ""}`}
@@ -46,7 +46,7 @@ export default function AttendanceToolbar({
             <span className={shared["info-chip__count"]}>
               {totals.totalPending}
             </span>
-            pendientes
+            Pendientes
           </span>
         </div>
       )}
