@@ -1,4 +1,29 @@
-# Gestión de Vinculación — Frontend
+<h1 align="center">Gestión de Vinculación — Frontend</h1>
+
+<div align="center">
+  <p>
+    <a href="https://nextjs.org">
+      <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js">
+    </a>
+    <a href="https://react.dev">
+      <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React">
+    </a>
+    <a href="https://www.typescriptlang.org">
+      <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+    </a>
+    <a href="https://github.com/css-modules/css-modules">
+      <img src="https://img.shields.io/badge/CSS_Modules-1572B6?style=for-the-badge&logo=css&logoColor=white" alt="CSS Modules">
+    </a>
+    <a href="https://firebase.google.com/docs/auth">
+      <img src="https://img.shields.io/badge/Firebase-Auth-DD2C00?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase Authentication">
+    </a>
+    <a href="https://www.docker.com">
+      <img src="https://img.shields.io/badge/Docker-Nginx-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+    </a>
+  </p>
+</div>
+
+## Descripción
 
 Frontend de la plataforma de **Gestión de Vinculación Temprana** de la
 Universidad de La Frontera, desarrollado con **Next.js 16** (App Router,
@@ -18,7 +43,7 @@ gestion-vinculacion-frontend/
 │   ├── app/                 # Router de Next.js: ruta = carpeta con page.tsx
 │   │   ├── (auth)/          # Login y onboarding (paso-1..3, /status)
 │   │   └── (dashboard)/     # App autenticada: (coordinador)/, (laborante)/
-│   │                        # y rutas compartidas (calendario, invitaciones, …)
+│   │                        # y rutas compartidas (calendario, convocatorias, configuración)
 │   ├── components/          # UI compartida sin dominio
 │   │   ├── layout/          # Sidebar, PageSkeleton
 │   │   └── ui/              # Modal, SideSheet, Skeleton, Kpi, ErrorState, …
@@ -31,10 +56,12 @@ gestion-vinculacion-frontend/
 │       ├── student-staff/   # Perfil y horario del laborante
 │       ├── activities/      # Dominio de actividades
 │       ├── application-calls/  # Convocatorias
+│       ├── attendance/      # Asistencia
+│       ├── reports/         # Informes y exportación de pagos
 │       ├── academics/       # Catálogo de facultades y carreras
 │       ├── calendar/        # Vista de calendario
 │       ├── dashboard/       # Vistas de inicio por rol
-│       └── invitations/     # Vista de invitaciones
+│       └── invitations/     # Invitaciones a actividades
 ├── public/                  # Estáticos (logos, favicon)
 ├── nginx/                   # Config de proxy y estáticos del contenedor
 ├── Dockerfile               # Build estático + Nginx
