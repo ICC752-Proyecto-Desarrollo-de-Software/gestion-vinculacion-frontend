@@ -1,0 +1,86 @@
+/* Dropzone de la planilla de horario (compartida: onboarding paso-3 y
+   modal de actualización del dashboard). Estilos movidos desde
+   `app/(auth)/(onboarding)/paso-3/page.module.css`. */
+
+.schedule-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  border: 2px dashed var(--color-border);
+  border-radius: 1rem;
+  background-color: var(--color-control);
+  transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+  cursor: pointer;
+}
+
+.schedule-dropzone:hover {
+  border-color: var(--color-brand);
+  background-color: var(--color-control-focus);
+}
+
+.schedule-dropzone--disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.schedule-dropzone__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.schedule-dropzone__input:disabled {
+  cursor: wait;
+}
+
+.schedule-dropzone__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  border-radius: 9999px;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.schedule-dropzone__file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.schedule-dropzone__text {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0;
+  transition: color 0.2s ease-in-out;
+}
+
+.schedule-dropzone__link {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+.schedule-dropzone:hover .schedule-dropzone__icon,
+.schedule-dropzone:hover .schedule-dropzone__text {
+  color: var(--color-text-primary);
+}
+
+.schedule-dropzone__hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+}

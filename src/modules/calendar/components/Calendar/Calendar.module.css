@@ -1,0 +1,217 @@
+.cal {
+  --cal-hour: 60px;
+  --cal-line: 24px;
+  --cal-num: 36px;
+  --cal-gutter: 56px;
+
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 560px;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-md);
+  line-height: 1.3;
+}
+
+.cal * {
+  box-sizing: border-box;
+}
+
+/* zero-specificity reset so single-class component rules (e.g. .cal-daynum--today,
+   .cal-event) can override background/color */
+:where(.cal) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cal button:disabled {
+  cursor: default;
+}
+
+.cal button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
+}
+
+/* ---------- toolbar ---------- */
+.cal__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+}
+
+.cal__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal__today {
+  margin-right: 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  transition: background-color 120ms;
+}
+
+.cal__today:hover {
+  background: var(--color-control);
+}
+
+.cal__arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-muted);
+  transition: background-color 120ms, color 120ms;
+}
+
+.cal__arrow:hover {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.cal__title {
+  flex: 1 1 180px;
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cal__views {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 120px;
+  min-height: 2.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cal__view {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 8px 38px 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  font-size: var(--font-size-base);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.cal__views:hover {
+  background-color: var(--color-control);
+}
+
+.cal__view:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.cal__view option {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+.cal__view-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.cal__view-chevron {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: var(--color-text-muted);
+  transition: transform 120ms ease;
+}
+
+.cal__view:focus + .cal__view-chevron,
+.cal__view:hover + .cal__view-chevron,
+.cal__view:active + .cal__view-chevron {
+  color: var(--color-text-primary);
+}
+
+.cal__view:focus + .cal__view-chevron {
+  transform: rotate(180deg);
+}
+
+.cal__view:focus:not(:focus-visible) + .cal__view-chevron {
+  transform: rotate(0deg);
+}
+
+.cal__view:not(:focus):valid + .cal__view-chevron {
+  transform: rotate(0deg);
+}
+
+/* when onSlotClick is set, empty days are pressable */
+.cal--clickable .cal-cell,
+.cal--clickable .cal-tg__col,
+.cal--clickable .cal-allday__cell {
+  cursor: pointer;
+}
+
+.cal--clickable .cal-cell:hover {
+  background: var(--color-control);
+}
+
+.cal-tg__body {
+  position: relative;
+  height: calc(24 * var(--cal-hour));
+}
+
+.cal-tg__hours {
+  position: relative;
+}
+
+.cal-tg__hour {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.cal-tg__col {
+  position: relative;
+  border-left: 1px solid var(--color-border);
+  background-image: linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 100% var(--cal-hour);
+}
+
+.cal-tg__col--today {
+  background-color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+}
+
+.cal__new-activity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}

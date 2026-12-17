@@ -1,0 +1,80 @@
+/* =================================================================
+   CABECERA DEL SIDEBAR (logo + botón contraer)
+   ================================================================ */
+
+.sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  height: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  
+  min-width: 0;
+  
+  overflow: hidden;
+  opacity: 1;
+
+  transition: opacity 180ms ease 100ms;
+}
+
+.sidebar__logo {
+  height: 2.5rem;
+  width: auto;
+  max-width: none;
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+}
+
+.sidebar__collapse-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  padding: 0.5rem;
+  /* Total 44px (20 icono + 16 padding + 8 margen) = interior colapsado
+     exacto con --sidebar-item-padding-x: .75rem. Si bajás ese padding,
+     bajá también este margen (ver REGLA DE ORO en ../Sidebar.module.css). */
+  margin-inline: 0.25rem;
+  
+  border: none;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.sidebar__collapse-button:hover {
+  color: var(--color-text-primary);
+}
+
+.sidebar__collapse-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .sidebar__collapse-button {
+    display: flex;
+  }
+
+  [data-collapsed="true"] .sidebar__brand {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease 0ms;
+  }
+}
+
+@media (max-width: 767px) {
+  .sidebar__logo {
+    display: none;
+  }
+}

@@ -1,0 +1,93 @@
+import type { ElementType } from "react";
+import {
+  Home, Calendar, Clock, Mail, BarChart3, History, FileCheck, Settings,
+  User
+} from "lucide-react";
+
+export interface NavLinkItem {
+  name: string;
+  href: string;
+  icon: ElementType;
+}
+
+/** Elementos del menú: solo enlaces planos (la agrupación se eliminó). */
+export type MenuItem = NavLinkItem;
+
+/**
+ * Fuente de verdad de qué ruta pertenece a cuál rol: los route groups
+ * `src/app/(dashboard)/(coordinador)/` y `src/app/(dashboard)/(laborante)/`.
+ * Estos menús solo filtran la UI; la protección real de la URL vive en los
+ * layouts de cada grupo (`RoleGuard`).
+ */
+const MENU_COORDINADOR: MenuItem[] = [
+  { 
+    name: "Inicio", 
+    href: "/", 
+    icon: Home 
+  },
+  { 
+    name: "Calendario", 
+    href: "/calendario", 
+    icon: Calendar 
+  },
+  { 
+    name: "Convocatorias", 
+    href: "/convocatorias", 
+    icon: Mail 
+  },
+  { 
+    name: "Línea de tiempo", 
+    href: "/linea-tiempo", 
+    icon: Clock 
+  },
+  { 
+    name: "Laborantes", 
+    href: "/laborantes", 
+    icon: User
+  },
+  { 
+    name: "Informes", 
+    href: "/informes", 
+    icon: BarChart3 
+  },
+];
+
+const MENU_LABORANTE: MenuItem[] = [
+  { 
+    name: "Inicio", 
+    href: "/", 
+    icon: Home 
+  },
+  {
+    name: "Calendario", 
+    href: "/calendario", 
+    icon: Calendar 
+  },
+  { 
+    name: "Convocatorias", 
+    href: "/convocatorias", 
+    icon: Mail 
+  },
+  { 
+    name: "Historial", 
+    href: "/historial", 
+    icon: History 
+  },
+  { 
+    name: "Constancias", 
+    href: "/constancias", 
+    icon: FileCheck 
+  },
+];
+
+/** Menú vacío mientras no hay sesión: evita pintar el menú de un rol equivocado. */
+export const EMPTY_MENU: MenuItem[] = [];
+
+export const CONFIG_ITEM: NavLinkItem = {
+  name: "Configuración",
+  href: "/configuracion",
+  icon: Settings,
+};
+
+export const getMenuItems = (role?: string): MenuItem[] =>
+  role === "laborante" ? MENU_LABORANTE : MENU_COORDINADOR;

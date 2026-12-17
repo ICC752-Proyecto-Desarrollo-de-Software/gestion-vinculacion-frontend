@@ -1,0 +1,18 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Metrics cards: una sola fila (3 columnas) desde tablet */
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

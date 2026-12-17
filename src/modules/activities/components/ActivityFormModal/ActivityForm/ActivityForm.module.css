@@ -1,0 +1,120 @@
+.activity-form {
+  display: grid;
+  gap: 16px;
+}
+
+.field__title {
+  margin-top: 1rem;
+}
+
+.activity-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 1.5rem;
+}
+
+.activity-row--date-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.activity-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  padding: .5rem .2rem;
+}
+
+.activity-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+/* color swatches: real radio inputs, visually replaced by a dot */
+.activity-colors {
+  display: flex;
+  padding: .5rem .2rem;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.activity-color {
+  position: relative;
+  display: inline-grid;
+  cursor: pointer;
+}
+
+.activity-color input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.activity-color span {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  transition: box-shadow 120ms;
+}
+
+.activity-color input:checked + span {
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--swatch);
+}
+
+.activity-color input:focus-visible + span {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 5px;
+}
+
+.activity-form__hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.activity-form__error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-danger);
+}
+
+.activity-form__stepper {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.activity-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.activity-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  padding: .5rem 0;
+}
+
+.activity-toggle__label {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}

@@ -1,0 +1,354 @@
+/* Contenido del panel de postulaciones (modal y sheet).
+   Solo layout/estilo de las piezas: el padding, borde y scroll del shell
+   los aporta cada contenedor (`.dialog__*` del modal / `SideSheet`). */
+
+/* Meta stats */
+.stats {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stat-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.stat-pill--active {
+  background-color: rgba(36, 86, 199, 0.12);
+  color: #2456c7;
+}
+
+.stat-pill--success {
+  background-color: rgba(24, 121, 78, 0.12);
+  color: #18794e;
+}
+
+.stat-pill--warning {
+  background-color: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+
+/* Body / List */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.notice {
+  padding: 0.875rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.notice--info {
+  background-color: rgba(36, 86, 199, 0.08);
+  border: 1px solid rgba(36, 86, 199, 0.2);
+  color: #1d4ed8;
+}
+
+.notice--error {
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #b91c1c;
+}
+
+.applicants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.applicant-card {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  row-gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.625rem;
+  background-color: var(--color-control);
+  transition: all 0.15s ease;
+}
+
+.applicant-card:hover {
+  background-color: var(--color-control-focus);
+}
+
+.applicant-card--selected {
+  border-color: var(--color-brand);
+  background-color: rgba(36, 86, 199, 0.04);
+}
+
+.applicant-card--disabled {
+  opacity: 0.65;
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Order badge */
+.applicant-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 9999px;
+  background-color: var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.applicant-order--first {
+  background-color: var(--color-brand);
+  color: var(--color-text-on-accent);
+}
+
+/* Checkbox (la celda existe también vacía en convocatorias cerradas) */
+.applicant-check {
+  display: flex;
+  align-items: center;
+}
+
+.applicant-checkbox {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-brand);
+  cursor: pointer;
+}
+
+.applicant-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Acciones individuales por fila (aprobar / retirar / restaurar):
+   columna vertical a la derecha de la tarjeta, debajo del checkbox. */
+.applicant-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.applicant-actions:empty {
+  display: none;
+}
+
+.applicant-actions .btn {
+  font-size: 0.8125rem;
+  padding: 0.35rem 0.7rem;
+  white-space: nowrap;
+}
+
+/* Main info: columna vertical con los detalles del postulante. */
+.applicant-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.applicant-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.applicant-email {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.applicant-degree {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.applicant-date {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Status badge */
+.status-badge {
+  /* En la columna vertical de `.applicant-main` no se estira: solo el
+     ancho de su contenido. */
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.status-badge--aceptada {
+  background-color: rgba(36, 86, 199, 0.1);
+  color: #2456c7;
+}
+
+.status-badge--seleccionada {
+  background-color: rgba(24, 121, 78, 0.12);
+  color: #18794e;
+}
+
+.status-badge--en_espera {
+  background-color: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+
+.status-badge--rechazada {
+  background-color: rgba(100, 116, 139, 0.12);
+  color: #64748b;
+}
+
+/* Call status badge */
+.call-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+}
+
+.call-badge--abierta {
+  background-color: rgba(36, 86, 199, 0.1);
+  color: #2456c7;
+}
+
+.call-badge--cerrada {
+  background-color: rgba(100, 116, 139, 0.15);
+  color: var(--color-text-secondary);
+}
+
+/* Footer (pieza compartida; el padding/borde lo da el shell) */
+.footer {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer-summary {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.footer-summary strong {
+  color: var(--color-text-primary);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background-color: var(--color-brand);
+  color: var(--color-text-on-accent);
+}
+
+.btn--primary:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.btn--secondary:not(:disabled):hover {
+  background-color: var(--color-control);
+}
+
+/* Skeletons */
+.skeleton {
+  height: 52px;
+  border-radius: 0.625rem;
+  background: linear-gradient(90deg, rgba(0,0,0,0.04) 25%, rgba(0,0,0,0.08) 50%, rgba(0,0,0,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .applicant-card {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  /* Las acciones pasan a una fila propia bajo los datos. */
+  .applicant-actions {
+    grid-column: 1 / -1;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .footer-actions {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

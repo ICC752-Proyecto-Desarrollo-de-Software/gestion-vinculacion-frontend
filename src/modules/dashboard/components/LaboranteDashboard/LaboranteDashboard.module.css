@@ -1,0 +1,78 @@
+.dashboard {
+  width: 100%;
+  /* Sin cap aquí: el ancho máximo de lectura lo define el layout
+     (--content-max-width en (dashboard)/layout.module.css). Este
+     contenedor solo ocupa el 100% del área ya capada. */
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dashboard__title {
+  font-size: var(--font-size-xl);
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+  margin-top: 0;
+}
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  width: 100%;
+}
+
+@media (min-width: 1280px) {
+  .dashboard__grid {
+    /* Main flexible (absorbe todo el crecimiento), columna lateral con
+       ancho fijo en rem: solo el main se redimensiona. */
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+.dashboard__main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.dashboard__sidebar {
+  display: flex;
+  flex-direction: column;
+  /* Sin max-width propio: el ancho lo define el track del grid
+     (22rem fijo en el breakpoint de 1280px). */
+  gap: 2rem;
+}
+
+.dashboard__section {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard__section-title {
+  font-size: var(--font-size-base);
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard__activities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Aviso cuando aún no hay horario cargado (no hay comentario posible) */
+.dashboard__comment-hint {
+  margin: 0;
+  padding: 1rem;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}

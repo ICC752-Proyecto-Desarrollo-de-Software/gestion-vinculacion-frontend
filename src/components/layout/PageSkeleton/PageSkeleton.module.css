@@ -1,0 +1,39 @@
+/* Contenedor del skeleton de página */
+.page-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  width: 100%;
+}
+
+/* Fila de tarjetas: 3 columnas en desktop, 1 en móvil */
+.page-skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.page-skeleton__title {
+  margin-bottom: 0.25rem;
+}
+
+/* Texto solo para lectores de pantalla */
+.page-skeleton__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .page-skeleton__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

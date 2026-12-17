@@ -1,0 +1,260 @@
+/* Contenedor principal (espejo de .cal del Calendar: flex column + overflow hidden) */
+.academic-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-md);
+  line-height: 1.3;
+}
+
+/* Cabecera: toolbar estilo Calendar (padding propio + borde inferior) */
+.academic-schedule__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+}
+
+.academic-schedule__title {
+  flex: 1 1 auto;
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.schedule-upload__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+
+  border: none;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.schedule-upload__icon-btn:hover:not(:disabled) {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.schedule-upload__icon-btn--danger:hover:not(:disabled) {
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}
+
+.schedule-upload__icon-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Zona de la tabla: sin scroll horizontal, la tabla llena el ancho */
+.academic-schedule__table-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tabla: table-layout fixed reparte el ancho entre las columnas de días,
+   por lo que se contrae/expande con el contenedor (como la grilla del Calendar) */
+.academic-schedule__table {
+  width: 100%;
+  table-layout: fixed;
+
+  border-collapse: collapse;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Encabezado de días: neutro, sin fondo azul (estilo .cal-month__weekday) */
+.academic-schedule__table-header-row {
+  background: transparent;
+}
+
+.academic-schedule__table-header {
+  padding: 8px 6px 6px;
+
+  border-bottom: 1px solid var(--color-border);
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.academic-schedule__table-header:first-child {
+  border-left: 0;
+}
+
+.academic-schedule__table-header--period {
+  padding: 0 1rem;
+  width: max-content;
+  text-align: right;
+}
+
+/* Filas del horario: separadas por líneas --color-line (estilo .cal-week) */
+.academic-schedule__row {
+  border-top: 1px solid var(--color-border);
+  transition: background-color 150ms ease;
+}
+
+.academic-schedule__row:first-child {
+  border-top: 0;
+}
+
+.academic-schedule__row:hover {
+  background-color: var(--color-control);
+}
+
+/* Celda de periodo y hora: gutter estilo .cal-tg__hour (derecha, muted) */
+.academic-schedule__period-cell {
+  padding: 0.5rem 1rem;
+
+  border: 0;
+  background: transparent;
+
+  color: var(--color-text-muted);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.academic-schedule__period-name {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.academic-schedule__period-time {
+  margin-top: 0.125rem;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+
+  white-space: pre-line;
+}
+
+/* Celdas de cada día: separador izquierdo, recorta el contenido que sobra */
+.academic-schedule__cell {
+  height: 4rem;
+  padding: 0.25rem;
+
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+/* Bloque de asignatura: estilo EventPill (barra lateral + fondo color-mix) */
+.academic-schedule__slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.375rem;
+
+  border: 0;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--color-brand) 20%, var(--color-bg));
+
+  color: color-mix(in srgb, var(--color-brand) 70%, var(--color-text-primary));
+  cursor: pointer;
+  overflow: hidden;
+
+  transition: background-color 120ms;
+}
+
+.academic-schedule__slot:hover {
+  background: color-mix(in srgb, var(--color-brand) 32%, var(--color-bg));
+}
+
+/* Código de asignatura */
+.academic-schedule__slot-code {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1rem;
+  color: inherit;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nombre de asignatura: una sola línea con puntos suspensivos */
+.academic-schedule__slot-name {
+  font-size: var(--font-size-2xs);
+  font-weight: 500;
+  line-height: 1.15;
+  color: inherit;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Estados del card: cargando / vacío / error */
+.academic-schedule__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+
+  margin: 0;
+  padding: 2rem 1rem;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  text-align: center;
+}
+
+.academic-schedule__message-error {
+  margin: 0;
+
+  color: var(--color-text-danger);
+}
+
+/* Adaptación para pantallas pequeñas: la tabla sigue ajustándose al ancho */
+@media (max-width: 480px) {
+  .academic-schedule__header {
+    gap: 8px 12px;
+    padding: 10px 12px;
+  }
+
+  .academic-schedule__table-header--period {
+    width: 3.5rem;
+    min-width: 3.5rem;
+  }
+
+  .academic-schedule__period-cell {
+    padding: 0.5rem 4px;
+  }
+}
+
+/* Accesibilidad: movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .academic-schedule__button,
+  .academic-schedule__row,
+  .academic-schedule__slot {
+    transition: none;
+  }
+}

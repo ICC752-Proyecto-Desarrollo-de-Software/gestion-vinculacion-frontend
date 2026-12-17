@@ -1,0 +1,237 @@
+/* Calendar-specific detail dialog content. */
+
+.cal-dialog {
+  --activity-color: var(--color-brand);
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: 85vh;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  overflow-y: auto;
+  /* Defensa: cualquier desborde futuro no muestra barra horizontal.
+   * El fix real es min-width: 0 en los <li> de la lista. */
+  overflow-x: hidden;
+  animation: cal-rise 160ms ease-out;
+}
+
+.cal-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.3)
+}
+
+.cal-dialog__inner {
+  position: relative;
+  padding: 2rem 2rem;
+}
+
+.cal-dialog *,
+.cal-dialog__inner * {
+  box-sizing: border-box;
+}
+
+:where(.cal-dialog) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cal-dialog__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+
+.cal-dialog__close:hover {
+  background: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__back {
+  display: inline-flex;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: .5rem;
+}
+
+.cal-dialog__back:hover {
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 28px 6px 0;
+}
+
+.cal-dialog__title {
+  margin: 0 28px 6px 0;
+  font-size: var(--font-size-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  /* Fecha/palabra larga sin espacios: sin esto el h3 desborda y genera
+   * scroll horizontal en el diálogo. */
+  overflow-wrap: anywhere;
+}
+
+/* En modo detalle el margen lo pone el wrapper (reserva el botón de cierre). */
+.cal-dialog__heading .cal-dialog__title {
+  margin: 0;
+}
+
+/* Tag de hora junto al título (pill estilo ActivityCard). */
+.cal-dialog__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.cal-dialog__tag svg {
+  flex-shrink: 0;
+}
+
+.cal-dialog__meta {
+  margin: 0 0 2px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.cal-dialog__body {
+  
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.cal-dialog__body--empty {
+  color: var(--color-text-muted);
+}
+
+/* Botón «Ver detalle completo»: abre el side sheet con la ficha */
+.cal-dialog__details {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.cal-dialog__details:hover {
+  background: var(--color-control);
+}
+
+.cal-dialog__list {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sin esto el <li> (grid item) toma min-width: auto = min-content, que
+ * incluye el título entero en nowrap: la fila desborda el diálogo y aparece
+ * scroll horizontal. */
+.cal-dialog__list li {
+  min-width: 0;
+}
+
+.cal-dialog__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.cal-dialog__item:hover {
+  background: var(--color-control);
+}
+
+.cal-dialog__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--activity-color);
+}
+
+/* Ancho = espacio restante tras el punto y la hora; al exceder, puntos
+ * suspensivos. flex-basis 0 evita que el contenido empuje la fila. */
+.cal-dialog__item-title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--font-size-base);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-dialog__item:hover .cal-dialog__item-title {
+  text-decoration: underline;
+}
+
+/* Nunca se comprime ni rompe línea: mantiene el gap uniforme con el título. */
+.cal-dialog__item-extra {
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+@keyframes cal-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes cal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,139 @@
+/* ---------- widget ---------- */
+.m-cal {
+  box-sizing: border-box;
+  width: 100%;
+  /* Sin tope fijo: el widget sigue el ancho de su columna en el grid
+     del dashboard (mantiene proporción al crecer el viewport). */
+  max-width: 100%;
+  padding: 14px 10px 10px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+}
+
+.m-cal * {
+  box-sizing: border-box;
+}
+
+/* zero-specificity reset so single-class component rules (e.g. .m-cal__num--marked)
+   can override background/color */
+:where(.m-cal) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.m-cal button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
+}
+
+.m-cal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 10px;
+}
+
+.m-cal__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.m-cal__year {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.m-cal__nav {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-muted);
+  transition: background-color 120ms, color 120ms;
+}
+
+.m-cal__nav:hover {
+  background: var(--color-control);
+  color: var(--color-text-primary);
+}
+
+/* ---------- grid ---------- */
+.m-cal__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.m-cal__weekday {
+  padding: 2px 0 6px;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.m-cal__day {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--color-border);
+}
+
+.m-cal__day--outside .m-cal__num {
+  color: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+/* ---------- day number / activity marker ---------- */
+.m-cal__num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms, color 120ms;
+}
+
+.m-cal__day:not(.m-cal__day--today) .m-cal__num:hover {
+  background: var(--color-control);
+}
+
+/* days with activities: tinted circle in the first activity's color (--activity-color) */
+.m-cal__num--marked {
+  background: color-mix(in srgb, var(--activity-color) 20%, var(--color-bg));
+  color: color-mix(in srgb, var(--activity-color) 75%, var(--color-text-primary));
+  font-weight: 700;
+}
+
+.m-cal__day:not(.m-cal__day--today) .m-cal__num--marked:hover {
+  background: color-mix(in srgb, var(--activity-color) 28%, var(--color-bg));
+}
+
+/* today without activities: solid neutral circle — inverted ink/paper, so it is
+   dark in the light theme and white in the dark theme */
+.m-cal__day--today .m-cal__num {
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+  font-weight: 700;
+}
+
+/* today with activities: solid circle in the first activity's color (--activity-color) */
+.m-cal__day--today .m-cal__num--marked {
+  background: var(--activity-color);
+  color: var(--color-text-on-accent);
+}

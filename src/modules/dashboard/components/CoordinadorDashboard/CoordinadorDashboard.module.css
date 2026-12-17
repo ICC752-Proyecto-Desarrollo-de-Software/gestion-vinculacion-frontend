@@ -1,0 +1,54 @@
+.dashboard {
+  width: 100%;
+  /* Sin cap aquí: el ancho máximo de lectura lo define el layout
+     (--content-max-width en (dashboard)/layout.module.css). Este
+     contenedor solo ocupa el 100% del área ya capada. */
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dashboard__title {
+  font-size: var(--font-size-xl);
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+  margin-top: 0;
+}
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  width: 100%;
+}
+
+/* Main content: metrics, activities, and future sections */
+.dashboard__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+}
+
+/* Sidebar: quick actions, calendar, and other widgets */
+.dashboard__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+/* Desktop: main flexible (absorbe todo el crecimiento por zoom-out, colapso
+   del sidebar o pantalla ancha), columna lateral con ancho fijo en rem. */
+@media (min-width: 1280px) {
+  .dashboard__grid {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+.dashboard__sidebar-block {
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,208 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  color: var(--color-text-primary);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+
+  padding-bottom: 1.25rem;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.toolbar {
+  display: none;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.mainContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.downloadCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  padding: 1.25rem;
+}
+
+.sidebarTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-warning);
+  color: var(--color-text-warning);
+}
+
+.noticeText {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.noticeAction {
+  flex-shrink: 0;
+
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  color: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.noticeAction:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.noticeActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.noticeClose {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.noticeClose:hover {
+  opacity: 1;
+}
+
+.successNotice {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  background-color: var(--color-surface);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 0.5rem 1rem;
+
+  /* El toast no intercepta clics; solo su botón de cierre es interactivo. */
+  pointer-events: none;
+}
+
+.successText {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+
+.successClose {
+  pointer-events: auto;
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.successClose:hover {
+  opacity: 1;
+}
+
+@media (min-width: 1280px) {
+  .contentGrid {
+    /* Main flexible (absorbe todo el crecimiento), columna lateral con
+       ancho fijo en rem: solo el main se redimensiona. */
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .sidebar {
+    align-self: start;
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    align-items: flex-start;
+  }
+
+  .downloadCard {
+    padding: 1rem;
+  }
+}

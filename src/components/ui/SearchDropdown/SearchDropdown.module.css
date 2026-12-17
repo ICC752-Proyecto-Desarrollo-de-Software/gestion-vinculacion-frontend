@@ -1,0 +1,121 @@
+.search {
+  position: relative;
+  min-width: 0;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 2.5rem;
+  height: auto;
+  border-radius: 0.75rem;
+  background: transparent;
+  cursor: text;
+}
+
+.box:focus-within {
+  border-color: var(--color-brand);
+}
+
+.box__icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.box:focus-within .box__icon {
+  color: var(--color-text-primary);
+}
+
+.box .box__input {
+  flex: 1 1 8ch;
+  min-width: 8ch;
+  padding-left: 2.25rem;
+  outline: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-base);
+}
+
+.box__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.box__input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* Contenedor exterior: define el borde redondeado y el margen del scroll */
+.dropdown {
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px 8px 8px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-control);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+/* Cabecera fija con los botones de filtro */
+.dropdown__filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+  margin-right: 4px;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+}
+
+.dropdown__filterBtn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-control);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  padding: .5rem .8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dropdown__filterBtn:hover {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.dropdown__filterBtn:focus-visible {
+  background-color: var(--color-control-focus);
+  outline: 2px solid var(--color-border);
+  outline-offset: 2px;
+}
+
+.dropdown__filterBtn--active {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* Área única de scroll separada de las esquinas redondeadas */
+.dropdown__scroll {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

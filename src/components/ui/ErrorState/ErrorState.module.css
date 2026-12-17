@@ -1,0 +1,68 @@
+/* Estado de error: tarjeta centrada */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  max-width: 28rem;
+  margin: 3rem auto;
+  padding: 2rem 1.5rem;
+
+  text-align: center;
+}
+
+/* Insignia con el signo de alerta */
+.error-state__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2.5rem;
+  height: 2.5rem;
+
+  border-radius: 50%;
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.error-state__title {
+  margin: 1rem 0 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.error-state__message {
+  margin: 0.5rem 0 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.25rem;
+}
+
+/* Botón de reintento */
+.error-state__button {
+  margin-top: 1.25rem;
+
+  border: none;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .error-state {
+    margin: 1.5rem auto;
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-state__button {
+    transition: none;
+  }
+}

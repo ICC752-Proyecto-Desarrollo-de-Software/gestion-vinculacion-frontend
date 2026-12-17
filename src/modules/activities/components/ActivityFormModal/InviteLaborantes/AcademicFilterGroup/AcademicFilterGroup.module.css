@@ -1,0 +1,122 @@
+.filter__group {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: .5rem;
+  border-radius: .75rem;
+  min-height: 3rem;
+  background: var(--color-control);
+  z-index: 1;
+}
+
+.filter__group:hover {
+  background-color: var(--color-control-focus);
+}
+
+.filter__group--expanded {
+  border-radius: .75rem .75rem 0 0;
+  padding-bottom: .5rem;
+  z-index: 10;
+}
+
+.filter__group--expanded:hover {
+  background: var(--color-control);
+}
+
+/* Transformado para ser el botón completo */
+.filter__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 6px; /* Área generosa para hacer click */
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  border-radius: 8px;
+}
+
+.filter__title-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter__title {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.filter__header:hover .filter__title {
+  color: var(--color-text-primary);
+}
+
+.filter__count {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  font-size: var(--font-size-base);
+}
+
+.filter__chevron {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.filter__list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+
+  box-sizing: border-box;
+  display: grid;
+  gap: 4px;
+  padding: .5rem;
+
+  background: var(--color-control);
+  border-radius: 0 0 .75rem .75rem;
+
+  z-index: 50;
+
+  --item-height: 33px;
+  --list-gap: 4px;
+  --list-padding: 16px;
+
+  max-height: min(
+    calc(
+      var(--visible-items) * var(--item-height) +
+      (var(--visible-items) - 1) * var(--list-gap) +
+      var(--list-padding)
+    ),
+    var(--viewport-max-height, 380px)
+  );
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.filter__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: .5rem;
+  border-radius: 8px;
+  font-size: var(--font-size-base);
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.filter__item:hover {
+  background: var(--color-control-focus);
+}
+
+.hint {
+  margin: 0;
+  padding: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

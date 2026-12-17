@@ -1,0 +1,167 @@
+.list {
+  display: grid;
+  gap: 4px;
+  padding: .5rem;
+}
+
+.itemWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: .75rem;
+}
+
+.itemWrapper:hover {
+  background: var(--color-control-focus);
+}
+
+/* La fila es un <button>: se resetean los estilos nativos. El botón de
+ * comentario queda fuera de la fila (no se pueden anidar botones). */
+.item {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: .5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Teclado: el foco se ve en toda la fila. */
+.item:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Modo solo lectura: la fila no es interactiva (no toggle, sin puntero). */
+.item--static {
+  cursor: default;
+}
+
+.item--static:focus-visible {
+  outline: none;
+}
+
+/* Metadatos al final de la fila (carrera/facultad, matrícula, …). */
+.meta {
+  flex: 0 1 auto;
+  margin-left: auto;
+  padding-right: .5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.inv__busyTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface-warning) 18%, transparent);
+  color: var(--color-text-warning);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.commentButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: .5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.commentButton:hover {
+  color: var(--color-text-primary);
+}
+
+.row {
+  display: grid;
+  gap: 4px;
+}
+
+/* Comentario en línea: se despliega bajo la fila, dentro del flujo del
+ * dropdown (un `position: absolute` quedaba recortado por el `overflow`
+ * del panel y era invisible con un solo laborante). */
+.commentPanel {
+  position: static;
+  z-index: auto;
+  width: auto;
+  margin: 2px 0 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.commentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.commentClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.commentClose:hover {
+  background: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.commentText {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hint {
+  margin: 0;
+  padding: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .meta {
+    margin-left: 0;
+    padding-right: 0;
+    text-align: left;
+  }
+}

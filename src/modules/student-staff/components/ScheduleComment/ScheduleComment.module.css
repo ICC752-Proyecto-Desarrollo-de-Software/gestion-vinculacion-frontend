@@ -1,0 +1,207 @@
+/* Contenedor principal */
+.schedule-comment {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  gap: 1.2rem;
+  width: 100%;
+}
+
+/* Cabecera: título + icono de ayuda a la izquierda, acciones a la derecha */
+.schedule-comment__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.schedule-comment__header-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.schedule-comment__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.schedule-comment__title {
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+/* Botones de icono en cabecera (editar / eliminar) */
+.schedule-comment__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+
+  border: none;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.schedule-comment__icon-btn:hover:not(:disabled) {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.schedule-comment__icon-btn--danger:hover:not(:disabled) {
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}
+
+.schedule-comment__icon-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.schedule-comment__icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Descripción en estado vacío (sin comentario) */
+.schedule-comment__description {
+  margin: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* Botón para abrir el formulario de creación */
+.schedule-comment__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+
+  cursor: pointer;
+}
+
+/* Textarea: alto fijo, sin redimensionar, scroll interno al exceder el alto.
+   Selector compuesto (0,2,0) para vencer a .input/.input--area de shared (0,1,0). */
+.schedule-comment__textarea.schedule-comment__textarea {
+  height: 6rem;
+  min-height: 6rem;
+
+  resize: none;
+  overflow-y: auto;
+
+  line-height: 1.45;
+}
+
+/* Contador de caracteres bajo el textarea */
+.schedule-comment__counter {
+  margin: 0;
+  align-self: flex-end;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-comment__counter--limit {
+  color: var(--color-text-danger);
+  font-weight: 700;
+}
+
+/* Card del comentario escrito (estilo nota) */
+.schedule-comment__card {
+  padding: 0.875rem;
+
+  border-radius: 0.75rem;
+  font-size: var(--font-size-base);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.schedule-comment__text {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  line-height: 1.625;
+
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Fila de acciones: Cancelar/Subir, Cancelar/Guardar y Cancelar/Sí, eliminar */
+.schedule-comment__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.schedule-comment__actions > * {
+  flex: 1;
+}
+
+/* Cancelar: ghost neutro */
+.schedule-comment__ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+}
+
+.schedule-comment__ghost:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Subir / Guardar: ancho completo (en la fila de edición, flex: 1) */
+.schedule-comment__save {
+  width: 100%;
+}
+
+/* Mensaje de error del backend (inline, bajo el textarea o las acciones) */
+.schedule-comment__error {
+  margin: 0;
+
+  color: var(--color-text-danger);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* Texto de confirmación previa a eliminar el comentario */
+.schedule-comment__confirm {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 480px) {
+  .schedule-comment__card {
+    padding: 0.75rem;
+  }
+}
+
+/* Accesibilidad: movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .schedule-comment__ghost,
+  .schedule-comment__icon-btn {
+    transition: none;
+  }
+}

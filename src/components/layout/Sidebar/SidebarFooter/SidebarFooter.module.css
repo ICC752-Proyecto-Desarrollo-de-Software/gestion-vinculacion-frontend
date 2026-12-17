@@ -1,0 +1,218 @@
+/* =================================================================
+   1. SECCIÓN INFERIOR Y PERFIL (MODAL DE CONFIG & SESIÓN)
+   ================================================================ */
+.sidebar__footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: .5rem;
+}
+
+/* ===== Modal emergente (Config & Cerrar sesión) ===== */
+.sidebar__footer-modal {
+  position: absolute;
+  bottom: calc(100% + .05rem);
+  left: 0;
+  right: 0;
+  background-color: var(--color-surface);
+  border-radius: 0.75rem;
+  /*
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.12);
+  */
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 50;
+}
+
+.sidebar__theme-switch {
+  display: inline-flex;
+  justify-content: space-between;
+  padding: 0.125rem 1.5rem 0.625rem;
+  width: 100%;
+  border-bottom: 1px solid var(--color-border);
+  min-height: 2.5rem;
+}
+
+.sidebar__theme-option {
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sidebar__theme-option:hover {
+  color: var(--color-text-primary);
+}
+
+.sidebar__theme-option--active {
+  color: var(--color-text-primary);
+}
+
+.sidebar__modal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: none;
+  border-radius: 0.5rem;
+  min-height: 2.5rem;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sidebar__modal-item:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-control);
+}
+
+.sidebar__modal-item--active {
+  color: var(--color-text-primary);
+  background-color: var(--color-control);
+  font-weight: 700;
+}
+
+/* Hover rojo para cerrar sesión */
+.sidebar__modal-item:last-child:hover {
+  color: var(--color-text-danger);
+}
+
+.sidebar__modal-icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ===== Botón del Perfil ===== */
+.sidebar__profile {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+
+  width: 100%;
+  min-height: 3.5rem;
+  /* Padding horizontal fijo en ambos estados (avatar quieto, como el icono
+     del nav): 0.375rem deja el avatar de 32px centrado en el interior
+     colapsado de 44px (32 + 2×6 = 44 — ver REGLA DE ORO en
+     ../Sidebar.module.css si cambiás --sidebar-item-padding-x). */
+  padding: 0.5rem 0.375rem;
+  overflow: hidden;
+
+  border-radius: 0.75rem;
+  background-color: transparent;
+  
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+
+  transition: background-color 150ms ease;
+}
+
+.sidebar__profile--button:hover {
+  background-color: var(--color-control);
+}
+
+/* Avatar circular tipo Google */
+.sidebar__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--color-brand);
+  color: #ffffff;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  flex-shrink: 0;
+}
+
+.sidebar__avatar-skeleton {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Contenedor de texto del perfil: al colapsar pasa a display:none (ver
+   bloque de estado contraído abajo) — opacity no liberaba el ancho. */
+.sidebar__profile-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.sidebar__profile-email {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__profile-status {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar__profile-role {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1rem;
+  text-transform: capitalize;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__profile-skeleton-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+/* ===== Estado contraído =====
+   [data-collapsed] no se hashea: permite cruzar archivos. Va al final
+   del archivo para ganar cualquier empate de especificidad por posición. */
+@media (min-width: 768px) {
+  [data-collapsed="true"] .sidebar__footer-modal {
+    right: auto;
+    left: 0.25rem;
+    /* min() evita que el modal desborde en viewports estrechos */
+    width: min(16rem, 80vw);
+  }
+
+  /* Texto del perfil fuera de circulación: display:none libera el ancho
+     (opacity no lo hacía) y es lo que permite que el avatar de 32px quepa
+     en el interior colapsado de 44px. El skeleton también sale para que
+     no compita por el espacio. */
+  [data-collapsed="true"] .sidebar__profile-info,
+  [data-collapsed="true"] .sidebar__profile-skeleton-gap {
+    display: none;
+  }
+}

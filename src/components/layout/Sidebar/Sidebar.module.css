@@ -1,0 +1,291 @@
+/* =================================================================
+   1. CONTENEDOR PRINCIPAL Y ESTADOS
+   ================================================================ */
+.sidebar__shell {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  z-index: 50;
+
+  --margin-sidebar: 0.5rem;
+
+  /* Ancho expandido fluido: la proporción sidebar/contenido se mantiene
+     estable al cambiar resolución o zoom del navegador (Ctrl+-). `vw`
+     escala con el viewport en CSS px; el clamp evita anchos absurdos en
+     extremos. Ver src/app/(dashboard)/README.md §Proporciones. */
+  --sidebar-width-expanded: clamp(13rem, 16.5vw, 22rem);
+  --sidebar-padding-x: 0.5rem;
+  --sidebar-icon-size: 1.25rem;
+
+  /* ==================================================================
+     REGLA DE ORO del estado contraído. Una sola ecuación sostiene a la
+     vez las tres propiedades del enfoque:
+
+       1. círculo perfecto → alto del link = ancho del link
+       2. icono centrado  → padding igual a izquierda y derecha
+       3. icono quieto    → el mismo padding vale en ambos estados
+
+            interior = icono + 2 × padding-x
+
+     Con width:100% el link llena todo el interior, así que "centrado"
+     y "círculo" son la MISMA condición. Por eso el ancho colapsado se
+     DERIVA del padding: no pongas un número fijo en
+     --sidebar-width-collapsed ni cambies --sidebar-item-padding-x sin
+     que este calc lo siga (romperías círculo y centrado a la vez).
+
+     Al cambiar el padding, revisa quién más consume el interior
+     (= 2×padding-x + icono; 44px con .75rem):
+       - Header: botón contraer = icono 20 + padding .5rem×2 + margen
+         .25rem×2 = 44px. Con padding < .75rem reduce ese margen.
+       - Footer: avatar 32 + padding .375rem×2 = 44px. Con padding más
+         pequeño reduce el padding horizontal del perfil.
+     ================================================================== */
+  /* Knob libre: hace más o menos grande el item (y su círculo) en todos
+     los estados, sin tocar nada más. */
+  --sidebar-item-padding-x: .75rem;
+  --sidebar-width-collapsed: calc(
+    var(--sidebar-item-padding-x) * 2 +
+    var(--sidebar-icon-size) +
+    var(--sidebar-padding-x) * 2
+  ); /* .75rem → 60px (3.75rem): interior 44px = círculo 44×44 */
+  margin: var(--margin-sidebar);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+
+  width: var(--sidebar-width-expanded);
+  height: calc(100vh - var(--margin-sidebar) * 2);
+  max-height: calc(100dvh - var(--margin-sidebar) * 2);
+  box-sizing: border-box;
+  padding: 1.5rem var(--sidebar-padding-x) .75rem;
+
+  overflow: visible;
+
+  background-color: var(--color-bg);
+  /* Mismo degradado que el shell: si no, el panel del menú se vería plano
+     contiguo al degradado del área de contenido. */
+  background-image: var(--gradient-page);
+
+  /*
+  border: 1px solid var(--color-border);
+  */
+
+  border-radius: 1rem;
+  transform: translateX(0);
+  transition:
+    width 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 300ms ease-in-out;
+}
+
+/* Zona con scroll (header + nav): mantiene el scroll largo del menú sin que
+   el sidebar recorte el modal del perfil cuando está contraído. */
+.sidebar__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Estados del sidebar en móviles */
+.sidebar--open {
+  transform: translateX(0);
+}
+
+.sidebar--closed {
+  transform: translateX(-100%);
+}
+
+
+/* ================================================================
+   2. CONTENIDO COMPARTIDO
+   .sidebar__item-content lo usa SidebarNavLink: se referencia como
+   clase entera (funciona entre archivos), nunca dentro de un selector
+   compuesto. El icono de los items (.sidebar__item-icon) vive en
+   SidebarNavLink.module.css: su regla hover nombrar link + icono y
+   necesita el MISMO hash en ambos (si cruzara archivos, fallaría
+   en silencio).
+   ================================================================ */
+.sidebar__icon {
+  flex-shrink: 0;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+}
+
+.sidebar__item-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Texto del item: nowrap para que no se parta; al contraer se oculta con
+   display:none (como la referencia) para que el ancho quede libre y el
+   item siga el ancho animado del sidebar. */
+.sidebar__item-content > span {
+  white-space: nowrap;
+}
+
+/* Contenedor de la lista de enlaces (inline en Sidebar.tsx desde que se
+   eliminó el componente SidebarNav — ver README §7). */
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+
+/* ================================================================
+   4. BOTÓN FLOTANTE MÓVIL Y OVERLAY
+   ================================================================ */
+.sidebar__mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 60;
+}
+
+.sidebar__menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem;
+    border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.08), 
+    0 4px 12px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.sidebar__menu-button:active {
+  background-color: var(--color-surface);
+}
+
+.sidebar__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: rgba(0, 0, 0, 0.3);
+  animation: sidebar-fade-in 200ms ease;
+}
+
+
+/* ================================================================
+   5. ESTADOS DE FOCO (ACCESIBILIDAD)
+   ================================================================ */
+.sidebar__menu-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+
+/* ================================================================
+   6. ANIMACIONES
+   ================================================================ */
+@keyframes sidebar-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+/* ================================================================
+   7. MEDIA QUERIES (RESPONSIVE)
+   ================================================================ */
+/* Escritorio: 768px en adelante */
+@media (min-width: 768px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    transform: translateX(0);
+  }
+
+  .sidebar__mobile-toggle,
+  .sidebar__overlay {
+    display: none;
+  }
+
+  /* ===== Sidebar contraído =====
+     Solo cambia el ancho: la transición la hereda de la base (300ms),
+     así ambos estados comparten timing. El texto desaparece de golpe. */
+  .sidebar--collapsed {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .sidebar--collapsed .sidebar__item-content > span {
+    display: none;
+  }
+}
+
+/* Móviles y tablets pequeñas */
+@media (max-width: 767px) {
+  .sidebar__shell {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    /* Drawer overlay: ancho fijo, aquí la proporción con el contenido
+       no aplica (tap por encima del contenido). */
+    width: 16rem;
+    height: 100%;
+    min-height: 100vh;
+    max-height: none;
+
+    margin: 0;
+    padding-top: 1.5rem;
+
+    box-sizing: border-box;
+
+    border-radius: 0;
+  }
+
+  /* El scroll es del wrapper */
+  .sidebar__scroll {
+    overscroll-behavior: contain;
+  }
+
+  .sidebar--open {
+    transform: translateX(0);
+  }
+
+  .sidebar--closed {
+    transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .sidebar__mobile-toggle {
+    display: block;
+  }
+}
+
+/* Preferencias de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+
+  .sidebar__overlay {
+    animation: none;
+  }
+}

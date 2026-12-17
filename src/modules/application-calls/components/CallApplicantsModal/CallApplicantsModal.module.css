@@ -1,0 +1,116 @@
+/* Shell del modal de postulaciones: <dialog>, cabecera y barras fijas.
+   El contenido (stats, lista, footer-inner) vive en
+   `../CallApplicantsPanel/CallApplicantsPanel.module.css`. */
+.dialog {
+  border-radius: 1.5rem;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  padding: 0;
+  width: 95%;
+  max-width: 800px;
+  max-height: 85vh;
+  margin: auto;
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.3)
+}
+
+.dialog__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  overflow: hidden;
+}
+
+/* Header */
+.dialog__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.5rem 1.75rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  gap: 1rem;
+}
+
+.dialog__header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dialog__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dialog__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.dialog__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.dialog__close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.25rem;
+  border-radius: 50%;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog__close:hover {
+  background-color: var(--color-control);
+  color: var(--color-text-primary);
+}
+
+/* Meta stats (barra fija: padding/fondo/borde; las pills son del panel) */
+.dialog__stats {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Body (único contenedor con scroll; el layout interno es `.body` del panel) */
+.dialog__body {
+  padding: 1.25rem 1.75rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Footer fijo (padding/borde; la pieza `.footer` del panel va dentro) */
+.dialog__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.75rem;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  gap: 1rem;
+  flex-wrap: wrap;
+}

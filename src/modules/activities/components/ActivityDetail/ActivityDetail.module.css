@@ -1,0 +1,479 @@
+/* Ficha de detalle de actividad (embebida en el side sheet) */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem;
+}
+
+/* Dentro del side sheet: sin card/borde/sombra ni padding propios.
+   Doble clase: gana en especificidad a `shared.card` (que se importa
+   después y define sombra/background con la misma especificidad). */
+.detail.detail--embedded {
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* En edición inline el header (título + detail rows) se oculta junto a las
+   pestañas. Sin esta regla `display:flex` ganaría al `hidden` del UA. */
+.header[hidden] {
+  display: none;
+}
+
+.title {
+  margin-bottom: 1rem;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.detail__row {
+  display: grid;
+  grid-template-columns: 12rem max-content;
+  align-items: center;
+  column-gap: 1rem;
+  justify-content: start;
+}
+
+.detail__label {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  gap: 0.4rem;
+}
+
+/* Estado de la actividad (programada / finalizada / cancelada) */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: .5rem;
+}
+
+.status__value {
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.status-value--finalizada {
+  color: var(--color-text-secondary);
+}
+
+.status-value--cancelada {
+  color: var(--color-text-danger);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag svg {
+  flex-shrink: 0;
+}
+
+.tag--type {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+  font-weight: 600;
+  margin-left: .25rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 0 0;
+}
+
+.description {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: justify;
+}
+
+.description--empty {
+  color: var(--color-text-muted);
+}
+
+/* Link a Google Calendar (antes en el footer del sheet): pegado a la izquierda
+   para que el btn-secondary no se estire a todo el ancho de la sección. */
+.description__link {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.attendees {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: .75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.attendee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.attendee:hover {
+  background-color: var(--color-control);
+  cursor: pointer;
+}
+
+.attendanceStatusTag {
+  flex-shrink: 0;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.attendanceStatusTag--pending {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
+
+.attendanceStatusTag--attended {
+  border-color: transparent;
+  background-color: var(--color-surface-success);
+  color: var(--color-text-success);
+}
+
+.attendanceStatusTag--absent {
+  border-color: transparent;
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+}
+
+.attendanceSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.convocatoria-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* Acciones sobre la convocatoria existente: gestionar postulantes / cerrar. */
+.call-manage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* CallForm de convocatoria embebido en la pestaña «Convocatoria» */
+.call-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.call-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Iconos de editar/eliminar portalados en la cabecera del sheet (junto al ×) */
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header-actions__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.header-actions__btn:hover {
+  background-color: var(--color-control);
+  color: var(--color-text-primary);
+}
+
+.header-actions__btn--danger:hover {
+  color: var(--color-text-danger);
+}
+
+.header-actions__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.action-error {
+  margin: 0;
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* Barra de pestañas inspirada en el ejemplo */
+.tablist {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* En edición inline el body muestra el formulario, no las pestañas.
+   Sin esta regla `display:flex` ganaría al `hidden` del UA. */
+.tablist[hidden] {
+  display: none;
+}
+
+.tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--color-text-primary);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.tab--active {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.tab--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--color-text-primary);
+  border-radius: 9999px;
+}
+
+.tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  background-color: var(--color-control);
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tabpanel-container {
+  min-height: 4rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+.pagination__info {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.pagination__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pagination__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.625rem 0.625rem;
+  border-radius: 2rem;
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.pagination__btn:hover:not(:disabled) {
+  background-color: var(--color-control);
+}
+
+.pagination__btn:disabled {
+  opacity: 0.45;
+  cursor: auto;
+}
+
+/* Botón de invitación directa bajo la toolbar de asistencia. */
+.inviteActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 0.5rem;
+}
+
+/* Invitaciones pendientes: estilos en `attendees/PendingInvitationsList.module.css`. */
+
+.pendingInvitations__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-surface-danger);
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* Encabezado de la lista de aceptados (asistentes ya asignados). */
+.attendeesHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.attendeesHeader__titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.attendeesHeader__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.attendeesHeader__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--color-control);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.attendeesHeader__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* Toolbar de asistencia: chips de resumen + botón de registro */
+.attendanceToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Estilos responsivos */
+
+/* Resumen de asistencia en columnas (en lugar de filas) */
+@media (min-width: 480px) {
+  .attendanceSummary {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+}

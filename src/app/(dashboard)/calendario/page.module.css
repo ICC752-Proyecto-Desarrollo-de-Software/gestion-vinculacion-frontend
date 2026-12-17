@@ -1,0 +1,112 @@
+.page__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.page__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.page__notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.page__notice--warning {
+  background: var(--color-surface-warning);
+  color: var(--color-text-warning);
+}
+
+.page__notice--error {
+  background: var(--color-surface-danger);
+  border-color: color-mix(in srgb, var(--color-text-danger) 45%, transparent);
+  color: var(--color-text-danger);
+}
+
+.cal__error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  padding: 0.75rem;
+  margin-bottom: .5rem;
+
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-danger);
+
+  color: var(--color-text-danger);
+  font-size: var(--font-size-sm);
+  line-height: 1rem;
+  
+  overflow-wrap: anywhere;
+}
+
+.page__noticeClose {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.page__noticeClose:hover {
+  opacity: 1;
+}
+
+.page__call-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-danger);
+}
+
+.create__button {
+  margin-top: 1.5rem;
+}
+
+.page__syncNotice {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+  
+  /* Usa las variables de tu tema para integrarse bien con el modo claro/oscuro */
+  background-color: var(--color-surface);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+  padding: 0.5rem 1rem;
+  
+  /* Evita que bloquee clics en el calendario debajo de él */
+  pointer-events: none; 
+}
+
+.page__syncText {
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

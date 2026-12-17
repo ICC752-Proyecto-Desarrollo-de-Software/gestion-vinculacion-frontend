@@ -1,0 +1,3 @@
+# Artefactos de build (next build / output: "export")
+out/
+.next/

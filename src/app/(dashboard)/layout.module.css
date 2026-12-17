@@ -1,0 +1,137 @@
+/* Contenedor principal del dashboard */
+.dashboard-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background-color: var(--color-bg);
+}
+
+/* Área de contenido situada junto al sidebar */
+.dashboard-layout__content {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Área principal de cada página */
+.dashboard-layout__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+
+  /* ================================================================
+     CAP GLOBAL DE ANCHO — fuente única para todas las páginas.
+
+     `padding-inline` centrado en vez de `max-width` en este nodo porque
+     <main> es el contenedor de scroll: un max-width con margin:auto
+     desplazaría la barra de scroll al centro en ultrawide.
+
+     Rangos:
+       área ≤ 1564px  → max() elige 2rem = sin cambio (1280/1440/1920)
+       área > 1564px  → el padding crece y el contenido queda en
+                        --content-max-width exacto, centrado.
+
+     Footer y avisos de páginas (notices, errores) viven dentro de
+     <main> → se alinean solos con el contenido. No agregar caps
+     individuales por página para ancho de lectura.
+     ================================================================ */
+  --content-max-width: 1500px;
+  padding-block: 2.5rem 2rem;
+  padding-inline: max(2rem, calc((100% - var(--content-max-width)) / 2));
+
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Footer institucional */
+.dashboard-layout__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  margin-top: 3rem;
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1rem;
+}
+
+/* Enlaces del footer */
+.dashboard-layout__footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.dashboard-layout__footer-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.dashboard-layout__footer-link:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.dashboard-layout__footer-link:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Tablets y pantallas medianas */
+@media (max-width: 767px) {
+  .dashboard-layout__main {
+    padding: 1.25rem;
+  }
+
+  .dashboard-layout__footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    padding: 1rem 1.25rem;
+  }
+
+  .dashboard-layout__footer-links {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
+
+/* Teléfonos pequeños */
+@media (max-width: 480px) {
+  .dashboard-layout__main {
+    padding: 1rem;
+  }
+
+  .dashboard-layout__footer {
+    padding: 1rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .dashboard-layout__footer-links {
+    gap: 0.875rem;
+  }
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-layout__footer-link {
+    transition: none;
+  }
+}

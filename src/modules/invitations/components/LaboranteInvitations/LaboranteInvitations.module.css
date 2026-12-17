@@ -1,0 +1,253 @@
+.invitaciones {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  color: var(--color-text-primary);
+}
+
+/* --- ENCABEZADO --- */
+.invitaciones__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.invitaciones__header-text {
+  max-width: 600px;
+}
+
+.invitaciones__title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.invitaciones__filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.invitaciones__filter {
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.invitaciones__filter--active {
+  background-color: var(--color-control-focus);
+  color: var(--color-text-primary);
+}
+
+.invitaciones__filter:not(.invitaciones__filter--active):hover {
+  background-color: var(--color-control);
+}
+
+/* Contadores de sección: ver `shared["info-chip"]`. */
+
+/* --- SECCIONES --- */
+.invitaciones__section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem 1.5rem 1rem;
+}
+
+.invitaciones__section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.5rem;
+}
+
+.invitaciones__section-title-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 1rem;
+  padding-right: 1rem;
+}
+
+.invitaciones__section-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  margin: 0;
+}
+
+.invitaciones__section-meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.invitaciones__list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Separador entre tarjetas (mismo patrón que `ActivityList`): la línea
+   aparece solo si hay más de una (`article:not(:last-child)`) y queda a
+   .75rem de cada lado. Los estados de carga/error/vacío no son `article`,
+   así que no reciben línea y conservan su espaciado por regla aparte.
+   Se anulan los radios inferiores para que la línea sea recta (los
+   artículos redondean sus esquinas, lo que curvaría el borde). */
+.invitaciones__list > article:not(:last-child) {
+  border-bottom: 1px solid var(--color-border);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Espaciado original (1rem) entre los skeletons apilados en carga. */
+.invitaciones__list > :not(article):not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+/* --- TARJETAS --- */
+.invitaciones__card {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.invitaciones__card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.invitaciones__card-date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  border-right: 1px solid var(--color-border);
+  padding-right: 1rem;
+}
+
+.invitaciones__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.invitaciones__card-title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  margin: 0;
+}
+
+.invitaciones__card-location {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* --- BADGES (Etiquetas) --- */
+.invitaciones__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.invitaciones__badge--blue {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info);
+}
+
+.invitaciones__badge--gray {
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.invitaciones__badge--success {
+  background-color: var(--color-surface-success);
+  color: var(--color-text-success);
+}
+
+.invitaciones__badge-dot-success {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-text-success);
+}
+
+/* --- ESTADOS DE DATOS (carga/error/vacío) --- */
+.invitaciones__skeleton {
+  height: 168px;
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 25%,
+    var(--color-control) 37%,
+    var(--color-surface) 63%
+  );
+  background-size: 400% 100%;
+  animation: invitaciones-shimmer 1.4s ease infinite;
+}
+
+@keyframes invitaciones-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.invitaciones__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.invitaciones__notice--error {
+  background: var(--color-surface-danger);
+  color: var(--color-text-danger)
+}
+
+.invitaciones__notice--error .invitaciones__btn--outline {
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
+  flex: none;
+}
+
+.invitaciones__empty {
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: 0.75rem;
+}
+
+
